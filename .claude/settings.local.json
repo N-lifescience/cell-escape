@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "PowerShell(npx skills add https://github.com/mattpocock/skills --skill grill-me)"
+      "PowerShell(npx skills add https://github.com/mattpocock/skills --skill grill-me)",
+      "Bash(git -C \"C:\\\\Users\\\\User\\\\방탈출\" log --oneline -20)",
+      "Bash(git -C \"C:\\\\Users\\\\User\\\\방탈출\" status --short --branch)"
     ]
   }
 }

@@ -104,6 +104,9 @@
   .prop-sprite{position:absolute;left:50%;top:50%;transform:translate(-50%,-92%);
     image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));}
   .prop-sprite.gate-open{filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55)) drop-shadow(0 0 16px rgba(87,230,168,0.75));}
+  body.edit-mode .prop-sprite{pointer-events:auto;cursor:grab;outline:1px dashed rgba(91,227,238,0.5);}
+  body.edit-mode .exit-sign{pointer-events:auto;cursor:grab;outline:1px dashed rgba(255,191,92,0.6);}
+  body.edit-mode .marker{pointer-events:auto;cursor:grab;}
 
   .exit-sign{position:absolute;transform:translate(-50%,-130%);z-index:9000;pointer-events:none;
     font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:0.14em;white-space:nowrap;
@@ -206,6 +209,13 @@
     color:var(--text-dim);cursor:pointer;font-size:12px;transition:all .15s ease;}
   .osmo-arrow:hover:not(:disabled){border-color:var(--blue-dim);}
   .osmo-arrow.selected{border-color:var(--cyan);color:var(--cyan);background:rgba(91,227,238,0.18);box-shadow:0 0 10px rgba(91,227,238,0.35);}
+  .osmo-arrow:disabled,.atp-opt:disabled,#osmo-run-btn:disabled{opacity:.35;cursor:not-allowed;pointer-events:none;}
+  .osmo-run-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap;}
+  .osmo-run-row .btn{padding:8px 16px;font-size:12px;flex:none;}
+  .osmo-run-row .feedback{margin-top:0;color:var(--text-dim);}
+  .osmo-level{position:absolute;left:6px;right:6px;bottom:6px;height:4px;background:rgba(255,255,255,0.15);
+    border-radius:2px;overflow:hidden;z-index:1;}
+  .osmo-level-fill{height:100%;width:100%;background:var(--cyan);transition:width 2.6s ease;}
   .atp-switch-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px;}
   .atp-switch{display:flex;border:1px solid var(--line);border-radius:20px;overflow:hidden;flex:none;}
   .atp-opt{font-family:var(--sans);font-size:12px;background:#101728;border:none;color:var(--text-dim);padding:7px 14px;cursor:pointer;}
@@ -281,7 +291,7 @@
         </div>
       </div>
       <div class="room-stage">
-        <div class="room-viewport" id="room-viewport" style="background-image:url('assets/backgrounds/act1-membrane-gate.png');">
+        <div class="room-viewport" id="room-viewport" style="background-image:url('assets/backgrounds/act1-clean-plate.png');">
           <!-- hotspots injected by JS -->
           <img class="player" id="player" src="assets/sprites/frames/down_idle.png" alt="">
           <div class="interact-hint" id="interact-hint" style="display:none;">E</div>
@@ -334,16 +344,24 @@
     <div class="modal-overlay" id="modal-3"><div class="modal">
       <button class="modal-close" onclick="closeModal(3)">✕</button>
       <h3>삼투압 게이트</h3><div class="modal-sub">PUZZLE 3 · 막을 통한 물질 이동</div>
-      <div class="clue-box">세포 안 용질 농도 3%, 세포 밖 용질 농도 9% — 세포 밖이 고장액(高張液)이다. 막 중앙의 화살표를 클릭해 삼투에 의해 물이 이동하는 방향을 고르고, 이 이동에 ATP가 필요한지 답하라.</div>
+      <div class="clue-box">세포 안 용질 농도 3%, 세포 밖 용질 농도 9% — 세포 밖이 고장액(高張液)이다. 시뮬레이션을 실행해 물이 실제로 어느 쪽으로 이동하는지 관찰한 뒤, 막 중앙의 화살표로 방향을 고르고 이 이동에 ATP가 필요한지 답하라.</div>
       <div class="osmo-gate-wrap"><img class="osmo-gate-art" id="osmo-gate-art" src="assets/sprites/devices/device3-gate.png" alt=""></div>
       <div class="osmo-diagram">
-        <div class="osmo-chamber"><div class="osmo-label">세포 안<br>용질 3%</div><div class="osmo-dots" id="osmo-dots-in"></div></div>
+        <div class="osmo-chamber"><div class="osmo-label">세포 안<br>용질 3%</div><div class="osmo-dots" id="osmo-dots-in"></div>
+          <div class="osmo-level"><div class="osmo-level-fill" id="osmo-level-in"></div></div>
+        </div>
         <div class="osmo-membrane">
           <button class="osmo-arrow" id="osmo-arrow-left" title="세포 밖 → 안">◀</button>
           <button class="osmo-arrow" id="osmo-arrow-right" title="세포 안 → 밖">▶</button>
         </div>
-        <div class="osmo-chamber"><div class="osmo-label">세포 밖<br>용질 9%</div><div class="osmo-dots" id="osmo-dots-out"></div></div>
+        <div class="osmo-chamber"><div class="osmo-label">세포 밖<br>용질 9%</div><div class="osmo-dots" id="osmo-dots-out"></div>
+          <div class="osmo-level"><div class="osmo-level-fill" id="osmo-level-out"></div></div>
+        </div>
         <div class="osmo-water-layer" id="osmo-water-layer"></div>
+      </div>
+      <div class="osmo-run-row">
+        <button class="btn ghost" id="osmo-run-btn" onclick="runOsmoSim()">시뮬레이션 실행</button>
+        <div class="feedback" id="p3-observe"></div>
       </div>
       <div class="atp-switch-row">
         <span style="font-size:13px;color:var(--text-dim);">이 이동에 ATP가 필요한가?</span>
@@ -585,7 +603,7 @@ function checkSeq(){
 }
 
 /* ============ puzzle 3 ============ */
-let p3Dir=null, p3Atp=null, p3Solved=false;
+let p3Dir=null, p3Atp=null, p3Solved=false, p3Running=false, p3RunGen=0;
 function fillDots(id,count){
   const el=document.getElementById(id); if(!el) return; el.innerHTML="";
   for(let i=0;i<count;i++){
@@ -609,18 +627,25 @@ function spawnOsmoWater(){
 }
 function renderP3(){
   document.getElementById('p3-feedback').textContent="";
-  p3Dir=null; p3Atp=null; p3Solved=false;
+  document.getElementById('p3-observe').textContent="";
+  p3Dir=null; p3Atp=null; p3Solved=false; p3Running=false; p3RunGen++;
   document.getElementById('osmo-gate-art').classList.remove('solved');
-  fillDots('osmo-dots-in', 4);
-  fillDots('osmo-dots-out', 12);
-  spawnOsmoWater();
+  document.getElementById('osmo-dots-in').innerHTML="";
+  document.getElementById('osmo-dots-out').innerHTML="";
+  document.getElementById('osmo-water-layer').innerHTML="";
+  const lin=document.getElementById('osmo-level-in'), lout=document.getElementById('osmo-level-out');
+  lin.style.transition=lout.style.transition='none';
+  lin.style.width="100%"; lout.style.width="40%";
+  void lin.offsetWidth; lin.style.transition=lout.style.transition='';
+  const runBtn=document.getElementById('osmo-run-btn');
+  runBtn.disabled=false; runBtn.textContent="시뮬레이션 실행";
   const arrowL=document.getElementById('osmo-arrow-left'), arrowR=document.getElementById('osmo-arrow-right');
-  arrowL.disabled=false; arrowR.disabled=false;
+  arrowL.disabled=true; arrowR.disabled=true;
   arrowL.classList.remove('selected'); arrowR.classList.remove('selected');
   arrowL.onclick=()=>{ p3Dir='in'; updateP3ArrowUI(); checkP3(); };
   arrowR.onclick=()=>{ p3Dir='out'; updateP3ArrowUI(); checkP3(); };
   document.querySelectorAll('.atp-opt').forEach(btn=>{
-    btn.disabled=false;
+    btn.disabled=true;
     btn.classList.remove('selected');
     btn.onclick=()=>{
       p3Atp = btn.dataset.v;
@@ -628,6 +653,31 @@ function renderP3(){
       checkP3();
     };
   });
+}
+function runOsmoSim(){
+  if(p3Running || p3Solved) return;
+  p3Running = true;
+  const myGen = ++p3RunGen;
+  const runBtn=document.getElementById('osmo-run-btn');
+  runBtn.disabled=true; runBtn.textContent="시뮬레이션 실행 중…";
+  document.getElementById('p3-observe').textContent="";
+  fillDots('osmo-dots-in', 4);
+  fillDots('osmo-dots-out', 12);
+  spawnOsmoWater();
+  document.getElementById('osmo-level-in').style.width="55%";
+  document.getElementById('osmo-level-out').style.width="100%";
+  setTimeout(()=>{
+    if(myGen !== p3RunGen) return;
+    if(!document.getElementById('modal-3').classList.contains('active')) return;
+    p3Running = false;
+    document.getElementById('p3-observe').textContent="관찰 결과: 물 입자가 세포 안 → 밖으로 이동했다.";
+    if(!p3Solved){
+      runBtn.disabled=false; runBtn.textContent="다시 실행";
+      document.getElementById('osmo-arrow-left').disabled=false;
+      document.getElementById('osmo-arrow-right').disabled=false;
+      document.querySelectorAll('.atp-opt').forEach(b=>b.disabled=false);
+    }
+  }, 2800);
 }
 function updateP3ArrowUI(){
   document.getElementById('osmo-arrow-left').classList.toggle('selected', p3Dir==='in');
@@ -646,19 +696,16 @@ function checkP3(){
     document.getElementById('osmo-arrow-left').disabled=true;
     document.getElementById('osmo-arrow-right').disabled=true;
     document.querySelectorAll('.atp-opt').forEach(b=>b.disabled=true);
+    document.getElementById('osmo-run-btn').disabled=true;
   } else {
     fb.innerHTML='<span style="color:var(--red)">오답이 있다. 다시 선택하라.</span>';
   }
 }
 
 /* ============ notes / hint / gate ============ */
-const notes=[
-  ["폐기 로그 #A-3","\"…이 세포는 원래 통제구역 표본이었다. 항상성 붕괴는 사고가 아니라, 시스템이 스스로 시험을 시작했다는 뜻이다.\""],
-  ["관리자 메모","\"막의 인지질 이중층은 양쪽 모두 친수성 머리를 바깥으로, 소수성 꼬리를 안으로 향한다. 그게 이 방의 전제다.\""]
-];
-function openNote(i){
-  document.getElementById('note-title').textContent=notes[i][0];
-  document.getElementById('note-text').textContent=notes[i][1];
+function openNote(h){
+  document.getElementById('note-title').textContent=h.noteTitle;
+  document.getElementById('note-text').textContent=h.noteText;
   openModalBase('note');
 }
 const hints=[
@@ -698,17 +745,51 @@ let roomInited = false;
 // {id:'decor-crate1', type:'decor', naturalW:<px>, naturalH:<px>,
 //   img:'assets/sprites/decor/crate1.png', imgX:<%>, imgY:<%>, imgH:<%>}
 const hotspots = [
+  {id:'decor-crate-stack1', type:'decor', naturalW:828, naturalH:1001,
+    img:'assets/sprites/decor/crate-stack1.png', imgX:11.7, imgY:79.3, imgH:21.6,
+    noteTitle:'표본 보관함 LAB-CONT-03',
+    noteText:'"배양액 잔량 12%. 세포 X-7 표본 추출 이력 다수 — 전부 \'항상성 붕괴\' 직전 시점에 채취됐다."'},
+  {id:'decor-server-cabinet', type:'decor', naturalW:928, naturalH:994,
+    img:'assets/sprites/decor/server-cabinet.png', imgX:32.7, imgY:50.1, imgH:26.4,
+    noteTitle:'환경 제어 서버',
+    noteText:'"항상성 로그 스트림 중단. 마지막 출력: \'이건 침입이 아니다. 자가진단이다.\'"'},
+  {id:'decor-crate-front1', type:'decor', naturalW:975, naturalH:877,
+    img:'assets/sprites/decor/crate-front1.png', imgX:89.9, imgY:89.1, imgH:16.8,
+    noteTitle:'물자 상자 · 완충용액',
+    noteText:'"pH 완충용액 앰플 보관함. 봉인 훼손 — 급하게 뜯긴 흔적."'},
+  {id:'decor-vent-fan1', type:'decor', naturalW:887, naturalH:953,
+    img:'assets/sprites/decor/vent-fan1.png', imgX:68.0, imgY:98.4, imgH:15.6, solid:false,
+    noteTitle:'배기 환풍구',
+    noteText:'"세포외기질과 이어진 배기 라인. 미세한 진동 — 무언가 저 너머에서 순환하고 있다."'},
+  {id:'decor-cable-bundle1', type:'decor', naturalW:1692, naturalH:1014,
+    img:'assets/sprites/decor/cable-bundle1.png', imgX:44.0, imgY:99.0, imgH:7.2, solid:false,
+    noteTitle:'신호 케이블 다발',
+    noteText:'"삼투압 게이트 제어반으로 이어진 신호선. 피복에 옅은 열손상 흔적."'},
+  {id:'decor-crate-small1', type:'decor', naturalW:904, naturalH:983,
+    img:'assets/sprites/decor/crate-small1.png', imgX:39.6, imgY:95.0, imgH:10.8,
+    noteTitle:'소형 보관함',
+    noteText:'"계기판이 불규칙하게 깜빡인다. 잠겨 있다 — 지금은 열 수단이 없다."'},
+  {id:'decor-crate-front2', type:'decor', naturalW:975, naturalH:877,
+    img:'assets/sprites/decor/crate-front1.png', imgX:24.2, imgY:90.9, imgH:16.8,
+    noteTitle:'물자 상자 · 라벨 소실',
+    noteText:'"내용물 라벨이 산으로 지워졌다. 무엇이 들어있었는지는 로그에도 남아있지 않다."'},
+  {id:'decor-crate-front3', type:'decor', naturalW:975, naturalH:877,
+    img:'assets/sprites/decor/crate-front1.png', imgX:79.6, imgY:98.4, imgH:16.8,
+    noteTitle:'물자 상자 · 잠금',
+    noteText:'"잠금장치가 반응하지 않는다. 이 구역 전력이 우선순위에서 밀려났다."'},
   {id:1,      type:'device', w:10, h:8, naturalW:310, naturalH:288,
-    label:'구성물질 분석기', img:'assets/sprites/devices/device1-analyzer.png', imgX:31.0, imgY:56.5, imgH:17},
+    label:'구성물질 분석기', img:'assets/sprites/devices/device1-analyzer.png', imgX:53.5, imgY:53.3, imgH:20.4},
   {id:2,      type:'device', w:9,  h:8, naturalW:232, naturalH:352,
-    label:'소기관 경로 지도', img:'assets/sprites/devices/device2-terminal.png', imgX:52.5, imgY:52.0, imgH:27},
+    label:'소기관 경로 지도', img:'assets/sprites/devices/device2-terminal.png', imgX:72.8, imgY:71.6, imgH:32.4},
   {id:3,      type:'device', w:8,  h:8, naturalW:196, naturalH:381,
-    label:'삼투압 게이트', img:'assets/sprites/devices/device3-gate.png', imgX:71.5, imgY:54.5, imgH:24},
-  {id:'note0',type:'note',   x:10.0, y:69.0, w:6,  h:10, solidW:3, solidH:4, label:''},
-  {id:'note1',type:'note',   x:47.5, y:91.0, w:6,  h:10, solidW:3, solidH:4, label:''},
-  {id:'hint', type:'hint',   x:37.0, y:20.0, w:6,  h:10, solidW:3, solidH:4, label:''},
+    label:'삼투압 게이트', img:'assets/sprites/devices/device3-gate.png', imgX:40.3, imgY:73.6, imgH:28.8},
+  {id:'note0',type:'note',   x:10.0, y:69.0, w:6,  h:10, solidW:3, solidH:4, label:'',
+    noteTitle:'폐기 로그 #A-3',
+    noteText:'"…이 세포는 원래 통제구역 표본이었다. 항상성 붕괴는 사고가 아니라, 시스템이 스스로 시험을 시작했다는 뜻이다."'},
+  {id:'hint', type:'hint',   x:37.0, y:20.0, w:6,  h:10, solidW:3, solidH:4, label:'', hideMarker:true},
   {id:'gate', type:'gate',   w:20, h:14, naturalW:443, naturalH:542,
-    label:'탈출문', img:'assets/sprites/devices/exit-door.png', imgX:87.0, imgY:73.6, imgH:55}
+    label:'탈출문', img:'assets/sprites/devices/exit-door.png', imgX:92.3, imgY:76.0, imgH:42, widthScale:0.9, skewDeg:-5,
+    signX:91.0, signY:55.0}
 ];
 
 // invisible collision-only zones for background decoration (crates, cabinet) that
@@ -716,13 +797,10 @@ const hotspots = [
 // prop sprites -- these block movement so the player can't walk through them, but
 // (unlike hotspots) they have no marker/label and aren't individually occludable,
 // since the art isn't on its own layer to depth-sort against the player.
-const collisionZones = [
-  {solidLeft:1,  solidRight:9,  solidTop:58, solidBottom:68}, // left crate pair, back box
-  {solidLeft:2,  solidRight:17, solidTop:68, solidBottom:82}, // left crate pair, front box
-  {solidLeft:33, solidRight:45, solidTop:80, solidBottom:93}, // front-center crate, back box
-  {solidLeft:40, solidRight:55, solidTop:89, solidBottom:100}, // front-center crate, front box
-  {solidLeft:24, solidRight:34, solidTop:44, solidBottom:50}  // server cabinet base (left wall)
-];
+// was hand-tuned to the old baked-crate background (act1-membrane-gate.png);
+// those crates are now separate decor sprites with their own collision boxes
+// (see initHotspotGeometry), so this stays empty against the current clean-plate.
+const collisionZones = [];
 
 // room-viewport's aspect-ratio (CSS `aspect-ratio:1376/768`) -- needed because
 // left/top/width % resolve against the viewport's WIDTH while height % resolves
@@ -735,6 +813,11 @@ const VIEW_W = 1376, VIEW_H = 768;
 // lets the player walk into the "behind the device" zone that syncDepthOrder()
 // then renders with a lower z-index (see the occlusion illusion check below).
 const FOOTPRINT_DEPTH_FRAC = 0.3;
+// fraction of a sprite's rendered WIDTH that is solid, centered -- isometric
+// art has a lot of transparent/diagonal margin on either side of the actual
+// object, so using the full bounding-box width made collision noticeably
+// looser than the visible sprite.
+const FOOTPRINT_WIDTH_FRAC = 0.6;
 
 // Reproduces the .prop-sprite CSS exactly: the <img> is placed with its
 // top-left at (imgX%, imgY%), height:imgH% (of viewport height), width auto
@@ -743,29 +826,29 @@ const FOOTPRINT_DEPTH_FRAC = 0.3;
 // That means the box's true bottom edge is 8% of its own height BELOW imgY.
 function computeSpriteBox(h){
   const heightPct = h.imgH;                                            // % of viewport height
-  const widthPct = heightPct * (h.naturalW/h.naturalH) * (VIEW_H/VIEW_W); // -> % of viewport width
+  const widthPct = heightPct * (h.naturalW/h.naturalH) * (VIEW_H/VIEW_W) * (h.widthScale||1); // -> % of viewport width
   const bottom = h.imgY + 0.08*heightPct;
   const top = bottom - heightPct;
   return {left: h.imgX-widthPct/2, right: h.imgX+widthPct/2, top, bottom, widthPct, heightPct};
 }
 
-function initHotspotGeometry(){
-  hotspots.forEach(h=>{
-    if(h.img){
-      const box = computeSpriteBox(h);
-      h.x = h.imgX;      // interaction/marker anchor: sprite's horizontal center
-      h.y = box.bottom;  // interaction/depth-sort anchor: sprite's actual visual base (feet point)
-      h.solidLeft = box.left;
-      h.solidRight = box.right;
-      h.solidBottom = box.bottom;
-      h.solidTop = box.bottom - FOOTPRINT_DEPTH_FRAC*box.heightPct;
-    } else {
-      const halfW = h.solidW/2, halfH = h.solidH/2;
-      h.solidLeft = h.x-halfW; h.solidRight = h.x+halfW;
-      h.solidTop = h.y-halfH; h.solidBottom = h.y+halfH;
-    }
-  });
+function computeHotspotGeometry(h){
+  if(h.img){
+    const box = computeSpriteBox(h);
+    const widthInset = box.widthPct*(1-FOOTPRINT_WIDTH_FRAC)/2;
+    h.x = h.markerX!=null ? h.markerX : h.imgX; // interaction/marker anchor: sprite's horizontal center (or manual override)
+    h.y = h.markerY!=null ? h.markerY : box.bottom;  // interaction/depth-sort anchor: sprite's actual visual base (feet point)
+    h.solidLeft = box.left+widthInset;
+    h.solidRight = box.right-widthInset;
+    h.solidBottom = box.bottom;
+    h.solidTop = box.bottom - FOOTPRINT_DEPTH_FRAC*box.heightPct;
+  } else {
+    const halfW = h.solidW/2, halfH = h.solidH/2;
+    h.solidLeft = h.x-halfW; h.solidRight = h.x+halfW;
+    h.solidTop = h.y-halfH; h.solidBottom = h.y+halfH;
+  }
 }
+function initHotspotGeometry(){ hotspots.forEach(computeHotspotGeometry); }
 initHotspotGeometry();
 
 const player = {x:55, y:78, speed:18, dir:'down', moving:false, animT:0, stepFrame:0};
@@ -840,6 +923,8 @@ function buildHotspots(){
       sprite.style.left = h.imgX + '%';
       sprite.style.top = h.imgY + '%';
       sprite.style.height = h.imgH + '%';
+      if(h.widthScale) sprite.style.width = computeSpriteBox(h).widthPct + '%';
+      if(h.skewDeg) sprite.style.transform = `translate(-50%,-92%) skewY(${h.skewDeg}deg)`;
       sprite.style.zIndex = h.type === 'gate' ? 2 : 5;
       viewport.appendChild(sprite);
       if(h.type === 'gate'){
@@ -847,19 +932,20 @@ function buildHotspots(){
         const sign = document.createElement('div');
         sign.className = 'exit-sign';
         sign.id = 'exit-sign';
-        sign.style.left = h.imgX + '%';
-        sign.style.top = box.top + '%';
+        sign.style.left = (h.signX!=null ? h.signX : h.imgX) + '%';
+        sign.style.top = (h.signY!=null ? h.signY : box.top) + '%';
         viewport.appendChild(sign);
       }
     }
     // decor: image-only layer (crate, pipe, poster, ...) -- occludable and
     // optionally solid like any other hotspot, but no marker/label/interaction
-    if(h.type === 'decor') return;
+    if(h.type === 'decor' && !h.noteTitle) return;
+    if(h.hideMarker) return;
     const el = document.createElement('div');
     el.className = 'hotspot';
     el.dataset.id = h.id;
     el.style.left = h.x + '%';
-    el.style.top = (h.img ? h.imgY : h.y) + '%';
+    el.style.top = h.y + '%';
     const marker = document.createElement('div');
     marker.className = 'marker ' + h.type;
     el.appendChild(marker);
@@ -889,7 +975,12 @@ function syncDepthOrder(){
   const playerEl = document.getElementById('player');
   playerEl.style.zIndex = Math.round(player.y * 10) + BASE_Z;
   hotspots.forEach(h=>{
-    if(h.type !== 'device' && h.type !== 'gate' && h.type !== 'decor') return;
+    // the gate is a wall-mounted fixture, not a floor prop the player walks
+    // around -- it should never occlude the player standing in front of it,
+    // so it's excluded from the player-relative re-sort and stays pinned
+    // behind everything (see its static z-index in buildHotspots).
+    if(h.type === 'gate') return;
+    if(h.type !== 'device' && h.type !== 'decor') return;
     const sprite = document.getElementById('prop-' + h.id);
     if(sprite) sprite.style.zIndex = Math.round(h.y * 10) + BASE_Z;
   });
@@ -914,10 +1005,10 @@ function collidesHotspot(x, y){
 function findNearHotspot(){
   let best=null, bestDist=Infinity;
   hotspots.forEach(h=>{
-    if(h.type === 'decor') return;
+    if(h.type === 'decor' && !h.noteTitle) return;
     const dx = player.x - h.x, dy = player.y - h.y;
     const dist = Math.hypot(dx, dy);
-    const reach = Math.max(h.w, h.h)/2 + 6;
+    const reach = Math.max(h.w||h.imgH, h.h||h.imgH)/2 + 6;
     if(dist < reach && dist < bestDist){ bestDist = dist; best = h; }
   });
   return best;
@@ -935,7 +1026,7 @@ function showToast(msg){
 function tryInteract(){
   if(!nearHotspot) return;
   if(nearHotspot.type==='device') openPuzzle(nearHotspot.id);
-  else if(nearHotspot.type==='note') openNote(nearHotspot.id==='note0'?0:1);
+  else if(nearHotspot.noteTitle) openNote(nearHotspot);
   else if(nearHotspot.type==='hint') openHint();
   else if(nearHotspot.type==='gate'){
     if(solvedSet.has('gate-ready')) openGate();
@@ -1014,7 +1105,7 @@ function initRoomOnce(){
     if(nearHotspot && !modalOpen){
       hintEl.style.display='block';
       hintEl.style.left = nearHotspot.x + '%';
-      hintEl.style.top = (nearHotspot.y - nearHotspot.h/2 - 6) + '%';
+      hintEl.style.top = (nearHotspot.y - (nearHotspot.h||nearHotspot.imgH)/2 - 6) + '%';
     } else {
       hintEl.style.display='none';
     }
@@ -1030,6 +1121,101 @@ function initRoomOnce(){
   updatePlayerSprite();
   requestAnimationFrame(loop);
 }
+
+// --- dev-only decor/device position editor: press P to toggle, drag a sprite
+// to move it, scroll wheel over it to resize -- reads live imgX/imgY/imgH
+// values on screen so they can be copied back into the hotspots array by hand.
+let editMode = false, dragTarget = null;
+function updateEditReadout(){
+  const box = document.getElementById('edit-readout');
+  if(!box) return;
+  box.textContent = hotspots.filter(h=>h.img).map(h=>
+    `${h.id}: imgX:${h.imgX.toFixed(1)}, imgY:${h.imgY.toFixed(1)}, imgH:${h.imgH.toFixed(1)}`
+    + (h.widthScale?`, widthScale:${h.widthScale}`:'')
+    + (h.skewDeg?`, skewDeg:${h.skewDeg}`:'')
+    + (h.markerX!=null?`\n  markerX:${h.markerX.toFixed(1)}, markerY:${h.markerY.toFixed(1)}`:'')
+    + (h.type==='gate' && h.signX!=null?`\n  signX:${h.signX.toFixed(1)}, signY:${h.signY.toFixed(1)}`:'')
+  ).join('\n');
+}
+function toggleEditMode(){
+  editMode = !editMode;
+  document.body.classList.toggle('edit-mode', editMode);
+  let box = document.getElementById('edit-readout');
+  if(!box){
+    box = document.createElement('pre');
+    box.id = 'edit-readout';
+    box.style.cssText = 'position:fixed;right:8px;top:8px;z-index:99999;background:rgba(0,0,0,0.8);color:#5be3ee;font:11px monospace;padding:8px;max-height:80vh;overflow:auto;white-space:pre;pointer-events:none;border:1px solid #2c3a5e;';
+    document.body.appendChild(box);
+  }
+  box.style.display = editMode ? 'block' : 'none';
+  if(editMode) updateEditReadout();
+}
+document.addEventListener('keydown', e=>{ if(e.key==='p'||e.key==='P') toggleEditMode(); });
+document.addEventListener('mousedown', e=>{
+  if(!editMode) return;
+  const markerEl = e.target.closest('.marker');
+  const signEl = !markerEl && e.target.closest('.exit-sign');
+  const spriteEl = !markerEl && !signEl && e.target.closest('.prop-sprite');
+  if(markerEl){
+    const hotspotDiv = markerEl.closest('.hotspot');
+    const h = hotspots.find(x=>String(x.id)===String(hotspotDiv && hotspotDiv.dataset.id));
+    if(!h) return;
+    dragTarget = {h, el:hotspotDiv, kind:'marker'};
+    e.preventDefault();
+  } else if(signEl){
+    const h = hotspots.find(x=>x.type==='gate');
+    if(!h) return;
+    dragTarget = {h, el:signEl, kind:'sign'};
+    e.preventDefault();
+  } else if(spriteEl){
+    const h = hotspots.find(x=>'prop-'+x.id===spriteEl.id);
+    if(!h) return;
+    dragTarget = {h, el:spriteEl, kind:'sprite'};
+    e.preventDefault();
+  }
+});
+document.addEventListener('mousemove', e=>{
+  if(!dragTarget) return;
+  const rect = document.getElementById('room-viewport').getBoundingClientRect();
+  const px = Math.round((e.clientX-rect.left)/rect.width*1000)/10;
+  const py = Math.round((e.clientY-rect.top)/rect.height*1000)/10;
+  const {h, el, kind} = dragTarget;
+  if(kind==='sign'){
+    h.signX = px; h.signY = py;
+  } else if(kind==='marker'){
+    h.markerX = px; h.markerY = py;
+    h.x = px; h.y = py;
+  } else {
+    h.imgX = px; h.imgY = py;
+    computeHotspotGeometry(h);
+    const markerDiv = document.querySelector(`.hotspot[data-id="${h.id}"]`);
+    if(markerDiv){ markerDiv.style.left = h.x + '%'; markerDiv.style.top = h.y + '%'; }
+  }
+  el.style.left = px + '%';
+  el.style.top = py + '%';
+  updateEditReadout();
+});
+document.addEventListener('mouseup', ()=>{ dragTarget = null; });
+document.addEventListener('wheel', e=>{
+  if(!editMode) return;
+  const el = e.target.closest('.prop-sprite');
+  if(!el) return;
+  const h = hotspots.find(x=>'prop-'+x.id===el.id);
+  if(!h) return;
+  e.preventDefault();
+  if(e.shiftKey){
+    h.skewDeg = Math.round(((h.skewDeg||0) - Math.sign(e.deltaY)*0.5)*10)/10;
+    el.style.transform = `translate(-50%,-92%) skewY(${h.skewDeg}deg)`;
+  } else {
+    h.imgH = Math.max(2, Math.round((h.imgH - Math.sign(e.deltaY)*0.3)*10)/10);
+    el.style.height = h.imgH + '%';
+    if(h.widthScale) el.style.width = computeSpriteBox(h).widthPct + '%';
+    computeHotspotGeometry(h);
+    const markerDiv = document.querySelector(`.hotspot[data-id="${h.id}"]`);
+    if(markerDiv){ markerDiv.style.left = h.x + '%'; markerDiv.style.top = h.y + '%'; }
+  }
+  updateEditReadout();
+}, {passive:false});
 </script>
 </body>
 </html>
