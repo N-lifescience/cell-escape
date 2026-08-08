@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>세포 이스케이프: 항상성 붕괴</title>
+<style>
+  :root{
+    --bg:#0a0d16; --panel:#141a2b; --panel-alt:#1c2540; --line:#2c3a5e;
+    --blue:#6fa8ff; --blue-dim:#3f5f9e; --cyan:#5be3ee; --text:#e8ecf7; --text-dim:#8fa0c7;
+    --amber:#ffbf5c; --green:#57e6a8; --red:#ff6f6f;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;background:#05060a;font-family:var(--sans);color:var(--text);overflow:hidden;}
+  #stage{position:relative;width:100%;height:100vh;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 30% 20%, rgba(63,95,158,0.15), transparent 55%), var(--bg);}
+  #frame{position:relative;width:min(96vw,1100px);aspect-ratio:16/10;background:var(--panel);
+    border:1px solid var(--line);border-radius:4px;overflow:hidden;
+    box-shadow:0 0 0 1px rgba(111,168,255,0.05), 0 30px 80px rgba(0,0,0,0.6);}
+  .brackets::before,.brackets::after,.brackets .bl::before,.brackets .br::before{
+    content:"";position:absolute;width:14px;height:14px;border-color:var(--blue);border-style:solid;opacity:0.85;z-index:30;}
+  .brackets::before{top:6px;left:6px;border-width:2px 0 0 2px;}
+  .brackets::after{top:6px;right:6px;border-width:2px 2px 0 0;}
+  .brackets .bl::before{position:absolute;bottom:6px;left:6px;border-width:0 0 2px 2px;}
+  .brackets .br::before{position:absolute;bottom:6px;right:6px;border-width:0 2px 2px 0;}
+
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;}
+  .screen.active{display:flex;}
+
+  #screen-title{align-items:center;justify-content:center;text-align:center;
+    background:radial-gradient(circle at 50% 30%, rgba(87,230,168,0.06), transparent 40%),
+    repeating-linear-gradient(0deg, rgba(111,168,255,0.03) 0px, rgba(111,168,255,0.03) 1px, transparent 1px, transparent 28px),
+    linear-gradient(180deg,#0c1120 0%,#05060a 100%);}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:0.35em;color:var(--cyan);opacity:0.8;margin-bottom:14px;}
+  .title-main{font-size:clamp(22px,4vw,34px);font-weight:800;letter-spacing:0.02em;color:var(--text);margin:0 0 8px;}
+  .title-sub{font-size:13px;color:var(--text-dim);margin:0 0 24px;letter-spacing:0.04em;}
+  .core-orb{width:64px;height:64px;border-radius:50%;margin:0 auto 26px;
+    background:radial-gradient(circle at 35% 30%,#bfe9ff,var(--cyan) 40%,var(--blue-dim) 100%);
+    box-shadow:0 0 30px rgba(91,227,238,0.55),0 0 70px rgba(91,227,238,0.25);animation:pulse 2.6s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+  .btn{font-family:var(--sans);font-size:14px;font-weight:600;color:var(--bg);background:var(--blue);border:none;
+    padding:12px 28px;border-radius:3px;cursor:pointer;letter-spacing:0.02em;
+    transition:transform .12s ease,box-shadow .12s ease,background .12s ease;}
+  .btn:hover{background:#8fbcff;transform:translateY(-1px);box-shadow:0 6px 20px rgba(111,168,255,0.35);}
+  .btn.ghost{background:transparent;color:var(--blue);border:1px solid var(--blue-dim);}
+  .btn.ghost:hover{background:rgba(111,168,255,0.08);box-shadow:none;}
+  .title-actions{display:flex;flex-direction:column;gap:10px;align-items:center;}
+  .controls-hint{font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-top:20px;letter-spacing:0.05em;}
+  .char-select{display:flex;gap:14px;margin-bottom:18px;}
+  .char-option{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 16px;
+    border:1px solid var(--line);border-radius:6px;cursor:pointer;background:rgba(20,26,43,0.5);transition:all .15s ease;}
+  .char-option img{height:64px;image-rendering:pixelated;}
+  .char-option span{font-family:var(--mono);font-size:11px;color:var(--text-dim);}
+  .char-option:hover{border-color:var(--blue-dim);}
+  .char-option.selected{border-color:var(--blue);box-shadow:0 0 10px rgba(111,168,255,0.35);}
+  .char-option.selected span{color:var(--blue);}
+  .key{display:inline-block;border:1px solid var(--line);border-radius:3px;padding:1px 6px;margin:0 2px;color:var(--text);}
+
+  #screen-narration{justify-content:flex-end;
+    background:radial-gradient(ellipse at 70% 20%, rgba(111,168,255,0.08), transparent 50%),
+    linear-gradient(180deg,#0d1322 0%,#090c16 100%);}
+  .dialogue-wrap{padding:22px;}
+  .dialogue-box{position:relative;background:rgba(20,26,43,0.92);border:1px solid var(--blue-dim);border-radius:6px;
+    padding:20px 22px 16px;backdrop-filter:blur(2px);}
+  .speaker{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--blue);letter-spacing:0.28em;margin-bottom:10px;}
+  .dialogue-text{font-size:14.5px;line-height:1.75;color:var(--text);min-height:96px;white-space:pre-line;}
+  .dialogue-foot{display:flex;justify-content:flex-end;margin-top:10px;}
+  .continue-hint{font-family:var(--mono);font-size:11px;color:var(--text-dim);cursor:pointer;display:flex;align-items:center;gap:4px;}
+  .continue-hint::after{content:"▾";animation:bob 1.2s infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(3px);}}
+
+  #screen-room{background:#05070d;}
+  .hud{position:absolute;top:10px;left:0;right:0;display:flex;align-items:center;justify-content:space-between;
+    padding:8px 14px;font-family:var(--mono);font-size:11px;color:var(--text-dim);z-index:15;pointer-events:none;}
+  .hud > *{pointer-events:auto;}
+  .mute-btn{width:30px;height:30px;border-radius:50%;background:rgba(10,14,28,0.6);border:1px solid var(--line);
+    color:var(--text-dim);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;}
+  .code-progress{display:flex;gap:6px;align-items:center;background:rgba(10,14,28,0.6);border:1px solid var(--line);
+    border-radius:4px;padding:5px 8px;}
+  .code-digit{width:18px;height:22px;border:1px solid var(--line);border-radius:2px;display:flex;align-items:center;justify-content:center;
+    font-size:12px;color:var(--text-dim);background:rgba(255,255,255,0.02);transition:all .25s ease;}
+  .code-digit.filled{color:var(--green);border-color:var(--green);box-shadow:0 0 10px rgba(87,230,168,0.35);}
+
+  .room-stage{position:relative;flex:1;overflow:hidden;background:#05070d;
+    display:flex;align-items:center;justify-content:center;}
+  .room-viewport{position:relative;z-index:0;aspect-ratio:1376/768;max-width:100%;max-height:100%;width:100%;height:auto;
+    margin:auto;background-size:100% 100%;background-repeat:no-repeat;background-position:center;
+    image-rendering:pixelated;}
+
+  .hotspot{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:9000;}
+  .marker{position:absolute;left:50%;top:0;transform:translate(-50%,-170%) scale(1);width:30px;height:30px;
+    display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 10px currentColor);
+    animation:markerFloat 1.6s ease-in-out infinite;opacity:0.98;}
+  @keyframes markerFloat{0%,100%{transform:translate(-50%,-170%) scale(1);}50%{transform:translate(-50%,-200%) scale(1.12);}}
+  .marker{color:var(--amber);}
+  .marker.gate.active{color:var(--green);}
+  .marker::before{content:"";display:block;width:20px;height:20px;background:currentColor;
+    clip-path:polygon(50% 0%,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0% 50%,37% 37%);}
+  .marker.solved::after{content:"✓";position:absolute;top:-16px;right:-14px;color:var(--green);
+    font-size:15px;font-weight:800;filter:drop-shadow(0 0 4px rgba(87,230,168,0.8));}
+
+  .prop-sprite{position:absolute;left:50%;top:50%;transform:translate(-50%,-92%);
+    image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));}
+  .prop-sprite.gate-open{filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55)) drop-shadow(0 0 16px rgba(87,230,168,0.75));}
+
+  .exit-sign{position:absolute;transform:translate(-50%,-130%);z-index:9000;pointer-events:none;
+    font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:0.14em;white-space:nowrap;
+    color:#8494bd;background:rgba(6,10,18,0.85);border:1px solid #445070;border-radius:3px;padding:4px 9px;
+    box-shadow:0 0 8px rgba(0,0,0,0.5);transition:color .3s ease,border-color .3s ease,box-shadow .3s ease;}
+  .exit-sign.active{color:var(--green);border-color:var(--green);box-shadow:0 0 12px rgba(87,230,168,0.6);
+    animation:exitPulse 1.4s ease-in-out infinite;}
+  @keyframes exitPulse{0%,100%{opacity:1;}50%{opacity:0.65;}}
+
+  .player{position:absolute;left:50%;top:50%;height:16.5%;transform:translate(-50%,-88%);z-index:8;
+    image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.5));}
+  .player.facing-left{transform:translate(-50%,-88%) scaleX(-1);}
+
+  .interact-hint{position:absolute;transform:translate(-50%,-100%);background:rgba(5,6,10,0.85);
+    border:1.5px solid var(--amber);color:var(--amber);font-family:var(--mono);font-weight:700;font-size:10px;
+    border-radius:3px;padding:3px 7px;z-index:9000;pointer-events:none;}
+
+  .toast{position:absolute;left:50%;bottom:64px;transform:translate(-50%,8px);background:rgba(8,10,18,0.94);
+    border:1px solid var(--amber);color:var(--amber);font-family:var(--sans);font-size:12.5px;font-weight:600;
+    padding:9px 18px;border-radius:5px;z-index:9500;pointer-events:none;opacity:0;white-space:nowrap;
+    transition:opacity .25s ease, transform .25s ease;box-shadow:0 6px 20px rgba(0,0,0,0.5);}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  .mobile-controls{position:absolute;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;
+    align-items:flex-end;pointer-events:none;z-index:10;}
+  .dpad{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);gap:2px;pointer-events:auto;}
+  .dpad button{background:rgba(20,26,43,0.75);border:1px solid var(--blue-dim);color:var(--blue);border-radius:4px;
+    font-size:14px;touch-action:none;}
+  .dpad button:active{background:rgba(111,168,255,0.3);}
+  #btn-up{grid-column:2;grid-row:1;} #btn-left{grid-column:1;grid-row:2;}
+  #btn-right{grid-column:3;grid-row:2;} #btn-down{grid-column:2;grid-row:3;}
+  .interact-btn{pointer-events:auto;width:58px;height:58px;border-radius:50%;background:rgba(255,191,92,0.15);
+    border:1px solid var(--amber);color:var(--amber);font-family:var(--mono);font-size:12px;touch-action:none;}
+  .interact-btn:active{background:rgba(255,191,92,0.35);}
+  @media (min-width:780px){.mobile-controls{display:none;}}
+
+  .modal-overlay{position:absolute;inset:0;background:rgba(4,5,10,0.72);display:none;align-items:center;justify-content:center;
+    z-index:20;padding:26px;}
+  .modal-overlay.active{display:flex;}
+  .modal{position:relative;width:100%;max-width:520px;background:var(--panel-alt);border:1px solid var(--blue-dim);border-radius:6px;
+    padding:22px 24px;max-height:88%;overflow:auto;}
+  .modal h3{margin:0 0 4px;font-size:16px;color:var(--text);letter-spacing:0.01em;}
+  .modal .modal-sub{font-family:var(--mono);font-size:10.5px;color:var(--cyan);letter-spacing:0.2em;margin-bottom:14px;}
+  .modal .modal-close{position:absolute;top:14px;right:16px;cursor:pointer;color:var(--text-dim);font-size:16px;background:none;border:none;}
+  .modal .modal-close:hover{color:var(--text);}
+  .clue-box{background:#0c1120;border:1px solid var(--line);border-radius:4px;padding:12px 14px;font-size:13.5px;
+    line-height:1.6;margin-bottom:14px;color:var(--text);}
+  .choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+  .choice-btn{font-family:var(--sans);font-size:13px;text-align:left;background:#101728;border:1px solid var(--line);
+    color:var(--text);padding:10px 12px;border-radius:4px;cursor:pointer;transition:border-color .15s ease,background .15s ease;}
+  .choice-btn:hover{border-color:var(--blue);background:#141d33;}
+  .choice-btn.correct{border-color:var(--green);background:rgba(87,230,168,0.1);}
+  .choice-btn.wrong{border-color:var(--red);background:rgba(255,111,111,0.08);}
+  .choice-btn:disabled{cursor:default;}
+  .match-clues{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+  .match-card{font-family:var(--sans);font-size:12px;text-align:left;background:#101728;border:1px solid var(--line);
+    color:var(--text);padding:10px 11px;border-radius:4px;cursor:pointer;line-height:1.5;
+    transition:border-color .15s ease,background .15s ease;}
+  .match-card:hover:not(:disabled){border-color:var(--blue);}
+  .match-card.selected{border-color:var(--blue);background:#141d33;box-shadow:0 0 0 1px var(--blue) inset;}
+  .match-card.matched{border-color:var(--green);background:rgba(87,230,168,0.1);cursor:default;opacity:0.7;}
+  .match-answers{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
+  .match-chip{font-family:var(--sans);font-size:13px;background:#101728;border:1px solid var(--blue-dim);color:var(--blue);
+    padding:6px 16px 6px 8px;border-radius:20px;cursor:pointer;transition:all .15s ease;
+    display:inline-flex;align-items:center;gap:7px;}
+  .match-chip img{width:26px;height:26px;image-rendering:pixelated;border-radius:6px;}
+  .match-chip:hover:not(:disabled){background:rgba(111,168,255,0.12);}
+  .match-chip.used{opacity:0.2;pointer-events:none;}
+  .match-chip.wrong-flash{border-color:var(--red);background:rgba(255,111,111,0.15);color:var(--red);animation:chipShake .35s ease;}
+  @keyframes chipShake{0%,100%{transform:translateX(0);}25%{transform:translateX(-4px);}75%{transform:translateX(4px);}}
+  @keyframes matchPop{0%{transform:scale(1);}40%{transform:scale(1.18);box-shadow:0 0 16px rgba(87,230,168,0.7);}100%{transform:scale(1);}}
+  .match-card.just-matched{animation:matchPop .45s ease;}
+
+  .osmo-gate-wrap{display:flex;justify-content:center;margin-bottom:12px;}
+  .osmo-gate-art{height:108px;image-rendering:pixelated;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.6)) brightness(1);}
+  .osmo-gate-art.solved{animation:gateActivate 1.4s ease forwards;}
+  @keyframes gateActivate{
+    0%{filter:drop-shadow(0 4px 8px rgba(0,0,0,0.6)) brightness(1);}
+    40%{filter:drop-shadow(0 0 26px rgba(87,230,168,0.95)) brightness(1.55);}
+    100%{filter:drop-shadow(0 0 16px rgba(87,230,168,0.75)) brightness(1.15);}
+  }
+  .osmo-diagram{position:relative;display:flex;align-items:stretch;height:130px;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:14px;}
+  .osmo-water-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+  .osmo-water{position:absolute;width:4px;height:4px;border-radius:50%;background:#eaf6ff;opacity:0;
+    box-shadow:0 0 5px rgba(234,246,255,0.9);animation-name:osmoFlow;animation-timing-function:linear;animation-iteration-count:infinite;}
+  @keyframes osmoFlow{
+    0%{ left:9%; opacity:0; }
+    10%{ opacity:0.95; }
+    88%{ opacity:0.95; }
+    100%{ left:89%; opacity:0; }
+  }
+  .osmo-chamber{flex:1;position:relative;background:#0c1120;padding:8px;}
+  .osmo-label{font-family:var(--mono);font-size:11px;color:var(--text-dim);text-align:center;position:relative;z-index:1;}
+  .osmo-dots{position:absolute;inset:26px 6px 6px 6px;}
+  .osmo-dot{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--cyan);opacity:0.75;}
+  .osmo-membrane{width:48px;flex:none;background:rgba(111,168,255,0.06);
+    border-left:1px dashed var(--blue-dim);border-right:1px dashed var(--blue-dim);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
+  .osmo-arrow{width:30px;height:30px;border-radius:50%;background:#101728;border:1px solid var(--line);
+    color:var(--text-dim);cursor:pointer;font-size:12px;transition:all .15s ease;}
+  .osmo-arrow:hover:not(:disabled){border-color:var(--blue-dim);}
+  .osmo-arrow.selected{border-color:var(--cyan);color:var(--cyan);background:rgba(91,227,238,0.18);box-shadow:0 0 10px rgba(91,227,238,0.35);}
+  .atp-switch-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px;}
+  .atp-switch{display:flex;border:1px solid var(--line);border-radius:20px;overflow:hidden;flex:none;}
+  .atp-opt{font-family:var(--sans);font-size:12px;background:#101728;border:none;color:var(--text-dim);padding:7px 14px;cursor:pointer;}
+  .atp-opt.selected{background:var(--blue);color:var(--bg);font-weight:700;}
+
+  .seq-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  .seq-btn{font-family:var(--sans);font-size:12px;background:#101728;border:1px solid var(--line);color:var(--text);
+    padding:8px 12px 8px 8px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+  .seq-btn img{width:28px;height:28px;image-rendering:pixelated;border-radius:5px;}
+  .seq-btn.used{opacity:0.25;pointer-events:none;}
+  .path-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:14px;min-height:44px;
+    background:#0c1120;border:1px solid var(--line);border-radius:4px;padding:6px 10px;}
+  .path-empty{font-family:var(--mono);font-size:11px;color:var(--text-dim);}
+  .path-step{display:flex;align-items:center;gap:4px;}
+  .path-step img{width:30px;height:30px;image-rendering:pixelated;border-radius:5px;border:1px solid var(--blue-dim);
+    background:rgba(111,168,255,0.08);}
+  .path-arrow{color:var(--blue-dim);font-size:13px;}
+  @keyframes pathPulse{0%{filter:brightness(1);transform:scale(1);}40%{filter:brightness(1.9);transform:scale(1.15);}100%{filter:brightness(1);transform:scale(1);}}
+  .path-step.pulse img{animation:pathPulse .5s ease;border-color:var(--green);}
+  .seq-answer{font-family:var(--mono);font-size:13px;color:var(--cyan);min-height:20px;margin-bottom:10px;letter-spacing:0.05em;}
+  .feedback{font-size:12.5px;margin-top:8px;min-height:18px;}
+  .progress-note{font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-top:14px;}
+
+  #screen-ending{align-items:center;justify-content:center;text-align:center;
+    background:radial-gradient(circle at 50% 40%, rgba(87,230,168,0.10), transparent 55%), #06090f;}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="frame" class="brackets">
+    <span class="bl"></span><span class="br"></span>
+
+    <div id="screen-title" class="screen active">
+      <div class="eyebrow">CELL STATION X-7 · EMERGENCY LOCKDOWN</div>
+      <div class="core-orb"></div>
+      <h1 class="title-main">세포 이스케이프</h1>
+      <p class="title-sub">항상성 붕괴 — 1막 · 막 관문</p>
+      <div class="char-select" id="char-select">
+        <div class="char-option" data-char="female" onclick="setChar('female')">
+          <img src="assets/sprites/frames/down_idle.png" alt="">
+          <span>여성</span>
+        </div>
+        <div class="char-option" data-char="male" onclick="setChar('male')">
+          <img src="assets/sprites/frames_male/down_idle.png" alt="">
+          <span>남성</span>
+        </div>
+      </div>
+      <div class="title-actions">
+        <button class="btn" id="btn-continue" onclick="continueGame()" style="display:none;">이어하기</button>
+        <button class="btn ghost" id="btn-newgame" onclick="newGame()">처음부터</button>
+      </div>
+      <div class="controls-hint"><span class="key">방향키/WASD</span>이동 · <span class="key">E</span> 또는 <span class="key">Space</span> 상호작용</div>
+    </div>
+
+    <div id="screen-narration" class="screen">
+      <div class="dialogue-wrap">
+        <div class="dialogue-box">
+          <div class="speaker">호 메 오</div>
+          <div class="dialogue-text" id="narration-text"></div>
+          <div class="dialogue-foot"><div class="continue-hint" onclick="nextNarration()">계속</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-room" class="screen">
+      <div class="hud">
+        <div class="mute-btn" title="사운드 없음">♪</div>
+        <div class="code-progress">
+          <span style="margin-right:4px;">코드 A</span>
+          <div class="code-digit" id="digit-0">_</div>
+          <div class="code-digit" id="digit-1">_</div>
+          <div class="code-digit" id="digit-2">_</div>
+        </div>
+      </div>
+      <div class="room-stage">
+        <div class="room-viewport" id="room-viewport" style="background-image:url('assets/backgrounds/act1-membrane-gate.png');">
+          <!-- hotspots injected by JS -->
+          <img class="player" id="player" src="assets/sprites/frames/down_idle.png" alt="">
+          <div class="interact-hint" id="interact-hint" style="display:none;">E</div>
+        </div>
+        <div class="toast" id="toast"></div>
+        <div class="mobile-controls">
+          <div class="dpad">
+            <button id="btn-up">▲</button><button id="btn-left">◀</button>
+            <button id="btn-right">▶</button><button id="btn-down">▼</button>
+          </div>
+          <button class="interact-btn" id="btn-interact">E</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-ending" class="screen">
+      <div class="eyebrow">GATE UNLOCKED</div>
+      <div class="core-orb" style="background:radial-gradient(circle at 35% 30%,#d9fff0,var(--green) 40%,#1f6b4c 100%);
+        box-shadow:0 0 30px rgba(87,230,168,0.55),0 0 70px rgba(87,230,168,0.25);"></div>
+      <h1 class="title-main">막 관문 통과</h1>
+      <p class="title-sub" id="ending-code" style="font-family:var(--mono);letter-spacing:0.3em;"></p>
+      <p class="title-sub" style="max-width:420px;line-height:1.7;">항상성이 부분적으로 복원되었다. 세포외유출 경로가 열리며 다음 구역 —
+        <span style="color:var(--blue)">대사 제어반</span> — 으로 연결된다.</p>
+      <button class="btn ghost" onclick="restart()">처음부터 다시 (프로토타입 리셋)</button>
+    </div>
+
+    <div class="modal-overlay" id="modal-1"><div class="modal">
+      <button class="modal-close" onclick="closeModal(1)">✕</button>
+      <h3>구성물질 분석기</h3><div class="modal-sub">PUZZLE 1 · 생물체의 구성물질</div>
+      <div class="clue-box">단서 카드를 클릭한 뒤 알맞은 물질을 선택하라. 네 쌍을 모두 맞혀야 한다.</div>
+      <div class="match-clues" id="p1-clues"></div>
+      <div class="match-answers" id="p1-answers"></div>
+      <div class="feedback" id="p1-feedback"></div>
+      <div class="progress-note" id="p1-progress"></div>
+    </div></div>
+
+    <div class="modal-overlay" id="modal-2"><div class="modal">
+      <button class="modal-close" onclick="closeModal(2)">✕</button>
+      <h3>소기관 경로 지도</h3><div class="modal-sub">PUZZLE 2 · 세포 소기관의 구조와 기능</div>
+      <div class="clue-box">분비 단백질이 합성되어 세포 밖으로 나가기까지의 경로를 순서대로 클릭하라. (관련 없는 소기관이 섞여 있다)</div>
+      <div class="path-row" id="p2-path"><span class="path-empty">경로를 선택하라 →</span></div>
+      <div class="seq-row" id="p2-choices"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn ghost" style="padding:8px 16px;font-size:12px;" onclick="resetSeq()">다시 선택</button>
+        <button class="btn" style="padding:8px 16px;font-size:12px;" onclick="checkSeq()">확인</button>
+      </div>
+      <div class="feedback" id="p2-feedback"></div>
+    </div></div>
+
+    <div class="modal-overlay" id="modal-3"><div class="modal">
+      <button class="modal-close" onclick="closeModal(3)">✕</button>
+      <h3>삼투압 게이트</h3><div class="modal-sub">PUZZLE 3 · 막을 통한 물질 이동</div>
+      <div class="clue-box">세포 안 용질 농도 3%, 세포 밖 용질 농도 9% — 세포 밖이 고장액(高張液)이다. 막 중앙의 화살표를 클릭해 삼투에 의해 물이 이동하는 방향을 고르고, 이 이동에 ATP가 필요한지 답하라.</div>
+      <div class="osmo-gate-wrap"><img class="osmo-gate-art" id="osmo-gate-art" src="assets/sprites/devices/device3-gate.png" alt=""></div>
+      <div class="osmo-diagram">
+        <div class="osmo-chamber"><div class="osmo-label">세포 안<br>용질 3%</div><div class="osmo-dots" id="osmo-dots-in"></div></div>
+        <div class="osmo-membrane">
+          <button class="osmo-arrow" id="osmo-arrow-left" title="세포 밖 → 안">◀</button>
+          <button class="osmo-arrow" id="osmo-arrow-right" title="세포 안 → 밖">▶</button>
+        </div>
+        <div class="osmo-chamber"><div class="osmo-label">세포 밖<br>용질 9%</div><div class="osmo-dots" id="osmo-dots-out"></div></div>
+        <div class="osmo-water-layer" id="osmo-water-layer"></div>
+      </div>
+      <div class="atp-switch-row">
+        <span style="font-size:13px;color:var(--text-dim);">이 이동에 ATP가 필요한가?</span>
+        <div class="atp-switch" id="atp-switch">
+          <button class="atp-opt" data-v="yes">필요 (능동수송)</button>
+          <button class="atp-opt" data-v="no">불필요 (확산·삼투)</button>
+        </div>
+      </div>
+      <div class="feedback" id="p3-feedback"></div>
+    </div></div>
+
+    <div class="modal-overlay" id="modal-note"><div class="modal" style="max-width:420px;">
+      <button class="modal-close" onclick="closeModal('note')">✕</button>
+      <h3 id="note-title">연구노트</h3><div class="modal-sub">LOG FRAGMENT</div>
+      <div class="clue-box" id="note-text"></div>
+    </div></div>
+
+    <div class="modal-overlay" id="modal-hint"><div class="modal" style="max-width:420px;">
+      <button class="modal-close" onclick="closeModal('hint')">✕</button>
+      <h3>라플라스 노트</h3><div class="modal-sub">HINT · <span id="hint-idx">1</span>/<span id="hint-total">3</span></div>
+      <div class="clue-box" id="hint-text"></div>
+      <button class="btn ghost" style="padding:8px 16px;font-size:12px;" onclick="nextHint()">다음 힌트</button>
+    </div></div>
+
+    <div class="modal-overlay" id="modal-gate"><div class="modal" style="max-width:420px;text-align:center;">
+      <h3>막 통로 활성화</h3><div class="modal-sub">CODE ASSEMBLY</div>
+      <div class="clue-box" style="font-family:var(--mono);font-size:18px;letter-spacing:0.4em;text-align:center;" id="gate-code"></div>
+      <button class="btn" onclick="confirmGate()">게이트 해제</button>
+    </div></div>
+
+  </div>
+</div>
+
+<script>
+/* ============ save / load ============ */
+const SAVE_KEY = 'cellEscapeSave_v1';
+function saveState(){
+  localStorage.setItem(SAVE_KEY, JSON.stringify({
+    digits: codeDigits, solved: [...solvedSet]
+  }));
+}
+function loadState(){
+  const raw = localStorage.getItem(SAVE_KEY);
+  if(!raw) return null;
+  try{ return JSON.parse(raw); } catch(e){ return null; }
+}
+function clearState(){ localStorage.removeItem(SAVE_KEY); }
+
+/* ============ navigation ============ */
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='screen-room'){ initRoomOnce(); }
+}
+const narrationLines = [
+  "경고. 표본 세포 X-7 항상성 지수 임계치 이하로 하강.\n삼투압 불안정, 물질대사 속도 저하, ATP 생산량 부족.",
+  "…나는 호메오. 이 세포의 관리 체계다.\n너는 초소형화 사고로 이 안에 들어왔다. 계획된 방문이 아니었겠지.",
+  "이동 방법은 방향키 또는 WASD. 장치 앞에 서면 상호작용 표시가 뜬다.\nE, 또는 Space. …이런 것까지 녹음해 둔 게 우습군. 그래도 해 두겠다.",
+  "탈출로는 하나. 세포막의 통로뿐이다.\n하지만 그 전에, 이 구역의 세 장치를 정상화해야 한다.",
+  "구성물질, 소기관의 경로, 그리고 물질의 이동 원리.\n네가 이 셋을 증명하면, 통로가 반응할 것이다."
+];
+let narrIdx=0;
+function showNarration(){ document.getElementById('narration-text').textContent = narrationLines[narrIdx]; }
+function nextNarration(){ narrIdx++; if(narrIdx>=narrationLines.length){ goTo('screen-room'); return; } showNarration(); }
+
+/* ============ title screen ============ */
+function newGame(){
+  clearState();
+  narrIdx = 0;
+  showNarration();
+  goTo('screen-narration');
+}
+function continueGame(){
+  const save = loadState();
+  if(save){
+    save.digits.forEach((d,i)=>{ if(d!==null) setDigit(i, d, true); });
+    save.solved.forEach(id=>solvedSet.add(id));
+    checkAllSolved();
+  }
+  goTo('screen-room');
+}
+/* ============ character selection ============ */
+const CHAR_KEY = 'cellEscapeChar_v1';
+let selectedChar = localStorage.getItem(CHAR_KEY) || 'female';
+function applyCharSelectionUI(){
+  document.querySelectorAll('.char-option').forEach(el=>{
+    el.classList.toggle('selected', el.dataset.char===selectedChar);
+  });
+}
+function setChar(c){
+  selectedChar = c;
+  localStorage.setItem(CHAR_KEY, c);
+  applyCharSelectionUI();
+  if(typeof rebuildPlayerFrames === 'function') rebuildPlayerFrames();
+}
+
+(function initTitle(){
+  if(loadState()){ document.getElementById('btn-continue').style.display = 'inline-block'; }
+  applyCharSelectionUI();
+})();
+
+/* ============ progress ============ */
+const codeDigits=[null,null,null];
+const solvedSet=new Set();
+function setDigit(i,val,skipSave){ codeDigits[i]=val; const el=document.getElementById('digit-'+i); el.textContent=val; el.classList.add('filled'); if(!skipSave) saveState(); }
+function checkAllSolved(){ if(codeDigits.every(d=>d!==null)){ solvedSet.add('gate-ready'); } }
+let modalOpen=false;
+function closeModal(id){ document.getElementById('modal-'+id).classList.remove('active'); modalOpen=false; }
+function openModalBase(id){ document.getElementById('modal-'+id).classList.add('active'); modalOpen=true; }
+
+/* ============ puzzle 1 ============ */
+const p1Data=[
+  {clue:"단위체는 아미노산이며, 펩타이드결합으로 연결되어 효소·항체 등 다양한 기능을 수행한다.",answer:"단백질"},
+  {clue:"단위체는 포도당 등이며, 세포의 주된 에너지원이자 구조 성분(셀룰로스 등)으로 쓰인다.",answer:"탄수화물"},
+  {clue:"인산-당-염기로 이루어진 뉴클레오타이드가 단위체이며, 유전정보를 저장·전달한다.",answer:"핵산"},
+  {clue:"소수성 성질을 가지며 세포막의 주요 구성 성분이자 장기 에너지 저장원이다.",answer:"지질"}
+];
+const p1Options=["탄수화물","지질","단백질","핵산"];
+const p1Icons={
+  "탄수화물":"assets/sprites/icons/mol-carb.png",
+  "지질":"assets/sprites/icons/mol-lipid.png",
+  "단백질":"assets/sprites/icons/mol-protein.png",
+  "핵산":"assets/sprites/icons/mol-nucleic.png"
+};
+let p1Selected=null, p1MatchedCount=0, p1MatchedClue=[false,false,false,false];
+function openPuzzle(id){
+  openModalBase(id);
+  if(id===1){ p1Selected=null; p1MatchedCount=0; p1MatchedClue=[false,false,false,false]; renderP1(); }
+  if(id===2){ resetSeq(); }
+  if(id===3){ renderP3(); }
+}
+function renderP1(){
+  const cluesWrap=document.getElementById('p1-clues'); cluesWrap.innerHTML="";
+  p1Data.forEach((d,i)=>{
+    const b=document.createElement('button');
+    b.className='match-card'+(p1MatchedClue[i]?' matched':'')+(p1Selected===i?' selected':'');
+    b.textContent=d.clue;
+    b.disabled=p1MatchedClue[i];
+    b.onclick=()=>{ p1Selected=i; renderP1(); };
+    cluesWrap.appendChild(b);
+  });
+  const ansWrap=document.getElementById('p1-answers'); ansWrap.innerHTML="";
+  p1Options.forEach(opt=>{
+    const usedIdx = p1Data.findIndex((d,i)=>d.answer===opt && p1MatchedClue[i]);
+    const b=document.createElement('button');
+    b.className='match-chip'+(usedIdx>=0?' used':'');
+    b.disabled = usedIdx>=0;
+    const icon=document.createElement('img'); icon.src=p1Icons[opt]; icon.alt='';
+    b.appendChild(icon);
+    b.appendChild(document.createTextNode(opt));
+    b.onclick=()=>{
+      if(p1Selected===null){
+        document.getElementById('p1-feedback').innerHTML='<span style="color:var(--text-dim)">먼저 단서 카드를 선택하라.</span>';
+        return;
+      }
+      const correct = p1Data[p1Selected].answer===opt;
+      if(correct){
+        const matchedIdx = p1Selected;
+        p1MatchedClue[matchedIdx]=true; p1MatchedCount++;
+        p1Selected=null;
+        document.getElementById('p1-feedback').innerHTML='<span style="color:var(--green)">정답.</span>';
+        renderP1();
+        const justCard = document.querySelectorAll('#p1-clues .match-card')[matchedIdx];
+        if(justCard) justCard.classList.add('just-matched');
+        document.getElementById('p1-progress').textContent="정답 "+p1MatchedCount+" / "+p1Data.length;
+        if(p1MatchedCount===p1Data.length){
+          setDigit(0,"7"); solvedSet.add(1); checkAllSolved(); saveState(); refreshHotspots();
+          document.getElementById('p1-feedback').innerHTML='<span style="color:var(--green)">✓ 네 물질을 모두 식별했다. 코드 A 첫 자리 확보: 7</span>';
+        }
+      } else {
+        b.classList.add('wrong-flash');
+        document.getElementById('p1-feedback').innerHTML='<span style="color:var(--red)">오답. 다시 선택하라.</span>';
+        const badBtn=b, badSel=p1Selected;
+        setTimeout(()=>{ if(p1Selected===badSel) p1Selected=null; renderP1(); },500);
+      }
+    };
+    ansWrap.appendChild(b);
+  });
+  document.getElementById('p1-progress').textContent = p1MatchedCount+" / "+p1Data.length;
+}
+
+/* ============ puzzle 2 ============ */
+const p2Correct=["리보솜","소포체","골지체","분비소낭"];
+const p2All=["리보솜","소포체","미토콘드리아","골지체","엽록체","분비소낭"];
+const p2Icons={
+  "리보솜":"assets/sprites/icons/org-ribosome.png",
+  "소포체":"assets/sprites/icons/org-er.png",
+  "미토콘드리아":"assets/sprites/icons/org-mito.png",
+  "골지체":"assets/sprites/icons/org-golgi.png",
+  "엽록체":"assets/sprites/icons/org-chloro.png",
+  "분비소낭":"assets/sprites/icons/org-vesicle.png"
+};
+let p2Selected=[];
+function renderPath(){
+  const path=document.getElementById('p2-path');
+  path.innerHTML="";
+  if(p2Selected.length===0){
+    path.innerHTML='<span class="path-empty">경로를 선택하라 →</span>';
+    return;
+  }
+  p2Selected.forEach((name,i)=>{
+    if(i>0){ const arrow=document.createElement('span'); arrow.className='path-arrow'; arrow.textContent='→'; path.appendChild(arrow); }
+    const step=document.createElement('span'); step.className='path-step'; step.dataset.idx=i;
+    const img=document.createElement('img'); img.src=p2Icons[name]; img.alt=name;
+    step.appendChild(img);
+    path.appendChild(step);
+  });
+}
+function renderP2Choices(){
+  const wrap=document.getElementById('p2-choices'); wrap.innerHTML="";
+  p2All.forEach(name=>{
+    const b=document.createElement('button'); b.className='seq-btn';
+    const img=document.createElement('img'); img.src=p2Icons[name]; img.alt='';
+    b.appendChild(img);
+    b.appendChild(document.createTextNode(name));
+    b.onclick=()=>{
+      if(p2Selected.includes(name)) return;
+      p2Selected.push(name); b.classList.add('used');
+      renderPath();
+    };
+    wrap.appendChild(b);
+  });
+}
+function resetSeq(){
+  p2Selected=[]; renderPath();
+  document.getElementById('p2-feedback').textContent=""; renderP2Choices();
+}
+function checkSeq(){
+  const fb=document.getElementById('p2-feedback');
+  const isCorrect=p2Selected.length===p2Correct.length && p2Selected.every((v,i)=>v===p2Correct[i]);
+  if(isCorrect){
+    fb.innerHTML='<span style="color:var(--green)">✓ 경로가 일치한다. 코드 A 둘째 자리 확보: 4</span>';
+    setDigit(1,"4"); solvedSet.add(2); checkAllSolved(); saveState(); refreshHotspots();
+    const steps = document.querySelectorAll('#p2-path .path-step');
+    steps.forEach((step,i)=>{ setTimeout(()=>step.classList.add('pulse'), i*220); });
+  } else {
+    fb.innerHTML='<span style="color:var(--red)">경로가 일치하지 않는다. 다시 선택하라.</span>';
+  }
+}
+
+/* ============ puzzle 3 ============ */
+let p3Dir=null, p3Atp=null, p3Solved=false;
+function fillDots(id,count){
+  const el=document.getElementById(id); if(!el) return; el.innerHTML="";
+  for(let i=0;i<count;i++){
+    const d=document.createElement('div'); d.className='osmo-dot';
+    d.style.left=(Math.random()*88)+'%'; d.style.top=(Math.random()*80)+'%';
+    el.appendChild(d);
+  }
+}
+function spawnOsmoWater(){
+  const layer = document.getElementById('osmo-water-layer');
+  layer.innerHTML = "";
+  const COUNT = 14;
+  for(let i=0;i<COUNT;i++){
+    const dot = document.createElement('div');
+    dot.className = 'osmo-water';
+    dot.style.top = (8 + Math.random()*84) + '%';
+    dot.style.animationDuration = (3 + Math.random()*2.2) + 's';
+    dot.style.animationDelay = (-Math.random()*5) + 's';
+    layer.appendChild(dot);
+  }
+}
+function renderP3(){
+  document.getElementById('p3-feedback').textContent="";
+  p3Dir=null; p3Atp=null; p3Solved=false;
+  document.getElementById('osmo-gate-art').classList.remove('solved');
+  fillDots('osmo-dots-in', 4);
+  fillDots('osmo-dots-out', 12);
+  spawnOsmoWater();
+  const arrowL=document.getElementById('osmo-arrow-left'), arrowR=document.getElementById('osmo-arrow-right');
+  arrowL.disabled=false; arrowR.disabled=false;
+  arrowL.classList.remove('selected'); arrowR.classList.remove('selected');
+  arrowL.onclick=()=>{ p3Dir='in'; updateP3ArrowUI(); checkP3(); };
+  arrowR.onclick=()=>{ p3Dir='out'; updateP3ArrowUI(); checkP3(); };
+  document.querySelectorAll('.atp-opt').forEach(btn=>{
+    btn.disabled=false;
+    btn.classList.remove('selected');
+    btn.onclick=()=>{
+      p3Atp = btn.dataset.v;
+      document.querySelectorAll('.atp-opt').forEach(b=>b.classList.toggle('selected', b===btn));
+      checkP3();
+    };
+  });
+}
+function updateP3ArrowUI(){
+  document.getElementById('osmo-arrow-left').classList.toggle('selected', p3Dir==='in');
+  document.getElementById('osmo-arrow-right').classList.toggle('selected', p3Dir==='out');
+}
+function checkP3(){
+  if(p3Solved || p3Dir===null || p3Atp===null) return;
+  const fb=document.getElementById('p3-feedback');
+  const dirOk = p3Dir==='out';
+  const atpOk = p3Atp==='no';
+  if(dirOk && atpOk){
+    p3Solved=true;
+    document.getElementById('osmo-gate-art').classList.add('solved');
+    fb.innerHTML='<span style="color:var(--green)">✓ 세포 밖이 고장액이므로 물은 삼투에 의해 농도가 낮은 세포 안에서 높은 세포 밖으로 이동, ATP 불필요. 코드 A 셋째 자리 확보: 2</span>';
+    setDigit(2,"2"); solvedSet.add(3); checkAllSolved(); saveState(); refreshHotspots();
+    document.getElementById('osmo-arrow-left').disabled=true;
+    document.getElementById('osmo-arrow-right').disabled=true;
+    document.querySelectorAll('.atp-opt').forEach(b=>b.disabled=true);
+  } else {
+    fb.innerHTML='<span style="color:var(--red)">오답이 있다. 다시 선택하라.</span>';
+  }
+}
+
+/* ============ notes / hint / gate ============ */
+const notes=[
+  ["폐기 로그 #A-3","\"…이 세포는 원래 통제구역 표본이었다. 항상성 붕괴는 사고가 아니라, 시스템이 스스로 시험을 시작했다는 뜻이다.\""],
+  ["관리자 메모","\"막의 인지질 이중층은 양쪽 모두 친수성 머리를 바깥으로, 소수성 꼬리를 안으로 향한다. 그게 이 방의 전제다.\""]
+];
+function openNote(i){
+  document.getElementById('note-title').textContent=notes[i][0];
+  document.getElementById('note-text').textContent=notes[i][1];
+  openModalBase('note');
+}
+const hints=[
+  "구성물질 분석기: 네 물질의 '단위체'가 무엇인지부터 떠올려라. 포도당은 탄수화물의 단위체다.",
+  "소기관 경로 지도: 분비 단백질은 리보솜에서 만들어져, 소포체 → 골지체를 거쳐 소낭에 담겨 나간다.",
+  "삼투압 게이트: 물은 '용질 농도가 낮은 곳 → 높은 곳'으로 이동한다."
+];
+let hintIdx=0;
+function openHint(){ hintIdx=0; document.getElementById('hint-total').textContent=hints.length; renderHint(); openModalBase('hint'); }
+function renderHint(){ document.getElementById('hint-idx').textContent=hintIdx+1; document.getElementById('hint-text').textContent=hints[hintIdx]; }
+function nextHint(){ hintIdx=(hintIdx+1)%hints.length; renderHint(); }
+function openGate(){
+  if(!codeDigits.every(d=>d!==null)) return;
+  document.getElementById('gate-code').textContent=codeDigits.join(" ");
+  openModalBase('gate');
+}
+function confirmGate(){
+  closeModal('gate');
+  clearState();
+  document.getElementById('ending-code').textContent="CODE A · "+codeDigits.join(" · ");
+  goTo('screen-ending');
+}
+function restart(){ clearState(); location.reload(); }
+
+/* ============ room: background-image + hotspot overlay engine ============ */
+let roomInited = false;
+
+// hotspot coords are percentages of the room-viewport box (which matches the
+// background image's aspect ratio exactly, so % maps directly onto image pixels)
+// devices/gate: x, y and solidW/solidH are NOT hand-picked here -- they are
+// derived below (see initHotspotGeometry) from imgX/imgY/imgH plus each
+// sprite's real pixel aspect ratio (naturalW/naturalH, read from the PNG
+// files), so the collision box can never drift out of sync with the graphic.
+// type:'decor' entries are image-only layer props (crate, pipe, poster, ...):
+// occludable via syncDepthOrder like devices, optionally solid (add solid:false
+// to make walkable), but render no marker and are never interactable. Shape:
+// {id:'decor-crate1', type:'decor', naturalW:<px>, naturalH:<px>,
+//   img:'assets/sprites/decor/crate1.png', imgX:<%>, imgY:<%>, imgH:<%>}
+const hotspots = [
+  {id:1,      type:'device', w:10, h:8, naturalW:310, naturalH:288,
+    label:'구성물질 분석기', img:'assets/sprites/devices/device1-analyzer.png', imgX:31.0, imgY:56.5, imgH:17},
+  {id:2,      type:'device', w:9,  h:8, naturalW:232, naturalH:352,
+    label:'소기관 경로 지도', img:'assets/sprites/devices/device2-terminal.png', imgX:52.5, imgY:52.0, imgH:27},
+  {id:3,      type:'device', w:8,  h:8, naturalW:196, naturalH:381,
+    label:'삼투압 게이트', img:'assets/sprites/devices/device3-gate.png', imgX:71.5, imgY:54.5, imgH:24},
+  {id:'note0',type:'note',   x:10.0, y:69.0, w:6,  h:10, solidW:3, solidH:4, label:''},
+  {id:'note1',type:'note',   x:47.5, y:91.0, w:6,  h:10, solidW:3, solidH:4, label:''},
+  {id:'hint', type:'hint',   x:37.0, y:20.0, w:6,  h:10, solidW:3, solidH:4, label:''},
+  {id:'gate', type:'gate',   w:20, h:14, naturalW:443, naturalH:542,
+    label:'탈출문', img:'assets/sprites/devices/exit-door.png', imgX:87.0, imgY:73.6, imgH:55}
+];
+
+// invisible collision-only zones for background decoration (crates, cabinet) that
+// are baked into the room-viewport background image rather than being separate
+// prop sprites -- these block movement so the player can't walk through them, but
+// (unlike hotspots) they have no marker/label and aren't individually occludable,
+// since the art isn't on its own layer to depth-sort against the player.
+const collisionZones = [
+  {solidLeft:1,  solidRight:9,  solidTop:58, solidBottom:68}, // left crate pair, back box
+  {solidLeft:2,  solidRight:17, solidTop:68, solidBottom:82}, // left crate pair, front box
+  {solidLeft:33, solidRight:45, solidTop:80, solidBottom:93}, // front-center crate, back box
+  {solidLeft:40, solidRight:55, solidTop:89, solidBottom:100}, // front-center crate, front box
+  {solidLeft:24, solidRight:34, solidTop:44, solidBottom:50}  // server cabinet base (left wall)
+];
+
+// room-viewport's aspect-ratio (CSS `aspect-ratio:1376/768`) -- needed because
+// left/top/width % resolve against the viewport's WIDTH while height % resolves
+// against its HEIGHT, and those are not the same number of px per 1%.
+const VIEW_W = 1376, VIEW_H = 768;
+
+// fraction of a sprite's rendered height, measured up from its visual base,
+// that is solid (blocks movement). Only the base is solid -- not the whole
+// sprite -- so the upper part of tall sprites stays walkable, which is what
+// lets the player walk into the "behind the device" zone that syncDepthOrder()
+// then renders with a lower z-index (see the occlusion illusion check below).
+const FOOTPRINT_DEPTH_FRAC = 0.3;
+
+// Reproduces the .prop-sprite CSS exactly: the <img> is placed with its
+// top-left at (imgX%, imgY%), height:imgH% (of viewport height), width auto
+// (native aspect ratio), then transform:translate(-50%,-92%) recenters it
+// horizontally and pulls it up so (imgX,imgY) lands 92% down the rendered box.
+// That means the box's true bottom edge is 8% of its own height BELOW imgY.
+function computeSpriteBox(h){
+  const heightPct = h.imgH;                                            // % of viewport height
+  const widthPct = heightPct * (h.naturalW/h.naturalH) * (VIEW_H/VIEW_W); // -> % of viewport width
+  const bottom = h.imgY + 0.08*heightPct;
+  const top = bottom - heightPct;
+  return {left: h.imgX-widthPct/2, right: h.imgX+widthPct/2, top, bottom, widthPct, heightPct};
+}
+
+function initHotspotGeometry(){
+  hotspots.forEach(h=>{
+    if(h.img){
+      const box = computeSpriteBox(h);
+      h.x = h.imgX;      // interaction/marker anchor: sprite's horizontal center
+      h.y = box.bottom;  // interaction/depth-sort anchor: sprite's actual visual base (feet point)
+      h.solidLeft = box.left;
+      h.solidRight = box.right;
+      h.solidBottom = box.bottom;
+      h.solidTop = box.bottom - FOOTPRINT_DEPTH_FRAC*box.heightPct;
+    } else {
+      const halfW = h.solidW/2, halfH = h.solidH/2;
+      h.solidLeft = h.x-halfW; h.solidRight = h.x+halfW;
+      h.solidTop = h.y-halfH; h.solidBottom = h.y+halfH;
+    }
+  });
+}
+initHotspotGeometry();
+
+const player = {x:55, y:78, speed:18, dir:'down', moving:false, animT:0, stepFrame:0};
+const keysDown = {};
+let nearHotspot = null;
+
+// floor is drawn as an isometric diamond, not a rectangle -- clamp movement to
+// a polygon roughly matching the visible floor shape instead of a bounding box
+const FLOOR_POLY = [
+  {x:42.5, y:34.0}, // back corner (where walls meet floor)
+  {x:100.0, y:59.0}, // right corner
+  {x:100.0, y:88.0}, // extended along the right wall so the door area (now cleared) is reachable
+  {x:52.5, y:99.0}, // front corner (nearest camera)
+  {x:0.0,  y:59.0}  // left corner
+];
+function pointInPolygon(px, py, poly){
+  let inside = false;
+  for(let i=0, j=poly.length-1; i<poly.length; j=i++){
+    const xi=poly[i].x, yi=poly[i].y, xj=poly[j].x, yj=poly[j].y;
+    const intersect = ((yi>py)!==(yj>py)) && (px < (xj-xi)*(py-yi)/(yj-yi)+xi);
+    if(intersect) inside = !inside;
+  }
+  return inside;
+}
+function clampToFloor(px, py){
+  if(pointInPolygon(px, py, FLOOR_POLY)) return {x:px, y:py};
+  // find nearest point on polygon edges as a fallback
+  let best=null, bestDist=Infinity;
+  for(let i=0,j=FLOOR_POLY.length-1;i<FLOOR_POLY.length;j=i++){
+    const a=FLOOR_POLY[j], b=FLOOR_POLY[i];
+    const abx=b.x-a.x, aby=b.y-a.y;
+    const t=Math.max(0,Math.min(1, ((px-a.x)*abx+(py-a.y)*aby)/(abx*abx+aby*aby || 1)));
+    const cx=a.x+abx*t, cy=a.y+aby*t;
+    const d=Math.hypot(px-cx,py-cy);
+    if(d<bestDist){ bestDist=d; best={x:cx,y:cy}; }
+  }
+  return best || {x:px,y:py};
+}
+
+function isSolved(h){
+  if(h.type==='device') return solvedSet.has(h.id);
+  if(h.type==='gate') return solvedSet.has('gate-ready');
+  return false;
+}
+
+function refreshHotspots(){
+  document.querySelectorAll('.hotspot').forEach(el=>{
+    const id = el.dataset.id;
+    const h = hotspots.find(x=>String(x.id)===String(id));
+    if(!h) return;
+    const marker = el.querySelector('.marker');
+    if(h.type==='gate'){
+      const ready = solvedSet.has('gate-ready');
+      marker.classList.toggle('active', ready);
+      const sign = document.getElementById('exit-sign');
+      const sprite = document.getElementById('prop-' + h.id);
+      if(sign){ sign.classList.toggle('active', ready); sign.textContent = 'EXIT · ' + (ready ? 'OPEN' : 'LOCKED'); }
+      if(sprite){ sprite.classList.toggle('gate-open', ready); }
+    }
+    marker.classList.toggle('solved', isSolved(h));
+  });
+}
+
+function buildHotspots(){
+  const viewport = document.getElementById('room-viewport');
+  hotspots.forEach(h=>{
+    if(h.img){
+      const sprite = document.createElement('img');
+      sprite.className = 'prop-sprite';
+      sprite.id = 'prop-' + h.id;
+      sprite.src = h.img;
+      sprite.style.left = h.imgX + '%';
+      sprite.style.top = h.imgY + '%';
+      sprite.style.height = h.imgH + '%';
+      sprite.style.zIndex = h.type === 'gate' ? 2 : 5;
+      viewport.appendChild(sprite);
+      if(h.type === 'gate'){
+        const box = computeSpriteBox(h);
+        const sign = document.createElement('div');
+        sign.className = 'exit-sign';
+        sign.id = 'exit-sign';
+        sign.style.left = h.imgX + '%';
+        sign.style.top = box.top + '%';
+        viewport.appendChild(sign);
+      }
+    }
+    // decor: image-only layer (crate, pipe, poster, ...) -- occludable and
+    // optionally solid like any other hotspot, but no marker/label/interaction
+    if(h.type === 'decor') return;
+    const el = document.createElement('div');
+    el.className = 'hotspot';
+    el.dataset.id = h.id;
+    el.style.left = h.x + '%';
+    el.style.top = (h.img ? h.imgY : h.y) + '%';
+    const marker = document.createElement('div');
+    marker.className = 'marker ' + h.type;
+    el.appendChild(marker);
+    viewport.appendChild(el);
+  });
+  refreshHotspots();
+}
+
+// painter's algorithm: re-stack device sprites and the player by depth (y)
+// each frame, so the player renders behind tall devices when standing
+// "above" them and in front when standing "below" them
+function syncDepthOrder(){
+  // z-index only accepts integers -- a fractional value here is invalid CSS and
+  // gets silently rejected, leaving the element's z-index frozen at whatever it
+  // last was. Math.round() keeps this valid on every frame.
+  //
+  // The z-index also needs enough RESOLUTION to actually separate the player
+  // from a device it's standing next to: y values here span roughly 20-99 (percent),
+  // and the player/device are typically within a few percentage points of each
+  // other right at the moment occlusion matters. Dividing y by 10 collapses that
+  // whole few-point gap into a single integer bucket (round(5+52/10) === round(5+54/10)),
+  // so the player and the device it's next to frequently land on the exact same
+  // z-index -- ties then fall back to DOM order, not visual depth, which is what
+  // made front/behind look random. Multiplying by 10 instead preserves 0.1-point
+  // resolution, so any real y difference produces a different z-index.
+  const BASE_Z = 100;
+  const playerEl = document.getElementById('player');
+  playerEl.style.zIndex = Math.round(player.y * 10) + BASE_Z;
+  hotspots.forEach(h=>{
+    if(h.type !== 'device' && h.type !== 'gate' && h.type !== 'decor') return;
+    const sprite = document.getElementById('prop-' + h.id);
+    if(sprite) sprite.style.zIndex = Math.round(h.y * 10) + BASE_Z;
+  });
+}
+
+function collidesHotspot(x, y){
+  for(const h of hotspots){
+    if(h.type==='gate' && solvedSet.has('gate-ready')) continue;
+    if(h.type==='decor' && h.solid===false) continue;
+    if(x > h.solidLeft && x < h.solidRight && y > h.solidTop && y < h.solidBottom){
+      return true;
+    }
+  }
+  for(const z of collisionZones){
+    if(x > z.solidLeft && x < z.solidRight && y > z.solidTop && y < z.solidBottom){
+      return true;
+    }
+  }
+  return false;
+}
+
+function findNearHotspot(){
+  let best=null, bestDist=Infinity;
+  hotspots.forEach(h=>{
+    if(h.type === 'decor') return;
+    const dx = player.x - h.x, dy = player.y - h.y;
+    const dist = Math.hypot(dx, dy);
+    const reach = Math.max(h.w, h.h)/2 + 6;
+    if(dist < reach && dist < bestDist){ bestDist = dist; best = h; }
+  });
+  return best;
+}
+
+let toastTimer=null;
+function showToast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'), 2000);
+}
+
+function tryInteract(){
+  if(!nearHotspot) return;
+  if(nearHotspot.type==='device') openPuzzle(nearHotspot.id);
+  else if(nearHotspot.type==='note') openNote(nearHotspot.id==='note0'?0:1);
+  else if(nearHotspot.type==='hint') openHint();
+  else if(nearHotspot.type==='gate'){
+    if(solvedSet.has('gate-ready')) openGate();
+    else showToast('아직 통로가 반응하지 않는다 — 세 장치를 모두 정상화해야 한다.');
+  }
+}
+
+const PLAYER_FRAMES = {down:[], up:[], side:[]};
+function rebuildPlayerFrames(){
+  const dir = selectedChar==='male' ? 'assets/sprites/frames_male/' : 'assets/sprites/frames/';
+  PLAYER_FRAMES.down = [dir+'down_idle.png', dir+'down_walk1.png', dir+'down_walk2.png'];
+  PLAYER_FRAMES.up   = [dir+'up_walk1.png',  dir+'up_walk1.png',   dir+'up_walk2.png'];
+  PLAYER_FRAMES.side = [dir+'right_point.png', dir+'down_walk1.png', dir+'down_walk2.png'];
+  if(roomInited) updatePlayerSprite();
+}
+rebuildPlayerFrames();
+
+function updatePlayerSprite(){
+  const img = document.getElementById('player');
+  const bank = player.dir==='up' ? PLAYER_FRAMES.up : (player.dir==='left'||player.dir==='right') ? PLAYER_FRAMES.side : PLAYER_FRAMES.down;
+  const frame = player.moving ? bank[1 + player.stepFrame] : bank[0];
+  img.src = frame;
+  img.classList.toggle('facing-left', player.dir==='left');
+  img.style.left = player.x + '%';
+  img.style.top = player.y + '%';
+  syncDepthOrder();
+}
+
+function initRoomOnce(){
+  if(roomInited) return;
+  roomInited = true;
+  buildHotspots();
+
+  window.addEventListener('keydown', e=>{
+    keysDown[e.key.toLowerCase()] = true;
+    if(!modalOpen && (e.key==='e' || e.key==='E' || e.key===' ')){ e.preventDefault(); tryInteract(); }
+    if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault();
+  });
+  window.addEventListener('keyup', e=>{ keysDown[e.key.toLowerCase()] = false; });
+
+  function bindHold(btnId,key){
+    const btn=document.getElementById(btnId);
+    const on=ev=>{ev.preventDefault();keysDown[key]=true;};
+    const off=ev=>{ev.preventDefault();keysDown[key]=false;};
+    btn.addEventListener('touchstart',on); btn.addEventListener('touchend',off);
+    btn.addEventListener('mousedown',on); btn.addEventListener('mouseup',off); btn.addEventListener('mouseleave',off);
+  }
+  bindHold('btn-up','arrowup'); bindHold('btn-down','arrowdown');
+  bindHold('btn-left','arrowleft'); bindHold('btn-right','arrowright');
+  document.getElementById('btn-interact').addEventListener('click', ()=>{ if(!modalOpen) tryInteract(); });
+
+  let lastTs=null;
+  function update(dt){
+    let dx=0, dy=0;
+    if(keysDown['arrowup']||keysDown['w']) dy -= 1;
+    if(keysDown['arrowdown']||keysDown['s']) dy += 1;
+    if(keysDown['arrowleft']||keysDown['a']) dx -= 1;
+    if(keysDown['arrowright']||keysDown['d']) dx += 1;
+    const moving = dx!==0 || dy!==0;
+    if(moving){
+      const len=Math.hypot(dx,dy); dx/=len; dy/=len;
+      if(Math.abs(dx) > Math.abs(dy)) player.dir = dx>0 ? 'right':'left';
+      else if(dy!==0) player.dir = dy>0 ? 'down':'up';
+      const mx=dx*player.speed*dt, my=dy*player.speed*dt;
+      const nx = clampToFloor(player.x+mx, player.y).x;
+      if(!collidesHotspot(nx, player.y)) player.x = nx;
+      const ny = clampToFloor(player.x, player.y+my).y;
+      if(!collidesHotspot(player.x, ny)) player.y = ny;
+      player.animT += dt;
+      if(player.animT>0.16){ player.animT=0; player.stepFrame=1-player.stepFrame; }
+    }
+    player.moving = moving;
+    nearHotspot = findNearHotspot();
+
+    const hintEl = document.getElementById('interact-hint');
+    if(nearHotspot && !modalOpen){
+      hintEl.style.display='block';
+      hintEl.style.left = nearHotspot.x + '%';
+      hintEl.style.top = (nearHotspot.y - nearHotspot.h/2 - 6) + '%';
+    } else {
+      hintEl.style.display='none';
+    }
+    updatePlayerSprite();
+  }
+
+  function loop(ts){
+    if(lastTs===null) lastTs=ts;
+    const dt=Math.min(0.05,(ts-lastTs)/1000); lastTs=ts;
+    if(!modalOpen) update(dt);
+    requestAnimationFrame(loop);
+  }
+  updatePlayerSprite();
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

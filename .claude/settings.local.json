@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(npx skills add https://github.com/mattpocock/skills --skill grill-me)"
+    ]
+  }
+}
