@@ -240,6 +240,21 @@
   @keyframes p2Flow{0%{opacity:0;transform:scale(0.6);}15%{opacity:1;}100%{opacity:0;transform:scale(1.1);}}
   .feedback{font-size:12.5px;margin-top:8px;min-height:18px;}
   .progress-note{font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-top:14px;}
+  .p4-energy-wrap{margin-bottom:12px;}
+  .p4-barrier{position:relative;height:64px;border:1px solid var(--line);border-radius:4px 4px 0 0;
+    background:#0c1120;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;}
+  .p4-barrier-fill{width:36%;background:linear-gradient(180deg,var(--amber),var(--red));transition:height .3s ease;}
+  .p4-track{position:relative;height:34px;border:1px solid var(--line);border-top:none;border-radius:0 0 4px 4px;
+    background:#0c1120;display:flex;align-items:center;justify-content:space-between;padding:0 10px;}
+  .p4-track-label{font-family:var(--mono);font-size:10px;color:var(--text-dim);}
+  .p4-particle{position:absolute;left:12%;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;
+    background:var(--cyan);box-shadow:0 0 8px rgba(91,227,238,0.85);}
+  .p4-particle.moving{transition:left 1.4s ease-in-out;}
+  .p4-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .p4-row-label{font-family:var(--mono);font-size:11px;color:var(--text-dim);width:44px;flex:none;}
+  .p4-row input[type=range]{flex:1;}
+  .p4-conc-readout{font-family:var(--mono);font-size:12px;color:var(--cyan);width:28px;text-align:right;}
+  .choice-btn.selected{border-color:var(--blue);background:#141d33;box-shadow:0 0 0 1px var(--blue) inset;}
 
   #screen-ending{align-items:center;justify-content:center;text-align:center;
     background:radial-gradient(circle at 50% 40%, rgba(87,230,168,0.10), transparent 55%), #06090f;}
@@ -369,6 +384,34 @@
         </div>
       </div>
       <div class="feedback" id="p3-feedback"></div>
+    </div></div>
+
+    <div class="modal-overlay" id="modal-4"><div class="modal">
+      <button class="modal-close" onclick="closeModal(4)">✕</button>
+      <h3>반응 다이얼</h3><div class="modal-sub">PUZZLE 4 · 활성화 에너지와 촉매작용</div>
+      <div class="clue-box">촉매는 활성화 에너지 장벽을 낮춰 반응속도를 높인다. 알맞은 촉매와 농도를 골라 반응물이 언덕을 넘게 하라.</div>
+      <div class="p4-energy-wrap">
+        <div class="p4-barrier"><div class="p4-barrier-fill" id="p4-barrier-fill"></div></div>
+        <div class="p4-track">
+          <span class="p4-track-label">반응물</span>
+          <div class="p4-particle" id="p4-particle"></div>
+          <span class="p4-track-label">생성물</span>
+        </div>
+      </div>
+      <div class="p4-row">
+        <span class="p4-row-label">촉매</span>
+        <div class="choice-grid" id="p4-catalyst-grid" style="grid-template-columns:1fr 1fr 1fr;flex:1;"></div>
+      </div>
+      <div class="p4-row">
+        <span class="p4-row-label">농도</span>
+        <input type="range" id="p4-conc-slider" min="0" max="100" value="50">
+        <span class="p4-conc-readout" id="p4-conc-readout">50</span>
+      </div>
+      <div class="osmo-run-row">
+        <button class="btn ghost" id="p4-run-btn" onclick="runP4()">실행</button>
+        <div class="feedback" id="p4-observe"></div>
+      </div>
+      <div class="feedback" id="p4-feedback"></div>
     </div></div>
 
     <div class="modal-overlay" id="modal-note"><div class="modal" style="max-width:420px;">
@@ -510,6 +553,7 @@ function openPuzzle(id){
   if(id===1){ p1Selected=null; p1MatchedCount=0; p1MatchedClue=[false,false,false,false]; renderP1(); }
   if(id===2){ resetSeq(); }
   if(id===3){ renderP3(); }
+  if(id===4){ renderP4(); }
 }
 function renderP1(){
   const cluesWrap=document.getElementById('p1-clues'); cluesWrap.innerHTML="";
@@ -737,6 +781,103 @@ function checkP3(){
   } else {
     fb.innerHTML='<span style="color:var(--red)">오답이 있다. 다시 선택하라.</span>';
   }
+}
+
+/* ============ puzzle 4 ============ */
+const P4_CATALYSTS = [
+  {id:'none', label:'무촉매'},
+  {id:'wrong', label:'무기 촉매(부적합)'},
+  {id:'correct', label:'효소(정답)'}
+];
+const P4_CONC_MIN=40, P4_CONC_MAX=70, P4_DENATURE=90;
+let p4Catalyst=null, p4Conc=50, p4Solved=false, p4Running=false;
+function p4BarrierHeightPx(){
+  if(p4Catalyst==='correct'){
+    if(p4Conc>=P4_DENATURE) return 56;
+    if(p4Conc>=P4_CONC_MIN && p4Conc<=P4_CONC_MAX) return 8+48*0.15;
+    return 8+48*0.55;
+  }
+  if(p4Catalyst==='wrong') return 8+48*0.75;
+  return 8+48*1.0;
+}
+function drawP4Barrier(){
+  document.getElementById('p4-barrier-fill').style.height = p4BarrierHeightPx()+'px';
+}
+function renderP4(){
+  p4Catalyst=null; p4Conc=50; p4Solved=false; p4Running=false;
+  document.getElementById('p4-feedback').textContent='';
+  document.getElementById('p4-observe').textContent='';
+  document.getElementById('p4-conc-slider').value=50;
+  document.getElementById('p4-conc-readout').textContent='50';
+  document.getElementById('p4-conc-slider').disabled=false;
+  const grid=document.getElementById('p4-catalyst-grid'); grid.innerHTML='';
+  P4_CATALYSTS.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='choice-btn'; b.textContent=c.label;
+    b.onclick=()=>{ p4Catalyst=c.id; renderP4CatalystUI(); drawP4Barrier(); };
+    grid.appendChild(b);
+  });
+  const particle=document.getElementById('p4-particle');
+  particle.className='p4-particle'; particle.style.left='12%';
+  document.getElementById('p4-run-btn').disabled=false;
+  drawP4Barrier();
+  document.getElementById('p4-conc-slider').oninput=(e)=>{
+    p4Conc = +e.target.value;
+    document.getElementById('p4-conc-readout').textContent = p4Conc;
+    drawP4Barrier();
+  };
+}
+function renderP4CatalystUI(){
+  document.querySelectorAll('#p4-catalyst-grid .choice-btn').forEach((b,i)=>{
+    b.classList.toggle('selected', P4_CATALYSTS[i].id===p4Catalyst);
+  });
+}
+function runP4(){
+  if(p4Running || p4Solved) return;
+  if(!p4Catalyst){
+    document.getElementById('p4-feedback').innerHTML='<span style="color:var(--text-dim)">촉매를 먼저 선택하라.</span>';
+    return;
+  }
+  p4Running=true;
+  document.getElementById('p4-run-btn').disabled=true;
+  document.getElementById('p4-observe').textContent='';
+  const particle=document.getElementById('p4-particle');
+  const denatured = p4Catalyst==='correct' && p4Conc>=P4_DENATURE;
+  const success = p4Catalyst==='correct' && p4Conc>=P4_CONC_MIN && p4Conc<=P4_CONC_MAX;
+  particle.classList.add('moving');
+  if(denatured){
+    document.getElementById('p4-observe').innerHTML='<span style="color:var(--red)">효소가 변성되었다 — 촉매 기능 상실.</span>';
+    particle.style.left='45%';
+    setTimeout(()=>{
+      particle.classList.remove('moving'); particle.style.left='12%';
+      p4Running=false; document.getElementById('p4-run-btn').disabled=false;
+    }, 1400);
+    return;
+  }
+  particle.style.left = success ? '84%' : '45%';
+  setTimeout(()=>{
+    particle.classList.remove('moving');
+    p4Running=false;
+    if(success){
+      p4Solved=true;
+      document.getElementById('p4-observe').innerHTML='<span style="color:var(--green)">반응물이 활성화 에너지 장벽을 넘었다.</span>';
+      document.getElementById('p4-feedback').innerHTML='<span style="color:var(--green)">✓ 촉매작용 정상화. 코드 B 첫째 자리 확보: 3</span>';
+      setDigit(0,"3"); solvedSet.add(4); checkAllSolved(); saveState(); refreshHotspots();
+      document.getElementById('p4-run-btn').disabled=true;
+      document.getElementById('p4-conc-slider').disabled=true;
+    } else {
+      document.getElementById('p4-observe').innerHTML='<span style="color:var(--red)">반응물이 언덕을 넘지 못하고 되돌아갔다.</span>';
+      particle.classList.add('moving');
+      particle.style.left='12%';
+      setTimeout(()=>particle.classList.remove('moving'), 500);
+      document.getElementById('p4-run-btn').disabled=false;
+    }
+  }, 1400);
+  document.getElementById('p4-conc-slider').oninput=(e)=>{
+    p4Conc = +e.target.value;
+    document.getElementById('p4-conc-readout').textContent = p4Conc;
+    drawP4Barrier();
+  };
 }
 
 /* ============ notes / hint / gate ============ */
