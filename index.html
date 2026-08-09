@@ -188,34 +188,29 @@
     40%{filter:drop-shadow(0 0 26px rgba(87,230,168,0.95)) brightness(1.55);}
     100%{filter:drop-shadow(0 0 16px rgba(87,230,168,0.75)) brightness(1.15);}
   }
-  .osmo-diagram{position:relative;display:flex;align-items:stretch;height:130px;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:14px;}
-  .osmo-water-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
-  .osmo-water{position:absolute;width:4px;height:4px;border-radius:50%;background:#eaf6ff;opacity:0;
-    box-shadow:0 0 5px rgba(234,246,255,0.9);animation-name:osmoFlow;animation-timing-function:linear;animation-iteration-count:infinite;}
-  @keyframes osmoFlow{
-    0%{ left:9%; opacity:0; }
-    10%{ opacity:0.95; }
-    88%{ opacity:0.95; }
-    100%{ left:89%; opacity:0; }
-  }
-  .osmo-chamber{flex:1;position:relative;background:#0c1120;padding:8px;}
-  .osmo-label{font-family:var(--mono);font-size:11px;color:var(--text-dim);text-align:center;position:relative;z-index:1;}
-  .osmo-dots{position:absolute;inset:26px 6px 6px 6px;}
-  .osmo-dot{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--cyan);opacity:0.75;}
-  .osmo-membrane{width:48px;flex:none;background:rgba(111,168,255,0.06);
-    border-left:1px dashed var(--blue-dim);border-right:1px dashed var(--blue-dim);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
-  .osmo-arrow{width:30px;height:30px;border-radius:50%;background:#101728;border:1px solid var(--line);
-    color:var(--text-dim);cursor:pointer;font-size:12px;transition:all .15s ease;}
-  .osmo-arrow:hover:not(:disabled){border-color:var(--blue-dim);}
-  .osmo-arrow.selected{border-color:var(--cyan);color:var(--cyan);background:rgba(91,227,238,0.18);box-shadow:0 0 10px rgba(91,227,238,0.35);}
-  .osmo-arrow:disabled,.atp-opt:disabled,#osmo-run-btn:disabled{opacity:.35;cursor:not-allowed;pointer-events:none;}
+  .osmo-diagram{position:relative;height:150px;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:14px;background:#0c1120;}
+  #osmo-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+  .osmo-labels-row{display:flex;justify-content:space-between;margin-bottom:6px;}
+  .osmo-chamber-label{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--text);}
+  .osmo-chamber-label span{color:var(--amber);}
+  .osmo-chamber-label.out{text-align:right;}
+  .atp-opt:disabled,#osmo-run-btn:disabled,.channel-opt:disabled{opacity:.35;cursor:not-allowed;pointer-events:none;}
+  .osmo-level{position:absolute;bottom:6px;width:42%;height:4px;background:rgba(255,255,255,0.15);border-radius:2px;overflow:hidden;z-index:2;}
+  .osmo-level.in{left:8px;}
+  .osmo-level.out{right:8px;}
+  .osmo-level-fill{height:100%;width:30%;background:var(--cyan);transition:width .4s ease;}
+  .osmo-lock-overlay{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;
+    text-align:center;padding:16px;font-size:13px;line-height:1.6;color:var(--text-dim);background:rgba(5,7,12,0.88);}
+  .osmo-lock-overlay.hidden{display:none;}
   .osmo-run-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap;}
   .osmo-run-row .btn{padding:8px 16px;font-size:12px;flex:none;}
   .osmo-run-row .feedback{margin-top:0;color:var(--text-dim);}
-  .osmo-level{position:absolute;left:6px;right:6px;bottom:6px;height:4px;background:rgba(255,255,255,0.15);
-    border-radius:2px;overflow:hidden;z-index:1;}
-  .osmo-level-fill{height:100%;width:100%;background:var(--cyan);transition:width 2.6s ease;}
+  .channel-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+  .channel-row .channel-label{font-size:12px;color:var(--text-dim);flex:none;}
+  .channel-opt{font-family:var(--sans);font-size:11px;background:#101728;border:1px solid var(--line);color:var(--text-dim);
+    padding:6px 10px;border-radius:14px;cursor:pointer;transition:all .15s ease;}
+  .channel-opt:hover:not(:disabled){border-color:var(--blue-dim);}
+  .channel-opt.selected{background:var(--blue);color:var(--bg);border-color:var(--blue);font-weight:700;}
   .atp-switch-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px;}
   .atp-switch{display:flex;border:1px solid var(--line);border-radius:20px;overflow:hidden;flex:none;}
   .atp-opt{font-family:var(--sans);font-size:12px;background:#101728;border:none;color:var(--text-dim);padding:7px 14px;cursor:pointer;}
@@ -343,20 +338,23 @@
     <div class="modal-overlay" id="modal-3"><div class="modal">
       <button class="modal-close" onclick="closeModal(3)">✕</button>
       <h3>삼투압 게이트</h3><div class="modal-sub">PUZZLE 3 · 막을 통한 물질 이동</div>
-      <div class="clue-box">세포 안 용질 농도 3%, 세포 밖 용질 농도 9% — 세포 밖이 고장액(高張液)이다. 시뮬레이션을 실행해 물이 실제로 어느 쪽으로 이동하는지 관찰한 뒤, 막 중앙의 화살표로 방향을 고르고 이 이동에 ATP가 필요한지 답하라.</div>
+      <div class="clue-box" id="p3-clue">농도 데이터 판독 불가 — 소기관 경로 진단(퍼즐 2)을 먼저 완료하라.</div>
       <div class="osmo-gate-wrap"><img class="osmo-gate-art" id="osmo-gate-art" src="assets/sprites/devices/device3-gate.png" alt=""></div>
+      <div class="osmo-labels-row">
+        <div class="osmo-chamber-label in">세포 안 <span id="osmo-conc-in">?</span></div>
+        <div class="osmo-chamber-label out">세포 밖 <span id="osmo-conc-out">?</span></div>
+      </div>
       <div class="osmo-diagram">
-        <div class="osmo-chamber"><div class="osmo-label">세포 안<br>용질 3%</div><div class="osmo-dots" id="osmo-dots-in"></div>
-          <div class="osmo-level"><div class="osmo-level-fill" id="osmo-level-in"></div></div>
-        </div>
-        <div class="osmo-membrane">
-          <button class="osmo-arrow" id="osmo-arrow-left" title="세포 밖 → 안">◀</button>
-          <button class="osmo-arrow" id="osmo-arrow-right" title="세포 안 → 밖">▶</button>
-        </div>
-        <div class="osmo-chamber"><div class="osmo-label">세포 밖<br>용질 9%</div><div class="osmo-dots" id="osmo-dots-out"></div>
-          <div class="osmo-level"><div class="osmo-level-fill" id="osmo-level-out"></div></div>
-        </div>
-        <div class="osmo-water-layer" id="osmo-water-layer"></div>
+        <canvas id="osmo-canvas" width="480" height="150"></canvas>
+        <div class="osmo-level in"><div class="osmo-level-fill" id="osmo-level-in"></div></div>
+        <div class="osmo-level out"><div class="osmo-level-fill" id="osmo-level-out"></div></div>
+        <div class="osmo-lock-overlay" id="osmo-lock-overlay">농도 데이터 판독 불가 — 소기관 경로 진단(퍼즐 2)을 먼저 완료하라.</div>
+      </div>
+      <div class="channel-row">
+        <span class="channel-label">막 채널:</span>
+        <button class="channel-opt" data-channel="simple">단순확산</button>
+        <button class="channel-opt" data-channel="facilitated">촉진확산</button>
+        <button class="channel-opt" data-channel="active">능동수송</button>
       </div>
       <div class="osmo-run-row">
         <button class="btn ghost" id="osmo-run-btn" onclick="runOsmoSim()">시뮬레이션 실행</button>
@@ -621,47 +619,173 @@ function spawnP2Particles(){
 }
 
 /* ============ puzzle 3 ============ */
-let p3Dir=null, p3Atp=null, p3Solved=false, p3Running=false, p3RunGen=0;
-function fillDots(id,count){
-  const el=document.getElementById(id); if(!el) return; el.innerHTML="";
-  for(let i=0;i<count;i++){
-    const d=document.createElement('div'); d.className='osmo-dot';
-    d.style.left=(Math.random()*88)+'%'; d.style.top=(Math.random()*80)+'%';
-    el.appendChild(d);
+let p3Atp=null, p3Solved=false, p3Running=false, p3RunGen=0, p3Channel='simple';
+const OSMO_W=480, OSMO_H=150, OSMO_MEMBRANE_X0=216, OSMO_MEMBRANE_X1=264;
+const OSMO_WATER_DRIFT=0.5, OSMO_WATER_RATE=0.3;
+const OSMO_PORE_GAPS=[[30,60],[95,125]];
+const OSMO_PORE_R=12;
+const OSMO_LIPID_SPACING=16;
+const OSMO_SOLUTE_RATE={ simple:0, facilitated:0.55, active:0.55 };
+let osmoParticles=[];
+let osmoAtpFlashes=[];
+let osmoRafId=null;
+
+function osmoCanvasCtx(){
+  const cv=document.getElementById('osmo-canvas');
+  if(!cv) return null;
+  const dpr=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(OSMO_W*dpr) || cv.height!==Math.round(OSMO_H*dpr)){
+    cv.width=Math.round(OSMO_W*dpr); cv.height=Math.round(OSMO_H*dpr);
   }
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return ctx;
 }
-function spawnOsmoWater(){
-  const layer = document.getElementById('osmo-water-layer');
-  layer.innerHTML = "";
-  const COUNT = 14;
-  for(let i=0;i<COUNT;i++){
-    const dot = document.createElement('div');
-    dot.className = 'osmo-water';
-    dot.style.top = (8 + Math.random()*84) + '%';
-    dot.style.animationDuration = (3 + Math.random()*2.2) + 's';
-    dot.style.animationDelay = (-Math.random()*5) + 's';
-    layer.appendChild(dot);
+
+function initOsmoParticles(){
+  osmoParticles=[];
+  const mk=(kind,chamber,count)=>{
+    const xr = chamber==='in' ? [8, OSMO_MEMBRANE_X0-8] : [OSMO_MEMBRANE_X1+8, OSMO_W-8];
+    for(let i=0;i<count;i++){
+      osmoParticles.push({
+        kind, chamber,
+        x: xr[0]+Math.random()*(xr[1]-xr[0]),
+        y: 10+Math.random()*(OSMO_H-20),
+        vx:(Math.random()-0.5)*2.4, vy:(Math.random()-0.5)*2.4,
+      });
+    }
+  };
+  mk('water','in',20); mk('water','out',8);
+  mk('solute','in',4); mk('solute','out',12);
+  osmoAtpFlashes=[];
+}
+
+function osmoChamberBounds(chamber){
+  return chamber==='in' ? [6,OSMO_MEMBRANE_X0-6] : [OSMO_MEMBRANE_X1+6,OSMO_W-6];
+}
+
+function stepOsmoParticles(){
+  const soluteRate = OSMO_SOLUTE_RATE[p3Channel];
+  osmoParticles.forEach(p=>{
+    const drift = p.kind==='water' ? (p.chamber==='in' ? OSMO_WATER_DRIFT : -OSMO_WATER_DRIFT/4) : 0;
+    p.x += p.vx + drift; p.y += p.vy;
+    if(Math.random()<0.02){ p.vx=(Math.random()-0.5)*2.4; p.vy=(Math.random()-0.5)*2.4; }
+    const [lo,hi]=osmoChamberBounds(p.chamber);
+    if(p.y<8||p.y>OSMO_H-8) p.vy*=-1;
+    p.y=Math.max(8,Math.min(OSMO_H-8,p.y));
+    if(p.x<lo){ p.x=lo; p.vx=Math.abs(p.vx); }
+    if(p.x>hi){ p.x=hi; p.vx=-Math.abs(p.vx); }
+    if(p.kind==='water'){
+      const nearMembrane = p.chamber==='in' ? p.x>OSMO_MEMBRANE_X0-14 : p.x<OSMO_MEMBRANE_X1+14;
+      if(nearMembrane){
+        const chance = p.chamber==='in' ? OSMO_WATER_RATE : OSMO_WATER_RATE/4;
+        if(Math.random()<chance){
+          p.chamber = p.chamber==='in' ? 'out' : 'in';
+          p.x = p.chamber==='in' ? OSMO_MEMBRANE_X0-8 : OSMO_MEMBRANE_X1+8;
+        }
+      }
+    } else if(soluteRate>0){
+      const nearMembrane = p.chamber==='out' ? p.x<OSMO_MEMBRANE_X1+30 : p.x>OSMO_MEMBRANE_X0-30;
+      if(nearMembrane){
+        let nearestD=Infinity, nearestCy=0;
+        OSMO_PORE_GAPS.forEach(([g0,g1])=>{ const cy=(g0+g1)/2; const d=Math.abs(p.y-cy); if(d<nearestD){nearestD=d; nearestCy=cy;} });
+        if(nearestD>16) p.vy += (nearestCy-p.y)*0.012;
+        const inPore = OSMO_PORE_GAPS.some(([g0,g1])=>p.y>=g0-7 && p.y<=g1+7);
+        if(inPore){
+          const chance = p.chamber==='out' ? soluteRate : soluteRate/4;
+          if(Math.random()<chance){
+            p.chamber = p.chamber==='out' ? 'in' : 'out';
+            p.x = p.chamber==='out' ? OSMO_MEMBRANE_X1+8 : OSMO_MEMBRANE_X0-8;
+            if(p3Channel==='active') osmoAtpFlashes.push({x:(OSMO_MEMBRANE_X0+OSMO_MEMBRANE_X1)/2,y:p.y,life:18});
+          }
+        }
+      }
+    }
+  });
+  osmoAtpFlashes.forEach(f=>f.life--);
+  osmoAtpFlashes=osmoAtpFlashes.filter(f=>f.life>0);
+}
+
+function drawOsmoMembrane(ctx){
+  const midX=(OSMO_MEMBRANE_X0+OSMO_MEMBRANE_X1)/2;
+  ctx.fillStyle='rgba(111,168,255,0.05)';
+  ctx.fillRect(OSMO_MEMBRANE_X0,0,OSMO_MEMBRANE_X1-OSMO_MEMBRANE_X0,OSMO_H);
+  const pores = (p3Channel==='facilitated'||p3Channel==='active') ? OSMO_PORE_GAPS : [];
+  ctx.lineWidth=1.5;
+  for(let y=6; y<OSMO_H; y+=OSMO_LIPID_SPACING){
+    if(pores.some(([g0,g1])=>y>=g0-6 && y<=g1+6)) continue;
+    ctx.strokeStyle='rgba(111,168,255,0.7)'; ctx.fillStyle='rgba(111,168,255,0.85)';
+    ctx.beginPath(); ctx.moveTo(OSMO_MEMBRANE_X0+3,y); ctx.lineTo(midX-3,y); ctx.stroke();
+    ctx.beginPath(); ctx.arc(OSMO_MEMBRANE_X0+3,y,3,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(OSMO_MEMBRANE_X1-3,y); ctx.lineTo(midX+3,y); ctx.stroke();
+    ctx.beginPath(); ctx.arc(OSMO_MEMBRANE_X1-3,y,3,0,Math.PI*2); ctx.fill();
   }
+  pores.forEach(([g0,g1])=>{
+    const cy=(g0+g1)/2;
+    ctx.strokeStyle = p3Channel==='active' ? 'rgba(255,191,92,0.9)' : 'rgba(87,230,168,0.9)';
+    ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(midX,cy,OSMO_PORE_R,0,Math.PI*2); ctx.stroke();
+  });
 }
+
+function drawOsmoParticles(){
+  const ctx=osmoCanvasCtx(); if(!ctx) return;
+  ctx.clearRect(0,0,OSMO_W,OSMO_H);
+  ctx.fillStyle='#0c1120'; ctx.fillRect(0,0,OSMO_W,OSMO_H);
+  drawOsmoMembrane(ctx);
+  osmoParticles.forEach(p=>{
+    if(p.kind==='water'){
+      ctx.fillStyle='#5be3ee'; ctx.shadowColor='rgba(91,227,238,0.8)'; ctx.shadowBlur=4;
+      ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2); ctx.fill();
+    } else {
+      ctx.shadowBlur=0; ctx.fillStyle='#ffbf5c';
+      ctx.beginPath(); ctx.arc(p.x,p.y,7,0,Math.PI*2); ctx.fill();
+    }
+  });
+  ctx.shadowBlur=0;
+  osmoAtpFlashes.forEach(f=>{
+    ctx.fillStyle=`rgba(255,191,92,${f.life/18})`;
+    ctx.font='12px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('⚡',f.x,f.y-8);
+  });
+}
+
+function updateOsmoLevels(){
+  const countIn = osmoParticles.filter(p=>p.kind==='water'&&p.chamber==='in').length;
+  const countOut = osmoParticles.filter(p=>p.kind==='water'&&p.chamber==='out').length;
+  const total = countIn+countOut || 1;
+  document.getElementById('osmo-level-in').style.width = Math.max(15,Math.round(countIn/total*100))+'%';
+  document.getElementById('osmo-level-out').style.width = Math.max(15,Math.round(countOut/total*100))+'%';
+}
+
 function renderP3(){
   document.getElementById('p3-feedback').textContent="";
   document.getElementById('p3-observe').textContent="";
-  p3Dir=null; p3Atp=null; p3Solved=false; p3Running=false; p3RunGen++;
+  p3Atp=null; p3Solved=false; p3Running=false; p3RunGen++; p3Channel='simple';
+  if(osmoRafId){ cancelAnimationFrame(osmoRafId); osmoRafId=null; }
   document.getElementById('osmo-gate-art').classList.remove('solved');
-  document.getElementById('osmo-dots-in').innerHTML="";
-  document.getElementById('osmo-dots-out').innerHTML="";
-  document.getElementById('osmo-water-layer').innerHTML="";
-  const lin=document.getElementById('osmo-level-in'), lout=document.getElementById('osmo-level-out');
-  lin.style.transition=lout.style.transition='none';
-  lin.style.width="100%"; lout.style.width="40%";
-  void lin.offsetWidth; lin.style.transition=lout.style.transition='';
+  const unlocked = solvedSet.has(2);
+  document.getElementById('osmo-lock-overlay').classList.toggle('hidden', unlocked);
+  document.getElementById('p3-clue').textContent = unlocked
+    ? '막의 채널 종류를 골라 시뮬레이션을 실행해 물질이 실제로 어떻게 이동하는지 관찰한 뒤, 이 이동에 ATP가 필요한지 답하라.'
+    : '농도 데이터 판독 불가 — 소기관 경로 진단(퍼즐 2)을 먼저 완료하라.';
+  document.getElementById('osmo-conc-in').textContent = unlocked ? '용질 3%' : '?';
+  document.getElementById('osmo-conc-out').textContent = unlocked ? '용질 9%' : '?';
+  initOsmoParticles();
+  drawOsmoParticles();
+  updateOsmoLevels();
   const runBtn=document.getElementById('osmo-run-btn');
-  runBtn.disabled=false; runBtn.textContent="시뮬레이션 실행";
-  const arrowL=document.getElementById('osmo-arrow-left'), arrowR=document.getElementById('osmo-arrow-right');
-  arrowL.disabled=true; arrowR.disabled=true;
-  arrowL.classList.remove('selected'); arrowR.classList.remove('selected');
-  arrowL.onclick=()=>{ p3Dir='in'; updateP3ArrowUI(); checkP3(); };
-  arrowR.onclick=()=>{ p3Dir='out'; updateP3ArrowUI(); checkP3(); };
+  runBtn.disabled=!unlocked; runBtn.textContent="시뮬레이션 실행";
+  document.querySelectorAll('.channel-opt').forEach(btn=>{
+    btn.disabled=!unlocked;
+    btn.classList.toggle('selected', btn.dataset.channel==='simple');
+    btn.onclick=()=>{
+      if(p3Running||p3Solved) return;
+      p3Channel=btn.dataset.channel;
+      document.querySelectorAll('.channel-opt').forEach(b=>b.classList.toggle('selected', b===btn));
+      drawOsmoParticles();
+    };
+  });
   document.querySelectorAll('.atp-opt').forEach(btn=>{
     btn.disabled=true;
     btn.classList.remove('selected');
@@ -672,51 +796,54 @@ function renderP3(){
     };
   });
 }
+
 function runOsmoSim(){
-  if(p3Running || p3Solved) return;
+  if(!solvedSet.has(2) || p3Running || p3Solved) return;
   p3Running = true;
   const myGen = ++p3RunGen;
   const runBtn=document.getElementById('osmo-run-btn');
   runBtn.disabled=true; runBtn.textContent="시뮬레이션 실행 중…";
+  document.querySelectorAll('.channel-opt').forEach(b=>b.disabled=true);
   document.getElementById('p3-observe').textContent="";
-  fillDots('osmo-dots-in', 4);
-  fillDots('osmo-dots-out', 12);
-  spawnOsmoWater();
-  document.getElementById('osmo-level-in').style.width="55%";
-  document.getElementById('osmo-level-out').style.width="100%";
-  setTimeout(()=>{
+  initOsmoParticles();
+  const startTime = performance.now();
+  const DURATION = 3000;
+  function frame(now){
     if(myGen !== p3RunGen) return;
-    if(!document.getElementById('modal-3').classList.contains('active')) return;
-    p3Running = false;
-    document.getElementById('p3-observe').textContent="관찰 결과: 물 입자가 세포 안 → 밖으로 이동했다.";
-    if(!p3Solved){
-      runBtn.disabled=false; runBtn.textContent="다시 실행";
-      document.getElementById('osmo-arrow-left').disabled=false;
-      document.getElementById('osmo-arrow-right').disabled=false;
-      document.querySelectorAll('.atp-opt').forEach(b=>b.disabled=false);
+    if(!document.getElementById('modal-3').classList.contains('active')){ osmoRafId=null; return; }
+    stepOsmoParticles();
+    drawOsmoParticles();
+    updateOsmoLevels();
+    if(now-startTime < DURATION){
+      osmoRafId = requestAnimationFrame(frame);
+    } else {
+      osmoRafId = null;
+      p3Running = false;
+      if(!p3Solved){
+        runBtn.disabled=false; runBtn.textContent="다시 실행";
+        document.querySelectorAll('.channel-opt').forEach(b=>b.disabled=false);
+        document.querySelectorAll('.atp-opt').forEach(b=>b.disabled=false);
+      }
+      document.getElementById('p3-observe').textContent="관찰 결과: 물 입자가 세포 안 → 밖으로 이동했다.";
     }
-  }, 2800);
+  }
+  osmoRafId = requestAnimationFrame(frame);
 }
-function updateP3ArrowUI(){
-  document.getElementById('osmo-arrow-left').classList.toggle('selected', p3Dir==='in');
-  document.getElementById('osmo-arrow-right').classList.toggle('selected', p3Dir==='out');
-}
+
 function checkP3(){
-  if(p3Solved || p3Dir===null || p3Atp===null) return;
+  if(p3Solved || p3Atp===null) return;
   const fb=document.getElementById('p3-feedback');
-  const dirOk = p3Dir==='out';
   const atpOk = p3Atp==='no';
-  if(dirOk && atpOk){
+  if(atpOk){
     p3Solved=true;
     document.getElementById('osmo-gate-art').classList.add('solved');
-    fb.innerHTML='<span style="color:var(--green)">✓ 세포 밖이 고장액이므로 물은 삼투에 의해 농도가 낮은 세포 안에서 높은 세포 밖으로 이동, ATP 불필요. 코드 A 셋째 자리 확보: 2</span>';
+    fb.innerHTML='<span style="color:var(--green)">✓ 삼투는 확산의 한 형태로, 별도의 에너지(ATP) 없이 저절로 일어난다. 코드 A 셋째 자리 확보: 2</span>';
     setDigit(2,"2"); solvedSet.add(3); checkAllSolved(); saveState(); refreshHotspots();
-    document.getElementById('osmo-arrow-left').disabled=true;
-    document.getElementById('osmo-arrow-right').disabled=true;
     document.querySelectorAll('.atp-opt').forEach(b=>b.disabled=true);
+    document.querySelectorAll('.channel-opt').forEach(b=>b.disabled=true);
     document.getElementById('osmo-run-btn').disabled=true;
   } else {
-    fb.innerHTML='<span style="color:var(--red)">오답이 있다. 다시 선택하라.</span>';
+    fb.innerHTML='<span style="color:var(--red)">오답이다. 다시 생각해보라.</span>';
   }
 }
 
