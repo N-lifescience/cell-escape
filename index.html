@@ -261,6 +261,15 @@
   .match-card.matched .p5-shape-outline{border-color:var(--green);}
   .match-card.selected .p5-shape-outline{border-color:var(--cyan);}
 
+  .p6-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .p6-row-label{font-family:var(--mono);font-size:11px;color:var(--text-dim);width:70px;flex:none;}
+  .p6-row input[type=range]{flex:1;}
+  .p6-readout{font-family:var(--mono);font-size:12px;color:var(--cyan);width:36px;text-align:right;}
+  .p6-gauge-wrap{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .p6-gauge{flex:1;height:14px;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#0c1120;}
+  .p6-gauge-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--red),var(--amber),var(--green));transition:width .15s ease;}
+  .p6-gauge-label{font-family:var(--mono);font-size:11px;color:var(--text-dim);width:88px;text-align:right;flex:none;}
+
   #screen-ending{align-items:center;justify-content:center;text-align:center;
     background:radial-gradient(circle at 50% 40%, rgba(87,230,168,0.10), transparent 55%), #06090f;}
 </style>
@@ -429,6 +438,31 @@
       <div class="progress-note" id="p5-progress"></div>
     </div></div>
 
+    <div class="modal-overlay" id="modal-6"><div class="modal">
+      <button class="modal-close" onclick="closeModal(6)">✕</button>
+      <h3>온도-pH 콘솔</h3><div class="modal-sub">PUZZLE 6 · 최적 온도와 pH</div>
+      <div class="clue-box">효소 활성은 온도·pH에 따라 종 모양 곡선을 그린다. 두 슬라이더를 조절해 활성도를 최대로 끌어올린 뒤 확정하라.</div>
+      <div class="p6-row">
+        <span class="p6-row-label">온도 (℃)</span>
+        <input type="range" id="p6-temp-slider" min="0" max="100" value="20">
+        <span class="p6-readout" id="p6-temp-readout">20</span>
+      </div>
+      <div class="p6-row">
+        <span class="p6-row-label">pH</span>
+        <input type="range" id="p6-ph-slider" min="0" max="140" value="70">
+        <span class="p6-readout" id="p6-ph-readout">7.0</span>
+      </div>
+      <div class="p6-gauge-wrap">
+        <div class="p6-gauge"><div class="p6-gauge-fill" id="p6-gauge-fill"></div></div>
+        <span class="p6-gauge-label" id="p6-gauge-label">활성도 0%</span>
+      </div>
+      <div class="feedback" id="p6-warn"></div>
+      <div class="osmo-run-row">
+        <button class="btn ghost" id="p6-confirm-btn" onclick="checkP6()" disabled>확정</button>
+        <div class="feedback" id="p6-feedback"></div>
+      </div>
+    </div></div>
+
     <div class="modal-overlay" id="modal-note"><div class="modal" style="max-width:420px;">
       <button class="modal-close" onclick="closeModal('note')">✕</button>
       <h3 id="note-title">연구노트</h3><div class="modal-sub">LOG FRAGMENT</div>
@@ -570,6 +604,7 @@ function openPuzzle(id){
   if(id===3){ renderP3(); }
   if(id===4){ renderP4(); }
   if(id===5){ renderP5(); }
+  if(id===6){ renderP6(); }
 }
 function renderP1(){
   const cluesWrap=document.getElementById('p1-clues'); cluesWrap.innerHTML="";
@@ -967,6 +1002,56 @@ function renderP5Substrates(){
     };
     wrap.appendChild(b);
   });
+}
+
+/* ============ puzzle 6 ============ */
+const P6_OPT_TEMP=37, P6_TEMP_TOL=8;
+const P6_OPT_PH=7.4, P6_PH_TOL=1.2;
+const P6_THRESHOLD=90;
+let p6Temp=20, p6Ph=7.0, p6Solved=false;
+function bellCurve(value, optimal, tolerance){ const d=(value-optimal)/tolerance; return Math.exp(-(d*d)); }
+function p6Activity(){ return bellCurve(p6Temp,P6_OPT_TEMP,P6_TEMP_TOL)*bellCurve(p6Ph,P6_OPT_PH,P6_PH_TOL)*100; }
+function renderP6(){
+  p6Temp=20; p6Ph=7.0; p6Solved=false;
+  document.getElementById('p6-temp-slider').value=20;
+  document.getElementById('p6-ph-slider').value=70;
+  document.getElementById('p6-temp-slider').disabled=false;
+  document.getElementById('p6-ph-slider').disabled=false;
+  document.getElementById('p6-temp-readout').textContent='20';
+  document.getElementById('p6-ph-readout').textContent='7.0';
+  document.getElementById('p6-feedback').textContent='';
+  document.getElementById('p6-confirm-btn').disabled=true;
+  document.getElementById('p6-temp-slider').oninput=(e)=>{
+    p6Temp=+e.target.value;
+    document.getElementById('p6-temp-readout').textContent=p6Temp;
+    updateP6Gauge();
+  };
+  document.getElementById('p6-ph-slider').oninput=(e)=>{
+    p6Ph=(+e.target.value)/10;
+    document.getElementById('p6-ph-readout').textContent=p6Ph.toFixed(1);
+    updateP6Gauge();
+  };
+  updateP6Gauge();
+}
+function updateP6Gauge(){
+  const act = p6Activity();
+  document.getElementById('p6-gauge-fill').style.width = Math.min(100,act)+'%';
+  document.getElementById('p6-gauge-label').textContent = '활성도 '+Math.round(act)+'%';
+  const extreme = p6Temp>=90 || p6Ph<=1 || p6Ph>=13;
+  document.getElementById('p6-warn').innerHTML = extreme ? '<span style="color:var(--red)">경고: 극단적 조건 — 효소 변성.</span>' : '';
+  document.getElementById('p6-confirm-btn').disabled = !(act>=P6_THRESHOLD) || p6Solved;
+}
+function checkP6(){
+  if(p6Solved) return;
+  const act=p6Activity();
+  if(act>=P6_THRESHOLD){
+    p6Solved=true;
+    document.getElementById('p6-feedback').innerHTML='<span style="color:var(--green)">✓ 최적 온도·pH 도달. 코드 B 셋째 자리 확보: 8</span>';
+    setDigit(2,"8"); solvedSet.add(6); checkAllSolved(); saveState(); refreshHotspots();
+    document.getElementById('p6-confirm-btn').disabled=true;
+    document.getElementById('p6-temp-slider').disabled=true;
+    document.getElementById('p6-ph-slider').disabled=true;
+  }
 }
 
 /* ============ notes / hint / gate ============ */
