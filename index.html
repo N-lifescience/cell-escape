@@ -1162,11 +1162,11 @@ const act1Hotspots = [
 // 지금은 switchToAct(2)를 독립적으로 테스트할 수 있도록 빈 배열로 둔다.
 const act2Hotspots = [
   {id:'decor-atp-battery1', type:'decor', naturalW:874, naturalH:966,
-    img:'assets/sprites/decor/atp-battery1.png', imgX:15.0, imgY:78.0, imgH:18,
+    img:'assets/sprites/decor/atp-battery1.png', imgX:19.0, imgY:78.0, imgH:18,
     noteTitle:'ATP 축전지',
     noteText:'"에너지 축전 지수 41%. 방출 밸브 일부 고착 — 대사 회로가 정상화돼야 재충전 가능하다."'},
   {id:'decor-enzyme-tank1', type:'decor', naturalW:877, naturalH:968,
-    img:'assets/sprites/decor/enzyme-tank1.png', imgX:85.0, imgY:50.0, imgH:22,
+    img:'assets/sprites/decor/enzyme-tank1.png', imgX:80.0, imgY:46.0, imgH:22,
     noteTitle:'효소 배양조',
     noteText:'"효소 배양액 순환 정지. 촉매 활성 로그: \'기질과 만나지 못한 채 침전 중.\'"'},
   {id:'decor-hologram-table1', type:'decor', naturalW:758, naturalH:951,
@@ -1174,7 +1174,7 @@ const act2Hotspots = [
     noteTitle:'홀로그램 분석대',
     noteText:'"입체 투영 중단. 마지막 스캔: 활성부위 형상 3종, 미확정."'},
   {id:'decor-metabolic-pipes1', type:'decor', naturalW:902, naturalH:1007,
-    img:'assets/sprites/decor/metabolic-pipes1.png', imgX:60.0, imgY:95.0, imgH:10, solid:false,
+    img:'assets/sprites/decor/metabolic-pipes1.png', imgX:62.0, imgY:45.0, imgH:12, solid:false,
     noteTitle:'대사 배관',
     noteText:'"물질 이동 배관 압력 저하. 반응 부산물 역류 흔적."'},
   {id:'decor-plasma-centrifuge1', type:'decor', naturalW:838, naturalH:990,
@@ -1276,12 +1276,12 @@ const ACT1_FLOOR_POLY = [
 // 브라우저로 실제 걸어보며 보정한다. back-right 코너({x:100,y:20.0})는 원본 스크립트에
 // 대응 데이터가 없어 눈대중 추정치.
 const ACT2_FLOOR_POLY = [
-  {x:31.3, y:0.0},
-  {x:100.0, y:20.0},
+  {x:31.3, y:42.0},
+  {x:100.0, y:58.0},
   {x:100.0, y:82.0},
   {x:50.0, y:100.0},
   {x:0.0,  y:71.6},
-  {x:0.0,  y:36.5}
+  {x:0.0,  y:53.0}
 ];
 let FLOOR_POLY = ACT1_FLOOR_POLY;
 function pointInPolygon(px, py, poly){
