@@ -254,7 +254,7 @@
       <div class="eyebrow">CELL STATION X-7 · EMERGENCY LOCKDOWN</div>
       <div class="core-orb"></div>
       <h1 class="title-main">세포 이스케이프</h1>
-      <p class="title-sub">항상성 붕괴 — 1막 · 막 관문</p>
+      <p class="title-sub">항상성 붕괴</p>
       <div class="char-select" id="char-select">
         <div class="char-option" data-char="female" onclick="setChar('female')">
           <img src="assets/sprites/frames/down_idle.png" alt="">
@@ -315,8 +315,7 @@
         box-shadow:0 0 30px rgba(87,230,168,0.55),0 0 70px rgba(87,230,168,0.25);"></div>
       <h1 class="title-main">막 관문 통과</h1>
       <p class="title-sub" id="ending-code" style="font-family:var(--mono);letter-spacing:0.3em;"></p>
-      <p class="title-sub" style="max-width:420px;line-height:1.7;">항상성이 부분적으로 복원되었다. 세포외유출 경로가 열리며 다음 구역 —
-        <span style="color:var(--blue)">대사 제어반</span> — 으로 연결된다.</p>
+      <p class="title-sub" style="max-width:420px;line-height:1.7;">물질대사가 정상화되며 항상성이 회복되었다.<br>이 구역 너머는 아직 기록되지 않았다.</p>
       <button class="btn ghost" onclick="restart()">처음부터 다시 (프로토타입 리셋)</button>
     </div>
 
@@ -415,20 +414,37 @@ function goTo(id){
   document.getElementById(id).classList.add('active');
   if(id==='screen-room'){ initRoomOnce(); }
 }
-const narrationLines = [
+const narrationLinesAct1 = [
   "경고. 표본 세포 X-7 항상성 지수 임계치 이하로 하강.\n삼투압 불안정, 물질대사 속도 저하, ATP 생산량 부족.",
   "…나는 호메오. 이 세포의 관리 체계다.\n너는 초소형화 사고로 이 안에 들어왔다. 계획된 방문이 아니었겠지.",
   "이동 방법은 방향키 또는 WASD. 장치 앞에 서면 상호작용 표시가 뜬다.\nE, 또는 Space. …이런 것까지 녹음해 둔 게 우습군. 그래도 해 두겠다.",
   "탈출로는 하나. 세포막의 통로뿐이다.\n하지만 그 전에, 이 구역의 세 장치를 정상화해야 한다.",
   "구성물질, 소기관의 경로, 그리고 물질의 이동 원리.\n네가 이 셋을 증명하면, 통로가 반응할 것이다."
 ];
+const narrationLinesAct2 = [
+  "…물질대사 속도 저하 지속. 반응 촉매 실효, 효소 특이성 오류, 항상성 붕괴 확인.",
+  "이 구역은 대사 제어 구역이다. 다음 통로는 물질대사가 정상화돼야 열린다.",
+  "정상화할 장치는 셋. 반응 속도, 효소의 특이성, 그리고 온도와 pH.",
+  "증명해라. 대사가 되살아나면, 다음 통로가 열린다."
+];
+let currentNarration = narrationLinesAct1;
+let pendingActSwitch = null;
 let narrIdx=0;
-function showNarration(){ document.getElementById('narration-text').textContent = narrationLines[narrIdx]; }
-function nextNarration(){ narrIdx++; if(narrIdx>=narrationLines.length){ goTo('screen-room'); return; } showNarration(); }
+function showNarration(){ document.getElementById('narration-text').textContent = currentNarration[narrIdx]; }
+function nextNarration(){
+  narrIdx++;
+  if(narrIdx>=currentNarration.length){
+    if(pendingActSwitch){ switchToAct(pendingActSwitch); pendingActSwitch=null; }
+    goTo('screen-room');
+    return;
+  }
+  showNarration();
+}
 
 /* ============ title screen ============ */
 function newGame(){
   clearState();
+  currentNarration = narrationLinesAct1;
   narrIdx = 0;
   showNarration();
   goTo('screen-narration');
@@ -745,9 +761,17 @@ function openGate(){
 }
 function confirmGate(){
   closeModal('gate');
-  clearState();
-  document.getElementById('ending-code').textContent="CODE A · "+codeDigits.join(" · ");
-  goTo('screen-ending');
+  if(currentAct===1){
+    currentNarration = narrationLinesAct2;
+    narrIdx = 0;
+    pendingActSwitch = 2;
+    showNarration();
+    goTo('screen-narration');
+  } else {
+    clearState();
+    document.getElementById('ending-code').textContent="CODE B · "+codeDigits.join(" · ");
+    goTo('screen-ending');
+  }
 }
 function restart(){ clearState(); location.reload(); }
 
