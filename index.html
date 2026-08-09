@@ -333,13 +333,10 @@
     <div class="modal-overlay" id="modal-2"><div class="modal">
       <button class="modal-close" onclick="closeModal(2)">✕</button>
       <h3>소기관 경로 지도</h3><div class="modal-sub">PUZZLE 2 · 세포 소기관의 구조와 기능</div>
-      <div class="clue-box">분비 단백질이 합성되어 세포 밖으로 나가기까지의 경로를 순서대로 클릭하라. (관련 없는 소기관이 섞여 있다)</div>
-      <div class="path-row" id="p2-path"><span class="path-empty">경로를 선택하라 →</span></div>
-      <div class="seq-row" id="p2-choices"></div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn ghost" style="padding:8px 16px;font-size:12px;" onclick="resetSeq()">다시 선택</button>
-        <button class="btn" style="padding:8px 16px;font-size:12px;" onclick="checkSeq()">확인</button>
-      </div>
+      <div class="clue-box">분비 단백질이 합성되어 세포 밖으로 나가기까지의 경로를 순서대로 클릭하라. (분해 경로가 섞여 있다)</div>
+      <div class="p2-progress" id="p2-progress">경로를 선택하라 →</div>
+      <div class="p2-diagram-wrap" id="p2-diagram-wrap"></div>
+      <button class="btn ghost" style="padding:8px 16px;font-size:12px;" onclick="resetSeq()">다시 선택</button>
       <div class="feedback" id="p2-feedback"></div>
     </div></div>
 
