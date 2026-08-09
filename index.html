@@ -286,7 +286,7 @@
       <div class="hud">
         <div class="mute-btn" title="사운드 없음">♪</div>
         <div class="code-progress">
-          <span style="margin-right:4px;">코드 A</span>
+          <span id="code-label" style="margin-right:4px;">코드 A</span>
           <div class="code-digit" id="digit-0">_</div>
           <div class="code-digit" id="digit-1">_</div>
           <div class="code-digit" id="digit-2">_</div>
@@ -399,7 +399,7 @@
 const SAVE_KEY = 'cellEscapeSave_v1';
 function saveState(){
   localStorage.setItem(SAVE_KEY, JSON.stringify({
-    digits: codeDigits, solved: [...solvedSet]
+    digits: codeDigits, solved: [...solvedSet], act: currentAct
   }));
 }
 function loadState(){
@@ -436,6 +436,7 @@ function newGame(){
 function continueGame(){
   const save = loadState();
   if(save){
+    if((save.act||1) === 2) switchToAct(2);
     save.digits.forEach((d,i)=>{ if(d!==null) setDigit(i, d, true); });
     save.solved.forEach(id=>solvedSet.add(id));
     checkAllSolved();
@@ -463,7 +464,8 @@ function setChar(c){
 })();
 
 /* ============ progress ============ */
-const codeDigits=[null,null,null];
+let codeDigits=[null,null,null];
+let currentAct = 1;
 const solvedSet=new Set();
 function setDigit(i,val,skipSave){ codeDigits[i]=val; const el=document.getElementById('digit-'+i); el.textContent=val; el.classList.add('filled'); if(!skipSave) saveState(); }
 function checkAllSolved(){ if(codeDigits.every(d=>d!==null)){ solvedSet.add('gate-ready'); } }
@@ -762,7 +764,7 @@ let roomInited = false;
 // to make walkable), but render no marker and are never interactable. Shape:
 // {id:'decor-crate1', type:'decor', naturalW:<px>, naturalH:<px>,
 //   img:'assets/sprites/decor/crate1.png', imgX:<%>, imgY:<%>, imgH:<%>}
-const hotspots = [
+const act1Hotspots = [
   {id:'decor-crate-stack1', type:'decor', naturalW:828, naturalH:1001,
     img:'assets/sprites/decor/crate-stack1.png', imgX:11.7, imgY:79.3, imgH:21.6,
     noteTitle:'표본 보관함 LAB-CONT-03',
@@ -809,6 +811,12 @@ const hotspots = [
     label:'탈출문', img:'assets/sprites/devices/exit-door.png', imgX:92.3, imgY:76.0, imgH:42, widthScale:0.9, skewDeg:-5,
     signX:91.0, signY:55.0}
 ];
+
+// 2막(효소·물질대사) 룸 hotspot 데이터. 태스크 6에서 실제 장치/소품/게이트로 채운다.
+// 지금은 switchToAct(2)를 독립적으로 테스트할 수 있도록 빈 배열로 둔다.
+let act2Hotspots = [];
+
+let hotspots = act1Hotspots;
 
 // invisible collision-only zones for background decoration (crates, cabinet) that
 // are baked into the room-viewport background image rather than being separate
@@ -875,13 +883,26 @@ let nearHotspot = null;
 
 // floor is drawn as an isometric diamond, not a rectangle -- clamp movement to
 // a polygon roughly matching the visible floor shape instead of a bounding box
-const FLOOR_POLY = [
+const ACT1_FLOOR_POLY = [
   {x:42.5, y:34.0}, // back corner (where walls meet floor)
   {x:100.0, y:59.0}, // right corner
   {x:100.0, y:88.0}, // extended along the right wall so the door area (now cleared) is reachable
   {x:52.5, y:99.0}, // front corner (nearest camera)
   {x:0.0,  y:59.0}  // left corner
 ];
+// 2막 배경(act2-clean-plate.png)의 바닥 경계 근사치. scripts/fix-act2-void-clean.ps1에
+// 하드코딩된 방 경계 방정식(px 기준)을 %로 환산한 값 — 실측 아님, 태스크 7에서
+// 브라우저로 실제 걸어보며 보정한다. back-right 코너({x:100,y:20.0})는 원본 스크립트에
+// 대응 데이터가 없어 눈대중 추정치.
+const ACT2_FLOOR_POLY = [
+  {x:31.3, y:0.0},
+  {x:100.0, y:20.0},
+  {x:100.0, y:82.0},
+  {x:50.0, y:100.0},
+  {x:0.0,  y:71.6},
+  {x:0.0,  y:36.5}
+];
+let FLOOR_POLY = ACT1_FLOOR_POLY;
 function pointInPolygon(px, py, poly){
   let inside = false;
   for(let i=0, j=poly.length-1; i<poly.length; j=i++){
@@ -932,6 +953,7 @@ function refreshHotspots(){
 
 function buildHotspots(){
   const viewport = document.getElementById('room-viewport');
+  viewport.querySelectorAll('.hotspot, .prop-sprite, .exit-sign').forEach(el=>el.remove());
   hotspots.forEach(h=>{
     if(h.img){
       const sprite = document.createElement('img');
@@ -970,6 +992,38 @@ function buildHotspots(){
     viewport.appendChild(el);
   });
   refreshHotspots();
+}
+
+const ACT_BG = {
+  1: 'assets/backgrounds/act1-clean-plate.png',
+  2: 'assets/backgrounds/act2-clean-plate.png'
+};
+const ACT_SPAWN = {
+  1: {x:55, y:78},
+  2: {x:50, y:80} // 태스크 7에서 실제 걸어보고 조정
+};
+const ACT_FLOOR_POLY_MAP = { 1: ACT1_FLOOR_POLY, 2: ACT2_FLOOR_POLY };
+const ACT_HOTSPOTS_MAP = { 1: act1Hotspots, 2: act2Hotspots };
+const ACT_CODE_LABEL = { 1: '코드 A', 2: '코드 B' };
+
+function switchToAct(n){
+  currentAct = n;
+  hotspots = ACT_HOTSPOTS_MAP[n];
+  FLOOR_POLY = ACT_FLOOR_POLY_MAP[n];
+  initHotspotGeometry();
+  document.getElementById('room-viewport').style.backgroundImage = `url('${ACT_BG[n]}')`;
+  player.x = ACT_SPAWN[n].x;
+  player.y = ACT_SPAWN[n].y;
+  codeDigits = [null, null, null];
+  for(let i=0; i<3; i++){
+    const el = document.getElementById('digit-'+i);
+    el.textContent = '_';
+    el.classList.remove('filled');
+  }
+  document.getElementById('code-label').textContent = ACT_CODE_LABEL[n];
+  solvedSet.delete('gate-ready');
+  buildHotspots();
+  saveState();
 }
 
 // painter's algorithm: re-stack device sprites and the player by depth (y)
