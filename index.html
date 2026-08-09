@@ -628,42 +628,147 @@ function spawnP2Particles(){
 }
 
 /* ============ puzzle 3 ============ */
-let p3Dir=null, p3Atp=null, p3Solved=false, p3Running=false, p3RunGen=0;
-function fillDots(id,count){
-  const el=document.getElementById(id); if(!el) return; el.innerHTML="";
-  for(let i=0;i<count;i++){
-    const d=document.createElement('div'); d.className='osmo-dot';
-    d.style.left=(Math.random()*88)+'%'; d.style.top=(Math.random()*80)+'%';
-    el.appendChild(d);
+let p3Dir=null, p3Atp=null, p3Solved=false, p3Running=false, p3RunGen=0, p3Channel='simple';
+const OSMO_W=480, OSMO_H=150, OSMO_MEMBRANE_X0=216, OSMO_MEMBRANE_X1=264;
+const OSMO_CHANNEL_GAPS={
+  simple:      [[55,85]],
+  facilitated: [[15,45],[60,90],[105,135]],
+  active:      [[55,85]],
+};
+const OSMO_CHANNEL_RATE={ simple:0.006, facilitated:0.02, active:0.006 };
+let osmoParticles=[];
+let osmoAtpFlashes=[];
+let osmoRafId=null;
+
+function osmoCanvasCtx(){
+  const cv=document.getElementById('osmo-canvas');
+  if(!cv) return null;
+  const dpr=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(OSMO_W*dpr) || cv.height!==Math.round(OSMO_H*dpr)){
+    cv.width=Math.round(OSMO_W*dpr); cv.height=Math.round(OSMO_H*dpr);
   }
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return ctx;
 }
-function spawnOsmoWater(){
-  const layer = document.getElementById('osmo-water-layer');
-  layer.innerHTML = "";
-  const COUNT = 14;
-  for(let i=0;i<COUNT;i++){
-    const dot = document.createElement('div');
-    dot.className = 'osmo-water';
-    dot.style.top = (8 + Math.random()*84) + '%';
-    dot.style.animationDuration = (3 + Math.random()*2.2) + 's';
-    dot.style.animationDelay = (-Math.random()*5) + 's';
-    layer.appendChild(dot);
-  }
+
+function initOsmoParticles(){
+  osmoParticles=[];
+  const mk=(kind,chamber,count)=>{
+    const xr = chamber==='in' ? [8, OSMO_MEMBRANE_X0-8] : [OSMO_MEMBRANE_X1+8, OSMO_W-8];
+    for(let i=0;i<count;i++){
+      osmoParticles.push({
+        kind, chamber,
+        x: xr[0]+Math.random()*(xr[1]-xr[0]),
+        y: 10+Math.random()*(OSMO_H-20),
+        vx:(Math.random()-0.5)*0.6, vy:(Math.random()-0.5)*0.6,
+      });
+    }
+  };
+  mk('water','in',20); mk('water','out',8);
+  mk('solute','in',4); mk('solute','out',12);
+  osmoAtpFlashes=[];
 }
+
+function osmoChamberBounds(chamber){
+  return chamber==='in' ? [6,OSMO_MEMBRANE_X0-6] : [OSMO_MEMBRANE_X1+6,OSMO_W-6];
+}
+
+function stepOsmoParticles(){
+  const rate = OSMO_CHANNEL_RATE[p3Channel];
+  const gaps = OSMO_CHANNEL_GAPS[p3Channel];
+  osmoParticles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy;
+    if(Math.random()<0.02){ p.vx=(Math.random()-0.5)*0.6; p.vy=(Math.random()-0.5)*0.6; }
+    const [lo,hi]=osmoChamberBounds(p.chamber);
+    if(p.y<8||p.y>OSMO_H-8) p.vy*=-1;
+    p.y=Math.max(8,Math.min(OSMO_H-8,p.y));
+    if(p.x<lo){ p.x=lo; p.vx*=-1; }
+    if(p.x>hi){ p.x=hi; p.vx*=-1; }
+    if(p.kind==='water'){
+      const nearMembrane = p.chamber==='in' ? p.x>OSMO_MEMBRANE_X0-14 : p.x<OSMO_MEMBRANE_X1+14;
+      if(nearMembrane){
+        const inGap = gaps.some(([g0,g1])=>p.y>=g0-4 && p.y<=g1+4);
+        if(inGap){
+          const chance = p.chamber==='in' ? rate : rate/4;
+          if(Math.random()<chance){
+            p.chamber = p.chamber==='in' ? 'out' : 'in';
+            p.x = p.chamber==='in' ? OSMO_MEMBRANE_X0-8 : OSMO_MEMBRANE_X1+8;
+            if(p3Channel==='active') osmoAtpFlashes.push({x:(OSMO_MEMBRANE_X0+OSMO_MEMBRANE_X1)/2,y:p.y,life:18});
+          }
+        }
+      }
+    }
+  });
+  osmoAtpFlashes.forEach(f=>f.life--);
+  osmoAtpFlashes=osmoAtpFlashes.filter(f=>f.life>0);
+}
+
+function drawOsmoParticles(){
+  const ctx=osmoCanvasCtx(); if(!ctx) return;
+  ctx.clearRect(0,0,OSMO_W,OSMO_H);
+  ctx.fillStyle='#0c1120'; ctx.fillRect(0,0,OSMO_W,OSMO_H);
+  ctx.strokeStyle='rgba(111,168,255,0.35)'; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(OSMO_MEMBRANE_X0,0); ctx.lineTo(OSMO_MEMBRANE_X0,OSMO_H); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(OSMO_MEMBRANE_X1,0); ctx.lineTo(OSMO_MEMBRANE_X1,OSMO_H); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(111,168,255,0.06)'; ctx.fillRect(OSMO_MEMBRANE_X0,0,OSMO_MEMBRANE_X1-OSMO_MEMBRANE_X0,OSMO_H);
+  ctx.fillStyle='#0c1120';
+  OSMO_CHANNEL_GAPS[p3Channel].forEach(([g0,g1])=>{ ctx.fillRect(OSMO_MEMBRANE_X0,g0,OSMO_MEMBRANE_X1-OSMO_MEMBRANE_X0,g1-g0); });
+  osmoParticles.forEach(p=>{
+    if(p.kind==='water'){
+      ctx.fillStyle='#5be3ee'; ctx.shadowColor='rgba(91,227,238,0.8)'; ctx.shadowBlur=4;
+      ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2); ctx.fill();
+    } else {
+      ctx.shadowBlur=0; ctx.fillStyle='#ffbf5c';
+      ctx.beginPath(); ctx.arc(p.x,p.y,7,0,Math.PI*2); ctx.fill();
+    }
+  });
+  ctx.shadowBlur=0;
+  osmoAtpFlashes.forEach(f=>{
+    ctx.fillStyle=`rgba(255,191,92,${f.life/18})`;
+    ctx.font='12px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('⚡',f.x,f.y-8);
+  });
+}
+
+function updateOsmoLevels(){
+  const countIn = osmoParticles.filter(p=>p.kind==='water'&&p.chamber==='in').length;
+  const countOut = osmoParticles.filter(p=>p.kind==='water'&&p.chamber==='out').length;
+  const total = countIn+countOut || 1;
+  document.getElementById('osmo-level-in').style.width = Math.max(15,Math.round(countIn/total*100))+'%';
+  document.getElementById('osmo-level-out').style.width = Math.max(15,Math.round(countOut/total*100))+'%';
+}
+
 function renderP3(){
   document.getElementById('p3-feedback').textContent="";
   document.getElementById('p3-observe').textContent="";
-  p3Dir=null; p3Atp=null; p3Solved=false; p3Running=false; p3RunGen++;
+  p3Dir=null; p3Atp=null; p3Solved=false; p3Running=false; p3RunGen++; p3Channel='simple';
+  if(osmoRafId){ cancelAnimationFrame(osmoRafId); osmoRafId=null; }
   document.getElementById('osmo-gate-art').classList.remove('solved');
-  document.getElementById('osmo-dots-in').innerHTML="";
-  document.getElementById('osmo-dots-out').innerHTML="";
-  document.getElementById('osmo-water-layer').innerHTML="";
-  const lin=document.getElementById('osmo-level-in'), lout=document.getElementById('osmo-level-out');
-  lin.style.transition=lout.style.transition='none';
-  lin.style.width="100%"; lout.style.width="40%";
-  void lin.offsetWidth; lin.style.transition=lout.style.transition='';
+  const unlocked = solvedSet.has(2);
+  document.getElementById('osmo-lock-overlay').classList.toggle('hidden', unlocked);
+  document.getElementById('p3-clue').textContent = unlocked
+    ? '막의 채널 종류를 골라 시뮬레이션을 실행해 물이 실제로 어느 쪽으로 이동하는지 관찰한 뒤, 막 중앙의 화살표로 방향을 고르고 이 이동에 ATP가 필요한지 답하라.'
+    : '농도 데이터 판독 불가 — 소기관 경로 진단(퍼즐 2)을 먼저 완료하라.';
+  document.getElementById('osmo-conc-in').textContent = unlocked ? '용질 3%' : '?';
+  document.getElementById('osmo-conc-out').textContent = unlocked ? '용질 9%' : '?';
+  initOsmoParticles();
+  drawOsmoParticles();
+  document.getElementById('osmo-level-in').style.width="60%";
+  document.getElementById('osmo-level-out').style.width="30%";
   const runBtn=document.getElementById('osmo-run-btn');
-  runBtn.disabled=false; runBtn.textContent="시뮬레이션 실행";
+  runBtn.disabled=!unlocked; runBtn.textContent="시뮬레이션 실행";
+  document.querySelectorAll('.channel-opt').forEach(btn=>{
+    btn.disabled=!unlocked;
+    btn.classList.toggle('selected', btn.dataset.channel==='simple');
+    btn.onclick=()=>{
+      if(p3Running||p3Solved) return;
+      p3Channel=btn.dataset.channel;
+      document.querySelectorAll('.channel-opt').forEach(b=>b.classList.toggle('selected', b===btn));
+      drawOsmoParticles();
+    };
+  });
   const arrowL=document.getElementById('osmo-arrow-left'), arrowR=document.getElementById('osmo-arrow-right');
   arrowL.disabled=true; arrowR.disabled=true;
   arrowL.classList.remove('selected'); arrowR.classList.remove('selected');
@@ -679,31 +784,42 @@ function renderP3(){
     };
   });
 }
+
 function runOsmoSim(){
-  if(p3Running || p3Solved) return;
+  if(!solvedSet.has(2) || p3Running || p3Solved) return;
   p3Running = true;
   const myGen = ++p3RunGen;
   const runBtn=document.getElementById('osmo-run-btn');
   runBtn.disabled=true; runBtn.textContent="시뮬레이션 실행 중…";
+  document.querySelectorAll('.channel-opt').forEach(b=>b.disabled=true);
   document.getElementById('p3-observe').textContent="";
-  fillDots('osmo-dots-in', 4);
-  fillDots('osmo-dots-out', 12);
-  spawnOsmoWater();
-  document.getElementById('osmo-level-in').style.width="55%";
-  document.getElementById('osmo-level-out').style.width="100%";
-  setTimeout(()=>{
+  initOsmoParticles();
+  const startTime = performance.now();
+  const DURATION = 3000;
+  function frame(now){
     if(myGen !== p3RunGen) return;
-    if(!document.getElementById('modal-3').classList.contains('active')) return;
-    p3Running = false;
-    document.getElementById('p3-observe').textContent="관찰 결과: 물 입자가 세포 안 → 밖으로 이동했다.";
-    if(!p3Solved){
-      runBtn.disabled=false; runBtn.textContent="다시 실행";
-      document.getElementById('osmo-arrow-left').disabled=false;
-      document.getElementById('osmo-arrow-right').disabled=false;
-      document.querySelectorAll('.atp-opt').forEach(b=>b.disabled=false);
+    if(!document.getElementById('modal-3').classList.contains('active')){ osmoRafId=null; return; }
+    stepOsmoParticles();
+    drawOsmoParticles();
+    updateOsmoLevels();
+    if(now-startTime < DURATION){
+      osmoRafId = requestAnimationFrame(frame);
+    } else {
+      osmoRafId = null;
+      p3Running = false;
+      if(!p3Solved){
+        runBtn.disabled=false; runBtn.textContent="다시 실행";
+        document.querySelectorAll('.channel-opt').forEach(b=>b.disabled=false);
+        document.getElementById('osmo-arrow-left').disabled=false;
+        document.getElementById('osmo-arrow-right').disabled=false;
+        document.querySelectorAll('.atp-opt').forEach(b=>b.disabled=false);
+      }
+      document.getElementById('p3-observe').textContent="관찰 결과: 물 입자가 세포 안 → 밖으로 이동했다.";
     }
-  }, 2800);
+  }
+  osmoRafId = requestAnimationFrame(frame);
 }
+
 function updateP3ArrowUI(){
   document.getElementById('osmo-arrow-left').classList.toggle('selected', p3Dir==='in');
   document.getElementById('osmo-arrow-right').classList.toggle('selected', p3Dir==='out');
@@ -721,6 +837,7 @@ function checkP3(){
     document.getElementById('osmo-arrow-left').disabled=true;
     document.getElementById('osmo-arrow-right').disabled=true;
     document.querySelectorAll('.atp-opt').forEach(b=>b.disabled=true);
+    document.querySelectorAll('.channel-opt').forEach(b=>b.disabled=true);
     document.getElementById('osmo-run-btn').disabled=true;
   } else {
     fb.innerHTML='<span style="color:var(--red)">오답이 있다. 다시 선택하라.</span>';
