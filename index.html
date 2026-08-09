@@ -229,7 +229,7 @@
   .p2-node:hover{border-color:var(--blue-dim);background:rgba(111,168,255,0.08);}
   .p2-node.correct{border-color:var(--green);background:rgba(87,230,168,0.12);
     box-shadow:0 0 10px rgba(87,230,168,0.4);pointer-events:none;}
-  .p2-node-label{position:absolute;bottom:2px;left:2px;right:2px;font-family:var(--mono);
+  .p2-node-label{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--mono);
     font-size:9.5px;color:var(--text-dim);text-align:center;pointer-events:none;
     text-shadow:0 1px 2px rgba(0,0,0,0.8);}
   .p2-node.correct .p2-node-label{color:var(--green);}
@@ -545,13 +545,12 @@ function renderP1(){
 /* ============ puzzle 2 ============ */
 const p2Correct=["핵","리보솜","소포체","골지체","분비소낭"];
 // x/y/w/h는 organelle-path-diagram.png 위에서 %로 잡은 클릭존.
-// 실측 좌표는 Task 6에서 브라우저로 보며 확정 — 지금은 참고 이미지 구도를
-// 눈대중으로 옮긴 초기값(전체 다이어그램 폭 대비 %).
+// 브라우저로 실제 렌더링을 보며 확정한 최종 좌표(전체 다이어그램 폭 대비 %).
 const p2Nodes=[
-  {id:'핵',       x:0,  y:0,  w:22, h:28},
-  {id:'리보솜',   x:2,  y:30, w:24, h:25},
-  {id:'소포체',   x:29, y:27, w:18, h:45},
-  {id:'골지체',   x:47, y:46, w:6,  h:7},
+  {id:'핵',       x:0,  y:0,  w:19, h:44},
+  {id:'리보솜',   x:0,  y:34, w:19, h:22},
+  {id:'소포체',   x:18, y:0,  w:9,  h:40},
+  {id:'골지체',   x:26, y:18, w:26, h:56},
   {id:'분비소낭', x:52, y:13, w:8,  h:12},
   {id:'라이소좀', x:81, y:81, w:7,  h:11},
   {id:'손상된 세포소기관', x:67, y:89, w:9, h:10}
@@ -610,7 +609,7 @@ function onP2NodeClick(id, el){
 
 function spawnP2Particles(){
   const wrap=document.getElementById('p2-diagram-wrap');
-  p2Nodes.slice(0,5).forEach((n,i)=>{
+  p2Correct.map(id=>p2Nodes.find(n=>n.id===id)).forEach((n,i)=>{
     setTimeout(()=>{
       const p=document.createElement('div');
       p.className='p2-particle';
