@@ -440,6 +440,7 @@ function continueGame(){
     save.digits.forEach((d,i)=>{ if(d!==null) setDigit(i, d, true); });
     save.solved.forEach(id=>solvedSet.add(id));
     checkAllSolved();
+    saveState();
   }
   goTo('screen-room');
 }
@@ -814,7 +815,7 @@ const act1Hotspots = [
 
 // 2막(효소·물질대사) 룸 hotspot 데이터. 태스크 6에서 실제 장치/소품/게이트로 채운다.
 // 지금은 switchToAct(2)를 독립적으로 테스트할 수 있도록 빈 배열로 둔다.
-let act2Hotspots = [];
+const act2Hotspots = [];
 
 let hotspots = act1Hotspots;
 
