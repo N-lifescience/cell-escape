@@ -1060,15 +1060,21 @@ function openNote(h){
   document.getElementById('note-text').textContent=h.noteText;
   openModalBase('note');
 }
-const hints=[
+const hintsAct1=[
   "구성물질 분석기: 네 물질의 '단위체'가 무엇인지부터 떠올려라. 포도당은 탄수화물의 단위체다.",
   "소기관 경로 지도: 핵에서 만들어진 정보로 리보솜이 단백질을 합성한다. 리보솜 → 소포체 → 골지체를 거쳐 분비소낭에 담겨 나간다 — 라이소좀 쪽은 분해 경로다.",
   "삼투압 게이트: 물은 '용질 농도가 낮은 곳 → 높은 곳'으로 이동한다."
 ];
+const hintsAct2=[
+  "반응 다이얼: 무촉매로는 언덕을 못 넘는다. 정답 효소를 고르고 농도를 40~70 사이로 맞춰라. 너무 높으면 변성된다.",
+  "효소 매처: 활성부위 모양과 정확히 일치하는 기질만 결합된다. 비슷해 보이는 모양(거울상 등)은 함정이다.",
+  "온도-pH 콘솔: 효소 활성은 최적 온도·pH 근처에서만 높다. 극단값은 변성을 일으킨다. 게이지 90% 이상에서 확정하라."
+];
+function currentHints(){ return currentAct===2 ? hintsAct2 : hintsAct1; }
 let hintIdx=0;
-function openHint(){ hintIdx=0; document.getElementById('hint-total').textContent=hints.length; renderHint(); openModalBase('hint'); }
-function renderHint(){ document.getElementById('hint-idx').textContent=hintIdx+1; document.getElementById('hint-text').textContent=hints[hintIdx]; }
-function nextHint(){ hintIdx=(hintIdx+1)%hints.length; renderHint(); }
+function openHint(){ hintIdx=0; document.getElementById('hint-total').textContent=currentHints().length; renderHint(); openModalBase('hint'); }
+function renderHint(){ document.getElementById('hint-idx').textContent=hintIdx+1; document.getElementById('hint-text').textContent=currentHints()[hintIdx]; }
+function nextHint(){ hintIdx=(hintIdx+1)%currentHints().length; renderHint(); }
 function openGate(){
   if(!codeDigits.every(d=>d!==null)) return;
   document.getElementById('gate-code').textContent=codeDigits.join(" ");
@@ -1154,7 +1160,42 @@ const act1Hotspots = [
 
 // 2막(효소·물질대사) 룸 hotspot 데이터. 태스크 6에서 실제 장치/소품/게이트로 채운다.
 // 지금은 switchToAct(2)를 독립적으로 테스트할 수 있도록 빈 배열로 둔다.
-const act2Hotspots = [];
+let act2Hotspots = [
+  {id:'decor-atp-battery1', type:'decor', naturalW:874, naturalH:966,
+    img:'assets/sprites/decor/atp-battery1.png', imgX:15.0, imgY:78.0, imgH:18,
+    noteTitle:'ATP 축전지',
+    noteText:'"에너지 축전 지수 41%. 방출 밸브 일부 고착 — 대사 회로가 정상화돼야 재충전 가능하다."'},
+  {id:'decor-enzyme-tank1', type:'decor', naturalW:877, naturalH:968,
+    img:'assets/sprites/decor/enzyme-tank1.png', imgX:85.0, imgY:50.0, imgH:22,
+    noteTitle:'효소 배양조',
+    noteText:'"효소 배양액 순환 정지. 촉매 활성 로그: \'기질과 만나지 못한 채 침전 중.\'"'},
+  {id:'decor-hologram-table1', type:'decor', naturalW:758, naturalH:951,
+    img:'assets/sprites/decor/hologram-table1.png', imgX:50.0, imgY:35.0, imgH:16,
+    noteTitle:'홀로그램 분석대',
+    noteText:'"입체 투영 중단. 마지막 스캔: 활성부위 형상 3종, 미확정."'},
+  {id:'decor-metabolic-pipes1', type:'decor', naturalW:902, naturalH:1007,
+    img:'assets/sprites/decor/metabolic-pipes1.png', imgX:60.0, imgY:95.0, imgH:10, solid:false,
+    noteTitle:'대사 배관',
+    noteText:'"물질 이동 배관 압력 저하. 반응 부산물 역류 흔적."'},
+  {id:'decor-plasma-centrifuge1', type:'decor', naturalW:838, naturalH:990,
+    img:'assets/sprites/decor/plasma-centrifuge1.png', imgX:20.0, imgY:60.0, imgH:20,
+    noteTitle:'혈장 원심분리기',
+    noteText:'"분리 공정 87% 지점에서 정지. 촉매 없이는 나머지 13%가 진행되지 않는다."'},
+  {id:'decor-specimen-pod1', type:'decor', naturalW:874, naturalH:998,
+    img:'assets/sprites/decor/specimen-pod1.png', imgX:78.0, imgY:90.0, imgH:16,
+    noteTitle:'표본 보존 포드',
+    noteText:'"내부 온도 4℃ 고정 — 효소 활성 억제 목적. 정상 가동 시 자동 해제 예정."'},
+  {id:4, type:'device', w:9, h:8, naturalW:898, naturalH:983,
+    label:'반응 다이얼', img:'assets/sprites/devices/device4-reaction-dial.png', imgX:45.0, imgY:55.0, imgH:20},
+  {id:5, type:'device', w:9, h:8, naturalW:969, naturalH:987,
+    label:'효소 매처', img:'assets/sprites/devices/device5-enzyme-matcher.png', imgX:70.0, imgY:68.0, imgH:24},
+  {id:6, type:'device', w:9, h:8, naturalW:871, naturalH:960,
+    label:'온도-pH 콘솔', img:'assets/sprites/devices/device6-thermo-ph-console.png', imgX:30.0, imgY:72.0, imgH:20},
+  {id:'hint', type:'hint', x:65.0, y:25.0, w:6, h:10, solidW:3, solidH:4, label:'', hideMarker:true},
+  {id:'gate', type:'gate', w:20, h:14, naturalW:849, naturalH:1009,
+    label:'탈출문', img:'assets/sprites/devices/act2-exit-door.png', imgX:90.0, imgY:74.0, imgH:40, widthScale:0.9, skewDeg:-5,
+    signX:89.0, signY:54.0}
+];
 
 let hotspots = act1Hotspots;
 
