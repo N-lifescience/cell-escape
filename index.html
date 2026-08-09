@@ -342,7 +342,7 @@
       <div class="eyebrow">GATE UNLOCKED</div>
       <div class="core-orb" style="background:radial-gradient(circle at 35% 30%,#d9fff0,var(--green) 40%,#1f6b4c 100%);
         box-shadow:0 0 30px rgba(87,230,168,0.55),0 0 70px rgba(87,230,168,0.25);"></div>
-      <h1 class="title-main">막 관문 통과</h1>
+      <h1 class="title-main">대사 제어 구역 통과</h1>
       <p class="title-sub" id="ending-code" style="font-family:var(--mono);letter-spacing:0.3em;"></p>
       <p class="title-sub" style="max-width:420px;line-height:1.7;">물질대사가 정상화되며 항상성이 회복되었다.<br>이 구역 너머는 아직 기록되지 않았다.</p>
       <button class="btn ghost" onclick="restart()">처음부터 다시 (프로토타입 리셋)</button>
@@ -418,8 +418,8 @@
       </div>
       <div class="p4-row">
         <span class="p4-row-label">농도</span>
-        <input type="range" id="p4-conc-slider" min="0" max="100" value="50">
-        <span class="p4-conc-readout" id="p4-conc-readout">50</span>
+        <input type="range" id="p4-conc-slider" min="0" max="100" value="20">
+        <span class="p4-conc-readout" id="p4-conc-readout">20</span>
       </div>
       <div class="osmo-run-row">
         <button class="btn ghost" id="p4-run-btn" onclick="runP4()">실행</button>
@@ -837,11 +837,11 @@ function checkP3(){
 /* ============ puzzle 4 ============ */
 const P4_CATALYSTS = [
   {id:'none', label:'무촉매'},
-  {id:'wrong', label:'무기 촉매(부적합)'},
-  {id:'correct', label:'효소(정답)'}
+  {id:'wrong', label:'무기 촉매 · Pt 미립자'},
+  {id:'correct', label:'대사 효소 · 카탈레이스'}
 ];
 const P4_CONC_MIN=40, P4_CONC_MAX=70, P4_DENATURE=90;
-let p4Catalyst=null, p4Conc=50, p4Solved=false, p4Running=false;
+let p4Catalyst=null, p4Conc=20, p4Solved=false, p4Running=false;
 function p4BarrierHeightPx(){
   if(p4Catalyst==='correct'){
     if(p4Conc>=P4_DENATURE) return 56;
@@ -855,11 +855,11 @@ function drawP4Barrier(){
   document.getElementById('p4-barrier-fill').style.height = p4BarrierHeightPx()+'px';
 }
 function renderP4(){
-  p4Catalyst=null; p4Conc=50; p4Solved=false; p4Running=false;
+  p4Catalyst=null; p4Conc=20; p4Solved=false; p4Running=false;
   document.getElementById('p4-feedback').textContent='';
   document.getElementById('p4-observe').textContent='';
-  document.getElementById('p4-conc-slider').value=50;
-  document.getElementById('p4-conc-readout').textContent='50';
+  document.getElementById('p4-conc-slider').value=20;
+  document.getElementById('p4-conc-readout').textContent='20';
   document.getElementById('p4-conc-slider').disabled=false;
   const grid=document.getElementById('p4-catalyst-grid'); grid.innerHTML='';
   P4_CATALYSTS.forEach(c=>{
@@ -924,11 +924,6 @@ function runP4(){
       document.getElementById('p4-run-btn').disabled=false;
     }
   }, 1400);
-  document.getElementById('p4-conc-slider').oninput=(e)=>{
-    p4Conc = +e.target.value;
-    document.getElementById('p4-conc-readout').textContent = p4Conc;
-    drawP4Barrier();
-  };
 }
 
 /* ============ puzzle 5 ============ */
@@ -1158,8 +1153,7 @@ const act1Hotspots = [
     signX:91.0, signY:55.0}
 ];
 
-// 2막(효소·물질대사) 룸 hotspot 데이터. 태스크 6에서 실제 장치/소품/게이트로 채운다.
-// 지금은 switchToAct(2)를 독립적으로 테스트할 수 있도록 빈 배열로 둔다.
+// 2막(효소·물질대사) 룸 hotspot 데이터. 좌표는 태스크 7에서 브라우저로 실측 조정됨.
 const act2Hotspots = [
   {id:'decor-atp-battery1', type:'decor', naturalW:874, naturalH:966,
     img:'assets/sprites/decor/atp-battery1.png', imgX:19.0, imgY:78.0, imgH:18,
@@ -1191,7 +1185,7 @@ const act2Hotspots = [
     label:'효소 매처', img:'assets/sprites/devices/device5-enzyme-matcher.png', imgX:70.0, imgY:68.0, imgH:24},
   {id:6, type:'device', w:9, h:8, naturalW:871, naturalH:960,
     label:'온도-pH 콘솔', img:'assets/sprites/devices/device6-thermo-ph-console.png', imgX:30.0, imgY:72.0, imgH:20},
-  {id:'hint', type:'hint', x:65.0, y:25.0, w:6, h:10, solidW:3, solidH:4, label:'', hideMarker:true},
+  {id:'hint', type:'hint', x:58.0, y:56.0, w:6, h:10, solidW:3, solidH:4, label:'', hideMarker:true},
   {id:'gate', type:'gate', w:20, h:14, naturalW:849, naturalH:1009,
     label:'탈출문', img:'assets/sprites/devices/act2-exit-door.png', imgX:90.0, imgY:74.0, imgH:40, widthScale:0.9, skewDeg:-5,
     signX:89.0, signY:54.0}
@@ -1271,10 +1265,8 @@ const ACT1_FLOOR_POLY = [
   {x:52.5, y:99.0}, // front corner (nearest camera)
   {x:0.0,  y:59.0}  // left corner
 ];
-// 2막 배경(act2-clean-plate.png)의 바닥 경계 근사치. scripts/fix-act2-void-clean.ps1에
-// 하드코딩된 방 경계 방정식(px 기준)을 %로 환산한 값 — 실측 아님, 태스크 7에서
-// 브라우저로 실제 걸어보며 보정한다. back-right 코너({x:100,y:20.0})는 원본 스크립트에
-// 대응 데이터가 없어 눈대중 추정치.
+// 2막 배경(act2-clean-plate.png)의 바닥 경계. 태스크 7에서 브라우저로 실제 걸어보며
+// 각 꼭짓점을 실측 조정함(스크립트 방정식 기반 초안에서 교체됨).
 const ACT2_FLOOR_POLY = [
   {x:31.3, y:42.0},
   {x:100.0, y:58.0},
