@@ -603,8 +603,8 @@ function onP2NodeClick(id, el){
       document.getElementById('p2-progress').textContent=p2Correct.slice(0,p2Step).join(' → ')+' → ?';
     }
   } else {
-    document.getElementById('p2-feedback').innerHTML='<span style="color:var(--red)">경로가 일치하지 않는다. 다시 선택하라.</span>';
     resetSeq();
+    document.getElementById('p2-feedback').innerHTML='<span style="color:var(--red)">경로가 일치하지 않는다. 다시 선택하라.</span>';
   }
 }
 
