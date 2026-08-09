@@ -630,12 +630,13 @@ function spawnP2Particles(){
 /* ============ puzzle 3 ============ */
 let p3Dir=null, p3Atp=null, p3Solved=false, p3Running=false, p3RunGen=0, p3Channel='simple';
 const OSMO_W=480, OSMO_H=150, OSMO_MEMBRANE_X0=216, OSMO_MEMBRANE_X1=264;
+const OSMO_DRIFT=0.5;
 const OSMO_CHANNEL_GAPS={
   simple:      [[55,85]],
   facilitated: [[15,45],[60,90],[105,135]],
   active:      [[55,85]],
 };
-const OSMO_CHANNEL_RATE={ simple:0.006, facilitated:0.02, active:0.006 };
+const OSMO_CHANNEL_RATE={ simple:0.3, facilitated:0.6, active:0.3 };
 let osmoParticles=[];
 let osmoAtpFlashes=[];
 let osmoRafId=null;
@@ -661,7 +662,7 @@ function initOsmoParticles(){
         kind, chamber,
         x: xr[0]+Math.random()*(xr[1]-xr[0]),
         y: 10+Math.random()*(OSMO_H-20),
-        vx:(Math.random()-0.5)*0.6, vy:(Math.random()-0.5)*0.6,
+        vx:(Math.random()-0.5)*2.4, vy:(Math.random()-0.5)*2.4,
       });
     }
   };
@@ -678,13 +679,14 @@ function stepOsmoParticles(){
   const rate = OSMO_CHANNEL_RATE[p3Channel];
   const gaps = OSMO_CHANNEL_GAPS[p3Channel];
   osmoParticles.forEach(p=>{
-    p.x+=p.vx; p.y+=p.vy;
-    if(Math.random()<0.02){ p.vx=(Math.random()-0.5)*0.6; p.vy=(Math.random()-0.5)*0.6; }
+    const drift = p.kind==='water' ? (p.chamber==='in' ? OSMO_DRIFT : -OSMO_DRIFT/4) : 0;
+    p.x += p.vx + drift; p.y += p.vy;
+    if(Math.random()<0.02){ p.vx=(Math.random()-0.5)*2.4; p.vy=(Math.random()-0.5)*2.4; }
     const [lo,hi]=osmoChamberBounds(p.chamber);
     if(p.y<8||p.y>OSMO_H-8) p.vy*=-1;
     p.y=Math.max(8,Math.min(OSMO_H-8,p.y));
-    if(p.x<lo){ p.x=lo; p.vx*=-1; }
-    if(p.x>hi){ p.x=hi; p.vx*=-1; }
+    if(p.x<lo){ p.x=lo; p.vx=Math.abs(p.vx); }
+    if(p.x>hi){ p.x=hi; p.vx=-Math.abs(p.vx); }
     if(p.kind==='water'){
       const nearMembrane = p.chamber==='in' ? p.x>OSMO_MEMBRANE_X0-14 : p.x<OSMO_MEMBRANE_X1+14;
       if(nearMembrane){
@@ -755,8 +757,7 @@ function renderP3(){
   document.getElementById('osmo-conc-out').textContent = unlocked ? '용질 9%' : '?';
   initOsmoParticles();
   drawOsmoParticles();
-  document.getElementById('osmo-level-in').style.width="60%";
-  document.getElementById('osmo-level-out').style.width="30%";
+  updateOsmoLevels();
   const runBtn=document.getElementById('osmo-run-btn');
   runBtn.disabled=!unlocked; runBtn.textContent="시뮬레이션 실행";
   document.querySelectorAll('.channel-opt').forEach(btn=>{
