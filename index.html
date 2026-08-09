@@ -345,20 +345,25 @@
     <div class="modal-overlay" id="modal-3"><div class="modal">
       <button class="modal-close" onclick="closeModal(3)">✕</button>
       <h3>삼투압 게이트</h3><div class="modal-sub">PUZZLE 3 · 막을 통한 물질 이동</div>
-      <div class="clue-box">세포 안 용질 농도 3%, 세포 밖 용질 농도 9% — 세포 밖이 고장액(高張液)이다. 시뮬레이션을 실행해 물이 실제로 어느 쪽으로 이동하는지 관찰한 뒤, 막 중앙의 화살표로 방향을 고르고 이 이동에 ATP가 필요한지 답하라.</div>
+      <div class="clue-box" id="p3-clue">농도 데이터 판독 불가 — 소기관 경로 진단(퍼즐 2)을 먼저 완료하라.</div>
       <div class="osmo-gate-wrap"><img class="osmo-gate-art" id="osmo-gate-art" src="assets/sprites/devices/device3-gate.png" alt=""></div>
       <div class="osmo-diagram">
-        <div class="osmo-chamber"><div class="osmo-label">세포 안<br>용질 3%</div><div class="osmo-dots" id="osmo-dots-in"></div>
-          <div class="osmo-level"><div class="osmo-level-fill" id="osmo-level-in"></div></div>
-        </div>
-        <div class="osmo-membrane">
+        <canvas id="osmo-canvas" width="480" height="150"></canvas>
+        <div class="osmo-chamber-label in">세포 안<br><span id="osmo-conc-in">?</span></div>
+        <div class="osmo-chamber-label out">세포 밖<br><span id="osmo-conc-out">?</span></div>
+        <div class="osmo-membrane-controls">
           <button class="osmo-arrow" id="osmo-arrow-left" title="세포 밖 → 안">◀</button>
           <button class="osmo-arrow" id="osmo-arrow-right" title="세포 안 → 밖">▶</button>
         </div>
-        <div class="osmo-chamber"><div class="osmo-label">세포 밖<br>용질 9%</div><div class="osmo-dots" id="osmo-dots-out"></div>
-          <div class="osmo-level"><div class="osmo-level-fill" id="osmo-level-out"></div></div>
-        </div>
-        <div class="osmo-water-layer" id="osmo-water-layer"></div>
+        <div class="osmo-level in"><div class="osmo-level-fill" id="osmo-level-in"></div></div>
+        <div class="osmo-level out"><div class="osmo-level-fill" id="osmo-level-out"></div></div>
+        <div class="osmo-lock-overlay" id="osmo-lock-overlay">농도 데이터 판독 불가 — 소기관 경로 진단(퍼즐 2)을 먼저 완료하라.</div>
+      </div>
+      <div class="channel-row">
+        <span class="channel-label">막 채널:</span>
+        <button class="channel-opt" data-channel="simple">단순확산</button>
+        <button class="channel-opt" data-channel="facilitated">촉진확산</button>
+        <button class="channel-opt" data-channel="active">능동수송</button>
       </div>
       <div class="osmo-run-row">
         <button class="btn ghost" id="osmo-run-btn" onclick="runOsmoSim()">시뮬레이션 실행</button>
