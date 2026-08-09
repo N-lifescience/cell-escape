@@ -556,52 +556,69 @@ const p2Nodes=[
   {id:'라이소좀', x:60, y:78, w:10, h:12},
   {id:'손상된 세포소기관', x:78, y:78, w:14, h:14}
 ];
-let p2Selected=[];
-function renderPath(){
-  const path=document.getElementById('p2-path');
-  path.innerHTML="";
-  if(p2Selected.length===0){
-    path.innerHTML='<span class="path-empty">경로를 선택하라 →</span>';
-    return;
-  }
-  p2Selected.forEach((name,i)=>{
-    if(i>0){ const arrow=document.createElement('span'); arrow.className='path-arrow'; arrow.textContent='→'; path.appendChild(arrow); }
-    const step=document.createElement('span'); step.className='path-step'; step.dataset.idx=i;
-    const img=document.createElement('img'); img.src=p2Icons[name]; img.alt=name;
-    step.appendChild(img);
-    path.appendChild(step);
-  });
-}
-function renderP2Choices(){
-  const wrap=document.getElementById('p2-choices'); wrap.innerHTML="";
-  p2All.forEach(name=>{
-    const b=document.createElement('button'); b.className='seq-btn';
-    const img=document.createElement('img'); img.src=p2Icons[name]; img.alt='';
-    b.appendChild(img);
-    b.appendChild(document.createTextNode(name));
-    b.onclick=()=>{
-      if(p2Selected.includes(name)) return;
-      p2Selected.push(name); b.classList.add('used');
-      renderPath();
-    };
-    wrap.appendChild(b);
-  });
-}
+let p2Step=0; // 다음에 맞춰야 할 p2Correct의 인덱스
+
 function resetSeq(){
-  p2Selected=[]; renderPath();
-  document.getElementById('p2-feedback').textContent=""; renderP2Choices();
+  p2Step=0;
+  document.getElementById('p2-feedback').textContent="";
+  document.getElementById('p2-progress').textContent="경로를 선택하라 →";
+  renderP2Diagram();
 }
-function checkSeq(){
-  const fb=document.getElementById('p2-feedback');
-  const isCorrect=p2Selected.length===p2Correct.length && p2Selected.every((v,i)=>v===p2Correct[i]);
-  if(isCorrect){
-    fb.innerHTML='<span style="color:var(--green)">✓ 경로가 일치한다. 코드 A 둘째 자리 확보: 4</span>';
-    setDigit(1,"4"); solvedSet.add(2); checkAllSolved(); saveState(); refreshHotspots();
-    const steps = document.querySelectorAll('#p2-path .path-step');
-    steps.forEach((step,i)=>{ setTimeout(()=>step.classList.add('pulse'), i*220); });
+
+function renderP2Diagram(){
+  const wrap=document.getElementById('p2-diagram-wrap');
+  wrap.innerHTML="";
+  const img=document.createElement('img');
+  img.src='assets/sprites/puzzles/organelle-path-diagram.png';
+  img.alt='';
+  wrap.appendChild(img);
+  p2Nodes.forEach(n=>{
+    const el=document.createElement('div');
+    el.className='p2-node';
+    el.style.left=n.x+'%'; el.style.top=n.y+'%';
+    el.style.width=n.w+'%'; el.style.height=n.h+'%';
+    el.dataset.id=n.id;
+    const label=document.createElement('div');
+    label.className='p2-node-label';
+    label.textContent=n.id;
+    el.appendChild(label);
+    el.onclick=()=>onP2NodeClick(n.id, el);
+    wrap.appendChild(el);
+  });
+}
+
+function onP2NodeClick(id, el){
+  if(p2Step>=p2Correct.length) return; // 이미 완주함
+  if(id===p2Correct[p2Step]){
+    el.classList.add('correct');
+    p2Step++;
+    document.getElementById('p2-feedback').textContent="";
+    if(p2Step===p2Correct.length){
+      document.getElementById('p2-progress').textContent=p2Correct.join(' → ')+' — 완료';
+      spawnP2Particles();
+      const fb=document.getElementById('p2-feedback');
+      fb.innerHTML='<span style="color:var(--green)">✓ 경로가 일치한다. 코드 A 둘째 자리 확보: 4</span>';
+      setDigit(1,"4"); solvedSet.add(2); checkAllSolved(); saveState(); refreshHotspots();
+    } else {
+      document.getElementById('p2-progress').textContent=p2Correct.slice(0,p2Step).join(' → ')+' → ?';
+    }
   } else {
-    fb.innerHTML='<span style="color:var(--red)">경로가 일치하지 않는다. 다시 선택하라.</span>';
+    document.getElementById('p2-feedback').innerHTML='<span style="color:var(--red)">경로가 일치하지 않는다. 다시 선택하라.</span>';
+    resetSeq();
   }
+}
+
+function spawnP2Particles(){
+  const wrap=document.getElementById('p2-diagram-wrap');
+  p2Nodes.slice(0,5).forEach((n,i)=>{
+    setTimeout(()=>{
+      const p=document.createElement('div');
+      p.className='p2-particle';
+      p.style.left=(n.x+n.w/2)+'%'; p.style.top=(n.y+n.h/2)+'%';
+      wrap.appendChild(p);
+      setTimeout(()=>p.remove(), 1200);
+    }, i*180);
+  });
 }
 
 /* ============ puzzle 3 ============ */
