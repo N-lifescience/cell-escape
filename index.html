@@ -256,6 +256,11 @@
   .p4-conc-readout{font-family:var(--mono);font-size:12px;color:var(--cyan);width:28px;text-align:right;}
   .choice-btn.selected{border-color:var(--blue);background:#141d33;box-shadow:0 0 0 1px var(--blue) inset;}
 
+  .p5-shape{display:inline-block;width:28px;height:28px;background:var(--blue);flex:none;vertical-align:middle;}
+  .p5-shape-outline{background:transparent;border:2px solid var(--blue-dim);width:24px;height:24px;}
+  .match-card.matched .p5-shape-outline{border-color:var(--green);}
+  .match-card.selected .p5-shape-outline{border-color:var(--cyan);}
+
   #screen-ending{align-items:center;justify-content:center;text-align:center;
     background:radial-gradient(circle at 50% 40%, rgba(87,230,168,0.10), transparent 55%), #06090f;}
 </style>
@@ -414,6 +419,16 @@
       <div class="feedback" id="p4-feedback"></div>
     </div></div>
 
+    <div class="modal-overlay" id="modal-5"><div class="modal">
+      <button class="modal-close" onclick="closeModal(5)">✕</button>
+      <h3>효소 매처</h3><div class="modal-sub">PUZZLE 5 · 효소-기질 특이성</div>
+      <div class="clue-box">활성부위를 클릭한 뒤, 모양이 정확히 맞는 기질을 선택하라 — 자물쇠-열쇠 모델처럼 하나의 기질만 들어맞는다.</div>
+      <div class="match-clues" id="p5-sites"></div>
+      <div class="match-answers" id="p5-substrates"></div>
+      <div class="feedback" id="p5-feedback"></div>
+      <div class="progress-note" id="p5-progress"></div>
+    </div></div>
+
     <div class="modal-overlay" id="modal-note"><div class="modal" style="max-width:420px;">
       <button class="modal-close" onclick="closeModal('note')">✕</button>
       <h3 id="note-title">연구노트</h3><div class="modal-sub">LOG FRAGMENT</div>
@@ -554,6 +569,7 @@ function openPuzzle(id){
   if(id===2){ resetSeq(); }
   if(id===3){ renderP3(); }
   if(id===4){ renderP4(); }
+  if(id===5){ renderP5(); }
 }
 function renderP1(){
   const cluesWrap=document.getElementById('p1-clues'); cluesWrap.innerHTML="";
@@ -878,6 +894,79 @@ function runP4(){
     document.getElementById('p4-conc-readout').textContent = p4Conc;
     drawP4Barrier();
   };
+}
+
+/* ============ puzzle 5 ============ */
+const p5Sites=[
+  {id:'site-a', shape:'tri'},
+  {id:'site-b', shape:'notch'},
+  {id:'site-c', shape:'hex'}
+];
+const p5Substrates=[
+  {id:'sub-1', shape:'tri'},
+  {id:'sub-2', shape:'notch'},
+  {id:'sub-3', shape:'hex'},
+  {id:'sub-4', shape:'tri-mirror'},
+  {id:'sub-5', shape:'square'}
+];
+const P5_SHAPE_CLIP={
+  tri:'polygon(50% 0%,100% 100%,0% 100%)',
+  'tri-mirror':'polygon(50% 100%,100% 0%,0% 0%)',
+  notch:'polygon(0% 0%,100% 0%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0% 60%)',
+  hex:'polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%)',
+  square:'polygon(0% 0%,100% 0%,100% 100%,0% 100%)'
+};
+let p5Selected=null, p5Matched={};
+function renderP5(){
+  p5Selected=null; p5Matched={};
+  document.getElementById('p5-feedback').textContent='';
+  renderP5Sites(); renderP5Substrates();
+  document.getElementById('p5-progress').textContent='0 / '+p5Sites.length;
+}
+function renderP5Sites(){
+  const wrap=document.getElementById('p5-sites'); wrap.innerHTML='';
+  p5Sites.forEach(s=>{
+    const matched = p5Matched[s.id];
+    const b=document.createElement('button');
+    b.className='match-card'+(matched?' matched':'')+(p5Selected===s.id?' selected':'');
+    b.disabled=!!matched;
+    b.innerHTML=`<span class="p5-shape p5-shape-outline" style="clip-path:${P5_SHAPE_CLIP[s.shape]}"></span>`;
+    b.onclick=()=>{ p5Selected=s.id; renderP5Sites(); };
+    wrap.appendChild(b);
+  });
+}
+function renderP5Substrates(){
+  const wrap=document.getElementById('p5-substrates'); wrap.innerHTML='';
+  const usedSubs = new Set(Object.values(p5Matched));
+  p5Substrates.forEach(sub=>{
+    const b=document.createElement('button');
+    b.className='match-chip'+(usedSubs.has(sub.id)?' used':'');
+    b.disabled=usedSubs.has(sub.id);
+    b.innerHTML=`<span class="p5-shape" style="clip-path:${P5_SHAPE_CLIP[sub.shape]}"></span>`;
+    b.onclick=()=>{
+      if(!p5Selected){
+        document.getElementById('p5-feedback').innerHTML='<span style="color:var(--text-dim)">먼저 활성부위를 선택하라.</span>';
+        return;
+      }
+      const site=p5Sites.find(s=>s.id===p5Selected);
+      if(sub.shape===site.shape){
+        p5Matched[p5Selected]=sub.id;
+        p5Selected=null;
+        document.getElementById('p5-feedback').innerHTML='<span style="color:var(--green)">결합 성공.</span>';
+        renderP5Sites(); renderP5Substrates();
+        document.getElementById('p5-progress').textContent=Object.keys(p5Matched).length+' / '+p5Sites.length;
+        if(Object.keys(p5Matched).length===p5Sites.length){
+          document.getElementById('p5-feedback').innerHTML='<span style="color:var(--green)">✓ 효소-기질 특이성 증명. 코드 B 둘째 자리 확보: 5</span>';
+          setDigit(1,"5"); solvedSet.add(5); checkAllSolved(); saveState(); refreshHotspots();
+        }
+      } else {
+        b.classList.add('wrong-flash');
+        document.getElementById('p5-feedback').innerHTML='<span style="color:var(--red)">모양이 맞지 않는다.</span>';
+        setTimeout(()=>b.classList.remove('wrong-flash'), 400);
+      }
+    };
+    wrap.appendChild(b);
+  });
 }
 
 /* ============ notes / hint / gate ============ */
