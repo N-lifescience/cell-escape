@@ -100,6 +100,7 @@
     clip-path:polygon(50% 0%,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0% 50%,37% 37%);}
   .marker.solved::after{content:"✓";position:absolute;top:-16px;right:-14px;color:var(--green);
     font-size:15px;font-weight:800;filter:drop-shadow(0 0 4px rgba(87,230,168,0.8));}
+  .marker.gone{display:none;}
 
   .prop-sprite{position:absolute;left:50%;top:50%;transform:translate(-50%,-92%);
     image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));}
@@ -488,7 +489,7 @@
 const SAVE_KEY = 'cellEscapeSave_v1';
 function saveState(){
   localStorage.setItem(SAVE_KEY, JSON.stringify({
-    digits: codeDigits, solved: [...solvedSet], act: currentAct
+    digits: codeDigits, solved: [...solvedSet], visited: [...visitedSet], act: currentAct
   }));
 }
 function loadState(){
@@ -545,6 +546,7 @@ function continueGame(){
     if((save.act||1) === 2) switchToAct(2);
     save.digits.forEach((d,i)=>{ if(d!==null) setDigit(i, d, true); });
     save.solved.forEach(id=>solvedSet.add(id));
+    (save.visited||[]).forEach(id=>visitedSet.add(id));
     checkAllSolved();
     saveState();
   }
@@ -572,6 +574,7 @@ function setChar(c){
 
 /* ============ progress ============ */
 let codeDigits=[null,null,null];
+let visitedSet = new Set();
 let currentAct = 1;
 const solvedSet=new Set();
 function setDigit(i,val,skipSave){ codeDigits[i]=val; const el=document.getElementById('digit-'+i); el.textContent=val; el.classList.add('filled'); if(!skipSave) saveState(); }
@@ -1178,8 +1181,11 @@ function checkP6(){
 
 /* ============ notes / hint / gate ============ */
 function openNote(h){
+  const id = String(h.id);
+  const already = visitedSet.has(id);
   document.getElementById('note-title').textContent=h.noteTitle;
-  document.getElementById('note-text').textContent=h.noteText;
+  document.getElementById('note-text').textContent=h.noteText + (already ? '\n\n이미 살펴본 곳이다. 새로울 건 없다.' : '');
+  if(!already){ visitedSet.add(id); saveState(); refreshHotspots(); }
   openModalBase('note');
 }
 const hintsAct1=[
@@ -1433,6 +1439,11 @@ function isSolved(h){
   return false;
 }
 
+function isGone(h){
+  if(h.type==='decor' || h.type==='note') return visitedSet.has(String(h.id));
+  return false;
+}
+
 function refreshHotspots(){
   document.querySelectorAll('.hotspot').forEach(el=>{
     const id = el.dataset.id;
@@ -1448,6 +1459,7 @@ function refreshHotspots(){
       if(sprite){ sprite.classList.toggle('gate-open', ready); }
     }
     marker.classList.toggle('solved', isSolved(h));
+    marker.classList.toggle('gone', isGone(h));
   });
 }
 
