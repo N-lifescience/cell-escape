@@ -190,18 +190,11 @@
   }
   .osmo-diagram{position:relative;height:150px;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:14px;background:#0c1120;}
   #osmo-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
-  .osmo-chamber-label{position:absolute;top:8px;font-family:var(--mono);font-size:14px;font-weight:600;color:var(--text);
-    text-shadow:0 1px 3px rgba(0,0,0,0.9);z-index:2;}
-  .osmo-chamber-label span{color:var(--cyan);}
-  .osmo-chamber-label.in{left:8px;}
-  .osmo-chamber-label.out{right:8px;text-align:right;}
-  .osmo-membrane-controls{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-    display:flex;flex-direction:column;gap:8px;z-index:2;}
-  .osmo-arrow{width:30px;height:30px;border-radius:50%;background:#101728;border:1px solid var(--line);
-    color:var(--text-dim);cursor:pointer;font-size:12px;transition:all .15s ease;}
-  .osmo-arrow:hover:not(:disabled){border-color:var(--blue-dim);}
-  .osmo-arrow.selected{border-color:var(--cyan);color:var(--cyan);background:rgba(91,227,238,0.18);box-shadow:0 0 10px rgba(91,227,238,0.35);}
-  .osmo-arrow:disabled,.atp-opt:disabled,#osmo-run-btn:disabled,.channel-opt:disabled{opacity:.35;cursor:not-allowed;pointer-events:none;}
+  .osmo-labels-row{display:flex;justify-content:space-between;margin-bottom:6px;}
+  .osmo-chamber-label{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--text);}
+  .osmo-chamber-label span{color:var(--amber);}
+  .osmo-chamber-label.out{text-align:right;}
+  .atp-opt:disabled,#osmo-run-btn:disabled,.channel-opt:disabled{opacity:.35;cursor:not-allowed;pointer-events:none;}
   .osmo-level{position:absolute;bottom:6px;width:42%;height:4px;background:rgba(255,255,255,0.15);border-radius:2px;overflow:hidden;z-index:2;}
   .osmo-level.in{left:8px;}
   .osmo-level.out{right:8px;}
@@ -347,14 +340,12 @@
       <h3>삼투압 게이트</h3><div class="modal-sub">PUZZLE 3 · 막을 통한 물질 이동</div>
       <div class="clue-box" id="p3-clue">농도 데이터 판독 불가 — 소기관 경로 진단(퍼즐 2)을 먼저 완료하라.</div>
       <div class="osmo-gate-wrap"><img class="osmo-gate-art" id="osmo-gate-art" src="assets/sprites/devices/device3-gate.png" alt=""></div>
+      <div class="osmo-labels-row">
+        <div class="osmo-chamber-label in">세포 안 <span id="osmo-conc-in">?</span></div>
+        <div class="osmo-chamber-label out">세포 밖 <span id="osmo-conc-out">?</span></div>
+      </div>
       <div class="osmo-diagram">
         <canvas id="osmo-canvas" width="480" height="150"></canvas>
-        <div class="osmo-chamber-label in">세포 안<br><span id="osmo-conc-in">?</span></div>
-        <div class="osmo-chamber-label out">세포 밖<br><span id="osmo-conc-out">?</span></div>
-        <div class="osmo-membrane-controls">
-          <button class="osmo-arrow" id="osmo-arrow-left" title="세포 밖 → 안">◀</button>
-          <button class="osmo-arrow" id="osmo-arrow-right" title="세포 안 → 밖">▶</button>
-        </div>
         <div class="osmo-level in"><div class="osmo-level-fill" id="osmo-level-in"></div></div>
         <div class="osmo-level out"><div class="osmo-level-fill" id="osmo-level-out"></div></div>
         <div class="osmo-lock-overlay" id="osmo-lock-overlay">농도 데이터 판독 불가 — 소기관 경로 진단(퍼즐 2)을 먼저 완료하라.</div>
@@ -628,15 +619,13 @@ function spawnP2Particles(){
 }
 
 /* ============ puzzle 3 ============ */
-let p3Dir=null, p3Atp=null, p3Solved=false, p3Running=false, p3RunGen=0, p3Channel='simple';
+let p3Atp=null, p3Solved=false, p3Running=false, p3RunGen=0, p3Channel='simple';
 const OSMO_W=480, OSMO_H=150, OSMO_MEMBRANE_X0=216, OSMO_MEMBRANE_X1=264;
-const OSMO_DRIFT=0.5;
-const OSMO_CHANNEL_GAPS={
-  simple:      [[55,85]],
-  facilitated: [[15,45],[60,90],[105,135]],
-  active:      [[55,85]],
-};
-const OSMO_CHANNEL_RATE={ simple:0.3, facilitated:0.6, active:0.3 };
+const OSMO_WATER_DRIFT=0.5, OSMO_WATER_RATE=0.3;
+const OSMO_PORE_GAPS=[[30,60],[95,125]];
+const OSMO_PORE_R=12;
+const OSMO_LIPID_SPACING=16;
+const OSMO_SOLUTE_RATE={ simple:0, facilitated:0.55, active:0.55 };
 let osmoParticles=[];
 let osmoAtpFlashes=[];
 let osmoRafId=null;
@@ -676,10 +665,9 @@ function osmoChamberBounds(chamber){
 }
 
 function stepOsmoParticles(){
-  const rate = OSMO_CHANNEL_RATE[p3Channel];
-  const gaps = OSMO_CHANNEL_GAPS[p3Channel];
+  const soluteRate = OSMO_SOLUTE_RATE[p3Channel];
   osmoParticles.forEach(p=>{
-    const drift = p.kind==='water' ? (p.chamber==='in' ? OSMO_DRIFT : -OSMO_DRIFT/4) : 0;
+    const drift = p.kind==='water' ? (p.chamber==='in' ? OSMO_WATER_DRIFT : -OSMO_WATER_DRIFT/4) : 0;
     p.x += p.vx + drift; p.y += p.vy;
     if(Math.random()<0.02){ p.vx=(Math.random()-0.5)*2.4; p.vy=(Math.random()-0.5)*2.4; }
     const [lo,hi]=osmoChamberBounds(p.chamber);
@@ -690,12 +678,24 @@ function stepOsmoParticles(){
     if(p.kind==='water'){
       const nearMembrane = p.chamber==='in' ? p.x>OSMO_MEMBRANE_X0-14 : p.x<OSMO_MEMBRANE_X1+14;
       if(nearMembrane){
-        const inGap = gaps.some(([g0,g1])=>p.y>=g0-4 && p.y<=g1+4);
-        if(inGap){
-          const chance = p.chamber==='in' ? rate : rate/4;
+        const chance = p.chamber==='in' ? OSMO_WATER_RATE : OSMO_WATER_RATE/4;
+        if(Math.random()<chance){
+          p.chamber = p.chamber==='in' ? 'out' : 'in';
+          p.x = p.chamber==='in' ? OSMO_MEMBRANE_X0-8 : OSMO_MEMBRANE_X1+8;
+        }
+      }
+    } else if(soluteRate>0){
+      const nearMembrane = p.chamber==='out' ? p.x<OSMO_MEMBRANE_X1+30 : p.x>OSMO_MEMBRANE_X0-30;
+      if(nearMembrane){
+        let nearestD=Infinity, nearestCy=0;
+        OSMO_PORE_GAPS.forEach(([g0,g1])=>{ const cy=(g0+g1)/2; const d=Math.abs(p.y-cy); if(d<nearestD){nearestD=d; nearestCy=cy;} });
+        if(nearestD>16) p.vy += (nearestCy-p.y)*0.012;
+        const inPore = OSMO_PORE_GAPS.some(([g0,g1])=>p.y>=g0-7 && p.y<=g1+7);
+        if(inPore){
+          const chance = p.chamber==='out' ? soluteRate : soluteRate/4;
           if(Math.random()<chance){
-            p.chamber = p.chamber==='in' ? 'out' : 'in';
-            p.x = p.chamber==='in' ? OSMO_MEMBRANE_X0-8 : OSMO_MEMBRANE_X1+8;
+            p.chamber = p.chamber==='out' ? 'in' : 'out';
+            p.x = p.chamber==='out' ? OSMO_MEMBRANE_X1+8 : OSMO_MEMBRANE_X0-8;
             if(p3Channel==='active') osmoAtpFlashes.push({x:(OSMO_MEMBRANE_X0+OSMO_MEMBRANE_X1)/2,y:p.y,life:18});
           }
         }
@@ -706,17 +706,33 @@ function stepOsmoParticles(){
   osmoAtpFlashes=osmoAtpFlashes.filter(f=>f.life>0);
 }
 
+function drawOsmoMembrane(ctx){
+  const midX=(OSMO_MEMBRANE_X0+OSMO_MEMBRANE_X1)/2;
+  ctx.fillStyle='rgba(111,168,255,0.05)';
+  ctx.fillRect(OSMO_MEMBRANE_X0,0,OSMO_MEMBRANE_X1-OSMO_MEMBRANE_X0,OSMO_H);
+  const pores = (p3Channel==='facilitated'||p3Channel==='active') ? OSMO_PORE_GAPS : [];
+  ctx.lineWidth=1.5;
+  for(let y=6; y<OSMO_H; y+=OSMO_LIPID_SPACING){
+    if(pores.some(([g0,g1])=>y>=g0-6 && y<=g1+6)) continue;
+    ctx.strokeStyle='rgba(111,168,255,0.7)'; ctx.fillStyle='rgba(111,168,255,0.85)';
+    ctx.beginPath(); ctx.moveTo(OSMO_MEMBRANE_X0+3,y); ctx.lineTo(midX-3,y); ctx.stroke();
+    ctx.beginPath(); ctx.arc(OSMO_MEMBRANE_X0+3,y,3,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(OSMO_MEMBRANE_X1-3,y); ctx.lineTo(midX+3,y); ctx.stroke();
+    ctx.beginPath(); ctx.arc(OSMO_MEMBRANE_X1-3,y,3,0,Math.PI*2); ctx.fill();
+  }
+  pores.forEach(([g0,g1])=>{
+    const cy=(g0+g1)/2;
+    ctx.strokeStyle = p3Channel==='active' ? 'rgba(255,191,92,0.9)' : 'rgba(87,230,168,0.9)';
+    ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(midX,cy,OSMO_PORE_R,0,Math.PI*2); ctx.stroke();
+  });
+}
+
 function drawOsmoParticles(){
   const ctx=osmoCanvasCtx(); if(!ctx) return;
   ctx.clearRect(0,0,OSMO_W,OSMO_H);
   ctx.fillStyle='#0c1120'; ctx.fillRect(0,0,OSMO_W,OSMO_H);
-  ctx.strokeStyle='rgba(111,168,255,0.35)'; ctx.setLineDash([4,4]);
-  ctx.beginPath(); ctx.moveTo(OSMO_MEMBRANE_X0,0); ctx.lineTo(OSMO_MEMBRANE_X0,OSMO_H); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(OSMO_MEMBRANE_X1,0); ctx.lineTo(OSMO_MEMBRANE_X1,OSMO_H); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle='rgba(111,168,255,0.06)'; ctx.fillRect(OSMO_MEMBRANE_X0,0,OSMO_MEMBRANE_X1-OSMO_MEMBRANE_X0,OSMO_H);
-  ctx.fillStyle='#0c1120';
-  OSMO_CHANNEL_GAPS[p3Channel].forEach(([g0,g1])=>{ ctx.fillRect(OSMO_MEMBRANE_X0,g0,OSMO_MEMBRANE_X1-OSMO_MEMBRANE_X0,g1-g0); });
+  drawOsmoMembrane(ctx);
   osmoParticles.forEach(p=>{
     if(p.kind==='water'){
       ctx.fillStyle='#5be3ee'; ctx.shadowColor='rgba(91,227,238,0.8)'; ctx.shadowBlur=4;
@@ -745,13 +761,13 @@ function updateOsmoLevels(){
 function renderP3(){
   document.getElementById('p3-feedback').textContent="";
   document.getElementById('p3-observe').textContent="";
-  p3Dir=null; p3Atp=null; p3Solved=false; p3Running=false; p3RunGen++; p3Channel='simple';
+  p3Atp=null; p3Solved=false; p3Running=false; p3RunGen++; p3Channel='simple';
   if(osmoRafId){ cancelAnimationFrame(osmoRafId); osmoRafId=null; }
   document.getElementById('osmo-gate-art').classList.remove('solved');
   const unlocked = solvedSet.has(2);
   document.getElementById('osmo-lock-overlay').classList.toggle('hidden', unlocked);
   document.getElementById('p3-clue').textContent = unlocked
-    ? '막의 채널 종류를 골라 시뮬레이션을 실행해 물이 실제로 어느 쪽으로 이동하는지 관찰한 뒤, 막 중앙의 화살표로 방향을 고르고 이 이동에 ATP가 필요한지 답하라.'
+    ? '막의 채널 종류를 골라 시뮬레이션을 실행해 물질이 실제로 어떻게 이동하는지 관찰한 뒤, 이 이동에 ATP가 필요한지 답하라.'
     : '농도 데이터 판독 불가 — 소기관 경로 진단(퍼즐 2)을 먼저 완료하라.';
   document.getElementById('osmo-conc-in').textContent = unlocked ? '용질 3%' : '?';
   document.getElementById('osmo-conc-out').textContent = unlocked ? '용질 9%' : '?';
@@ -770,11 +786,6 @@ function renderP3(){
       drawOsmoParticles();
     };
   });
-  const arrowL=document.getElementById('osmo-arrow-left'), arrowR=document.getElementById('osmo-arrow-right');
-  arrowL.disabled=true; arrowR.disabled=true;
-  arrowL.classList.remove('selected'); arrowR.classList.remove('selected');
-  arrowL.onclick=()=>{ p3Dir='in'; updateP3ArrowUI(); checkP3(); };
-  arrowR.onclick=()=>{ p3Dir='out'; updateP3ArrowUI(); checkP3(); };
   document.querySelectorAll('.atp-opt').forEach(btn=>{
     btn.disabled=true;
     btn.classList.remove('selected');
@@ -811,8 +822,6 @@ function runOsmoSim(){
       if(!p3Solved){
         runBtn.disabled=false; runBtn.textContent="다시 실행";
         document.querySelectorAll('.channel-opt').forEach(b=>b.disabled=false);
-        document.getElementById('osmo-arrow-left').disabled=false;
-        document.getElementById('osmo-arrow-right').disabled=false;
         document.querySelectorAll('.atp-opt').forEach(b=>b.disabled=false);
       }
       document.getElementById('p3-observe').textContent="관찰 결과: 물 입자가 세포 안 → 밖으로 이동했다.";
@@ -821,27 +830,20 @@ function runOsmoSim(){
   osmoRafId = requestAnimationFrame(frame);
 }
 
-function updateP3ArrowUI(){
-  document.getElementById('osmo-arrow-left').classList.toggle('selected', p3Dir==='in');
-  document.getElementById('osmo-arrow-right').classList.toggle('selected', p3Dir==='out');
-}
 function checkP3(){
-  if(p3Solved || p3Dir===null || p3Atp===null) return;
+  if(p3Solved || p3Atp===null) return;
   const fb=document.getElementById('p3-feedback');
-  const dirOk = p3Dir==='out';
   const atpOk = p3Atp==='no';
-  if(dirOk && atpOk){
+  if(atpOk){
     p3Solved=true;
     document.getElementById('osmo-gate-art').classList.add('solved');
-    fb.innerHTML='<span style="color:var(--green)">✓ 세포 밖이 고장액이므로 물은 삼투에 의해 농도가 낮은 세포 안에서 높은 세포 밖으로 이동, ATP 불필요. 코드 A 셋째 자리 확보: 2</span>';
+    fb.innerHTML='<span style="color:var(--green)">✓ 삼투는 확산의 한 형태로, 별도의 에너지(ATP) 없이 저절로 일어난다. 코드 A 셋째 자리 확보: 2</span>';
     setDigit(2,"2"); solvedSet.add(3); checkAllSolved(); saveState(); refreshHotspots();
-    document.getElementById('osmo-arrow-left').disabled=true;
-    document.getElementById('osmo-arrow-right').disabled=true;
     document.querySelectorAll('.atp-opt').forEach(b=>b.disabled=true);
     document.querySelectorAll('.channel-opt').forEach(b=>b.disabled=true);
     document.getElementById('osmo-run-btn').disabled=true;
   } else {
-    fb.innerHTML='<span style="color:var(--red)">오답이 있다. 다시 선택하라.</span>';
+    fb.innerHTML='<span style="color:var(--red)">오답이다. 다시 생각해보라.</span>';
   }
 }
 
