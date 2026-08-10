@@ -82,6 +82,11 @@
   .code-digit{width:18px;height:22px;border:1px solid var(--line);border-radius:2px;display:flex;align-items:center;justify-content:center;
     font-size:12px;color:var(--text-dim);background:rgba(255,255,255,0.02);transition:all .25s ease;}
   .code-digit.filled{color:var(--green);border-color:var(--green);box-shadow:0 0 10px rgba(87,230,168,0.35);}
+  .icon-tray{display:flex;gap:6px;align-items:center;background:rgba(10,14,28,0.6);border:1px solid var(--line);
+    border-radius:4px;padding:5px 8px;min-height:34px;}
+  .icon-tray .icon-slot{width:26px;height:26px;border-radius:4px;image-rendering:pixelated;
+    filter:drop-shadow(0 0 4px rgba(255,191,92,0.5));animation:iconPop .35s ease;}
+  @keyframes iconPop{0%{transform:scale(0.4);opacity:0;}70%{transform:scale(1.15);opacity:1;}100%{transform:scale(1);}}
 
   .room-stage{position:relative;flex:1;overflow:hidden;background:#05070d;
     display:flex;align-items:center;justify-content:center;}
@@ -316,6 +321,7 @@
           <div class="code-digit" id="digit-1">_</div>
           <div class="code-digit" id="digit-2">_</div>
         </div>
+        <div class="icon-tray" id="icon-tray"></div>
       </div>
       <div class="room-stage">
         <div class="room-viewport" id="room-viewport" style="background-image:url('assets/backgrounds/act1-clean-plate.png');">
@@ -489,7 +495,7 @@
 const SAVE_KEY = 'cellEscapeSave_v1';
 function saveState(){
   localStorage.setItem(SAVE_KEY, JSON.stringify({
-    digits: codeDigits, solved: [...solvedSet], visited: [...visitedSet], act: currentAct
+    digits: codeDigits, solved: [...solvedSet], visited: [...visitedSet], icons: [...actIcons], act: currentAct
   }));
 }
 function loadState(){
@@ -547,6 +553,8 @@ function continueGame(){
     save.digits.forEach((d,i)=>{ if(d!==null) setDigit(i, d, true); });
     save.solved.forEach(id=>solvedSet.add(id));
     (save.visited||[]).forEach(id=>visitedSet.add(id));
+    (save.icons||[]).forEach(k=>actIcons.add(k));
+    renderIconTray();
     checkAllSolved();
     saveState();
   }
@@ -575,6 +583,30 @@ function setChar(c){
 /* ============ progress ============ */
 let codeDigits=[null,null,null];
 let visitedSet = new Set();
+let actIcons = new Set();
+const ACT1_ICONS = {
+  cytosol:  {label:'세포질 시료', img:'assets/sprites/decor/cytosol-fluid-tank.png'},
+  ribosome: {label:'리보솜 스캔', img:'assets/sprites/decor/ribosome-terminal.png'},
+  membrane: {label:'막 센서 값', img:'assets/sprites/decor/cell-membrane-sensor.png'}
+};
+function renderIconTray(){
+  const tray=document.getElementById('icon-tray');
+  if(!tray) return;
+  tray.innerHTML='';
+  actIcons.forEach(key=>{
+    const meta = ACT1_ICONS[key];
+    if(!meta) return;
+    const img=document.createElement('img');
+    img.className='icon-slot'; img.src=meta.img; img.title=meta.label; img.alt=meta.label;
+    tray.appendChild(img);
+  });
+}
+function grantIcon(key){
+  if(actIcons.has(key)) return;
+  actIcons.add(key);
+  renderIconTray();
+  saveState();
+}
 let currentAct = 1;
 const solvedSet=new Set();
 function setDigit(i,val,skipSave){ codeDigits[i]=val; const el=document.getElementById('digit-'+i); el.textContent=val; el.classList.add('filled'); if(!skipSave) saveState(); }
@@ -1527,6 +1559,8 @@ function switchToAct(n){
   player.x = ACT_SPAWN[n].x;
   player.y = ACT_SPAWN[n].y;
   codeDigits = [null, null, null];
+  actIcons.clear();
+  renderIconTray();
   for(let i=0; i<3; i++){
     const el = document.getElementById('digit-'+i);
     el.textContent = '_';
