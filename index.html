@@ -106,10 +106,17 @@
   .marker.solved::after{content:"✓";position:absolute;top:-16px;right:-14px;color:var(--green);
     font-size:15px;font-weight:800;filter:drop-shadow(0 0 4px rgba(87,230,168,0.8));}
   .marker.gone{display:none;}
+  .marker.locked{opacity:0.32;animation:none;}
 
   .prop-sprite{position:absolute;left:50%;top:50%;transform:translate(-50%,-92%);
     image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));}
   .prop-sprite.gate-open{filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55)) drop-shadow(0 0 16px rgba(87,230,168,0.75));}
+  @keyframes deviceUnlockPulse{
+    0%{filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));}
+    40%{filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55)) drop-shadow(0 0 22px rgba(255,191,92,0.95));}
+    100%{filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));}
+  }
+  .prop-sprite.unlock-glow{animation:deviceUnlockPulse 1.2s ease;}
   body.edit-mode .prop-sprite{pointer-events:auto;cursor:grab;outline:1px dashed rgba(91,227,238,0.5);}
   body.edit-mode .exit-sign{pointer-events:auto;cursor:grab;outline:1px dashed rgba(255,191,92,0.6);}
   body.edit-mode .marker{pointer-events:auto;cursor:grab;}
@@ -620,6 +627,16 @@ const DECOR_QUIZZES = {
     resultText:'센서가 막 이중층 신호를 포착했다.'
   }
 };
+const DEVICE_REQUIRES = {1:'cytosol', 2:'ribosome', 3:'membrane'};
+function deviceLocked(id){
+  const req = DEVICE_REQUIRES[id];
+  return !!req && !actIcons.has(req);
+}
+(function selfCheckDeviceIconMap(){
+  const keys = Object.values(DEVICE_REQUIRES);
+  console.assert(new Set(keys).size===keys.length, 'DEVICE_REQUIRES 아이콘 매핑에 중복 있음');
+  console.assert(keys.every(k=>ACT1_ICONS[k]), 'DEVICE_REQUIRES가 참조하는 아이콘이 ACT1_ICONS에 없음');
+})();
 function renderIconTray(){
   const tray=document.getElementById('icon-tray');
   if(!tray) return;
@@ -637,6 +654,16 @@ function grantIcon(key){
   actIcons.add(key);
   renderIconTray();
   saveState();
+  refreshHotspots();
+  flashDeviceUnlock(key);
+}
+function flashDeviceUnlock(iconKey){
+  const devId = Object.keys(DEVICE_REQUIRES).find(k=>DEVICE_REQUIRES[k]===iconKey);
+  if(!devId) return;
+  const sprite = document.getElementById('prop-'+devId);
+  if(!sprite) return;
+  sprite.classList.add('unlock-glow');
+  setTimeout(()=>sprite.classList.remove('unlock-glow'), 1200);
 }
 let currentAct = 1;
 const solvedSet=new Set();
@@ -1570,6 +1597,7 @@ function refreshHotspots(){
       if(sprite){ sprite.classList.toggle('gate-open', ready); }
     }
     marker.classList.toggle('solved', isSolved(h));
+    marker.classList.toggle('locked', h.type==='device' && deviceLocked(h.id));
     marker.classList.toggle('gone', isGone(h));
   });
 }
@@ -1722,7 +1750,14 @@ function showToast(msg){
 
 function tryInteract(){
   if(!nearHotspot) return;
-  if(nearHotspot.type==='device') openPuzzle(nearHotspot.id);
+  if(nearHotspot.type==='device'){
+    if(deviceLocked(nearHotspot.id)){
+      const req = ACT1_ICONS[DEVICE_REQUIRES[nearHotspot.id]];
+      showToast('먼저 ' + (req ? req.label : '관련 단서') + '를(을) 확보하라.');
+      return;
+    }
+    openPuzzle(nearHotspot.id);
+  }
   else if(nearHotspot.type==='decor' && nearHotspot.quiz) openDecorQuiz(nearHotspot);
   else if(nearHotspot.noteTitle) openNote(nearHotspot);
   else if(nearHotspot.type==='hint') openHint();
