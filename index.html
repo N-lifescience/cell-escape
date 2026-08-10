@@ -243,6 +243,9 @@
   .p2-node.correct .p2-node-label{color:var(--green);}
   .p2-progress{font-family:var(--mono);font-size:11px;color:var(--cyan);letter-spacing:0.05em;
     margin-bottom:10px;min-height:16px;}
+  .puzzle-hint-row{display:flex;align-items:center;gap:8px;margin-top:10px;}
+  .puzzle-hint-idx{font-family:var(--mono);font-size:10.5px;color:var(--text-dim);}
+  .puzzle-hint-box{margin-top:8px;}
   .p2-particle{position:absolute;width:4px;height:4px;border-radius:50%;background:#eaf6ff;
     box-shadow:0 0 5px rgba(234,246,255,0.9);opacity:0;animation:p2Flow 1.1s ease-out forwards;}
   @keyframes p2Flow{0%{opacity:0;transform:scale(0.6);}15%{opacity:1;}100%{opacity:0;transform:scale(1.1);}}
@@ -365,6 +368,11 @@
       <div class="match-answers" id="p1-answers"></div>
       <div class="feedback" id="p1-feedback"></div>
       <div class="progress-note" id="p1-progress"></div>
+      <div class="puzzle-hint-row">
+        <button class="btn ghost" style="padding:6px 14px;font-size:11px;" onclick="openPuzzleHint(1)">힌트 보기</button>
+        <span class="puzzle-hint-idx" id="phint-idx-1"></span>
+      </div>
+      <div class="clue-box puzzle-hint-box" id="phint-1" style="display:none;"></div>
     </div></div>
 
     <div class="modal-overlay" id="modal-2"><div class="modal">
@@ -375,6 +383,11 @@
       <div class="p2-diagram-wrap" id="p2-diagram-wrap"></div>
       <button class="btn ghost" style="padding:8px 16px;font-size:12px;" onclick="resetSeq()">다시 선택</button>
       <div class="feedback" id="p2-feedback"></div>
+      <div class="puzzle-hint-row">
+        <button class="btn ghost" style="padding:6px 14px;font-size:11px;" onclick="openPuzzleHint(2)">힌트 보기</button>
+        <span class="puzzle-hint-idx" id="phint-idx-2"></span>
+      </div>
+      <div class="clue-box puzzle-hint-box" id="phint-2" style="display:none;"></div>
     </div></div>
 
     <div class="modal-overlay" id="modal-3"><div class="modal">
@@ -410,6 +423,11 @@
         </div>
       </div>
       <div class="feedback" id="p3-feedback"></div>
+      <div class="puzzle-hint-row">
+        <button class="btn ghost" style="padding:6px 14px;font-size:11px;" onclick="openPuzzleHint(3)">힌트 보기</button>
+        <span class="puzzle-hint-idx" id="phint-idx-3"></span>
+      </div>
+      <div class="clue-box puzzle-hint-box" id="phint-3" style="display:none;"></div>
     </div></div>
 
     <div class="modal-overlay" id="modal-4"><div class="modal">
@@ -628,6 +646,26 @@ const DECOR_QUIZZES = {
   }
 };
 const DEVICE_REQUIRES = {1:'cytosol', 2:'ribosome', 3:'membrane'};
+const PUZZLE_HINTS = {
+  1: ["단위체가 무엇인지부터 떠올려라 — 포도당은 탄수화물, 아미노산은 단백질의 단위체다.",
+      "지질은 소수성이라 물에 잘 안 섞이고, 핵산은 유전정보 저장과 관련 있다.",
+      "정답: 단백질=아미노산·펩타이드결합, 탄수화물=포도당, 핵산=뉴클레오타이드, 지질=소수성 막 성분."],
+  2: ["핵에서 만들어진 정보로 리보솜이 단백질을 합성한다.",
+      "분비되는 단백질은 소포체에서 다듬어져 골지체로 이동한다.",
+      "정답 순서: 핵 → 리보솜 → 소포체 → 골지체 → 분비소낭."],
+  3: ["막 수송에는 에너지가 필요 없는 방식과 필요한 방식이 있다.",
+      "단순확산·촉진확산은 농도 기울기를 따라가는 수동적 이동이라 ATP가 필요 없다.",
+      "능동수송(예: 나트륨-칼륨 펌프)만 ATP를 소모해 농도 기울기를 거슬러 이동시킨다."]
+};
+let puzzleHintIdx = {1:0, 2:0, 3:0};
+function openPuzzleHint(id){
+  const box = document.getElementById('phint-'+id);
+  box.style.display = 'block';
+  const stage = puzzleHintIdx[id]||0;
+  box.textContent = PUZZLE_HINTS[id][stage];
+  document.getElementById('phint-idx-'+id).textContent = (stage+1)+'/'+PUZZLE_HINTS[id].length;
+  puzzleHintIdx[id] = (stage+1) % PUZZLE_HINTS[id].length;
+}
 function deviceLocked(id){
   const req = DEVICE_REQUIRES[id];
   return !!req && !actIcons.has(req);
@@ -690,6 +728,11 @@ const p1Icons={
 let p1Selected=null, p1MatchedCount=0, p1MatchedClue=[false,false,false,false];
 function openPuzzle(id){
   openModalBase(id);
+  if(id>=1 && id<=3){
+    puzzleHintIdx[id] = 0;
+    const hb = document.getElementById('phint-'+id);
+    if(hb) hb.style.display = 'none';
+  }
   if(id===1){ p1Selected=null; p1MatchedCount=0; p1MatchedClue=[false,false,false,false]; renderP1(); }
   if(id===2){ resetSeq(); }
   if(id===3){ renderP3(); }
@@ -1417,7 +1460,6 @@ const act1Hotspots = [
   {id:'note0',type:'note',   x:10.0, y:69.0, w:6,  h:10, solidW:3, solidH:4, label:'',
     noteTitle:'폐기 로그 #A-3',
     noteText:'"…이 세포는 원래 통제구역 표본이었다. 항상성 붕괴는 사고가 아니라, 시스템이 스스로 시험을 시작했다는 뜻이다."'},
-  {id:'hint', type:'hint',   x:37.0, y:20.0, w:6,  h:10, solidW:3, solidH:4, label:'', hideMarker:true},
   {id:'gate', type:'gate',   w:20, h:14, naturalW:443, naturalH:542,
     label:'탈출문', img:'assets/sprites/devices/exit-door.png', imgX:92.3, imgY:76.0, imgH:42, widthScale:0.9, skewDeg:-5,
     signX:91.0, signY:55.0}
