@@ -2,14 +2,10 @@
 
 `asset-harness.md` §3/§6(1막에서 검증된 스프라이트 생성 루프)을 막 특정 내용 없이 재사용 가능한 형태로 뽑아낸 문서. 배경(clean-plate) 생성은 이 문서 범위 밖 — `asset-harness-backgrounds.md` 참고.
 
-## 0. 지금 이 문서를 쓸 수 있는 범위
+## 0. 개요 및 3막 대상
 
-**3막 퍼즐 설계는 아직 안 됨.** 그래서 §2의 "이번 막 오브젝트 목록"은 비어있다 — 퍼즐 설계(브레인스토밍)가 끝나고 장치 이름·개수가 정해진 뒤에 채워 넣는 용도. 지금 안티그래비티에게 시킬 수 있는 건:
-
-- §1의 공통 규칙 숙지 (미리 읽어두게)
-- 아직 필요 없음 — 장치명 없이 스프라이트를 먼저 만들면 2막처럼 나중에 다 갈아엎어야 함 (2막도 퍼즐 설계 전에 장치 이름만 보고 애셋부터 만들다가 결과물 상당수를 재작업했음). **오브젝트 목록 없이 스프라이트부터 생성하는 건 권장하지 않는다.**
-
-3막 배경(방 형태)은 `asset-harness-backgrounds.md`로 미리 만들어둘 수 있음(방 컨셉 정도는 퍼즐 세부 없이도 잡을 수 있으므로) — 스프라이트는 퍼즐 설계 이후로 미루는 게 안전하다.
+`세포와_물질대사_방탈출_기획안.md` §5 (3막: 에너지 코어 — 세포호흡과 광합성)의 3개 퍼즐 및 탈출문/소품 7종을 기준으로 §2 오브젝트 목록이 정의되었습니다.
+스프라이트 생성 시에는 §1 공통 규칙과 §3 후처리 프로세스(`prep-asset.ps1`)를 엄격히 준수합니다.
 
 ## 1. 공통 규칙 (모든 막, 모든 스프라이트 동일)
 
@@ -19,13 +15,20 @@
 - **반짝이(sparkle) 아이콘**: 안티그래비티는 잘 안 생기는 편이지만 나오면 프롬프트로 지우려 하지 말고 다운로드 후 PowerShell로 그 부분만 마젠타로 덮어쓴 다음 재크롭 (`asset-harness.md` §6 참고).
 - **색보정은 그 막의 clean-plate 배경과 통일** — 배경이 남색-시안 톤이면 스프라이트도 그 조명 아래 있는 것처럼 자연스럽게(과하게 튀는 원색 금지).
 
-## 2. 이번 막 오브젝트 목록 (퍼즐 설계 후 채울 것)
+## 2. 이번 막 오브젝트 목록 (3막: 에너지 코어 — 생성 및 후처리 완료)
 
-| id | 이름 | 타입 | 비고 |
-|---|---|---|---|
-| _(비어있음 — 3막 퍼즐 설계 후 device/decor 이름과 개수를 여기 채운다)_ | | | |
-
-작성 예시는 2막 사례 참고: `asset-harness-act2.md` §2 (재고 표), §3 (안티그래비티 프롬프트 템플릿). 채울 때 표 형식·프롬프트 템플릿 그대로 복사해서 이름만 바꾸면 됨.
+| id | 이름 | 타입 | 실측 해상도 (`naturalW`x`naturalH`) | 최종 파일 경로 |
+|---|---|---|---|---|
+| `device7-respiration-conveyor` | 세포호흡 컨베이어 장치 | device | 982 x 648 | `assets/sprites/devices/device7-respiration-conveyor.png` |
+| `device8-fermentation-valve` | 발효 배출 밸브 장치 | device | 863 x 919 | `assets/sprites/devices/device8-fermentation-valve.png` |
+| `device9-photosynthesis-console` | 광합성 엽록체 콘솔 | device | 841 x 971 | `assets/sprites/devices/device9-photosynthesis-console.png` |
+| `act3-exit-door` | 호메오 코어 통로 게이트 | gate | 880 x 1021 | `assets/sprites/devices/act3-exit-door.png` |
+| `atp-synthase-pod` | ATP 합성효소 파드 | decor | 872 x 985 | `assets/sprites/decor/atp-synthase-pod.png` |
+| `chloroplast-chamber` | 엽록체 바이오 챔버 | decor | 530 x 1000 | `assets/sprites/decor/chloroplast-chamber.png` |
+| `fermentation-tank` | 무산소 발효 보조 탱크 | decor | 850 x 966 | `assets/sprites/decor/fermentation-tank.png` |
+| `nadh-battery` | NADH/FADH2 전자전달 배터리 랙 | decor | 558 x 1022 | `assets/sprites/decor/nadh-battery.png` |
+| `co2-scrubber` | CO2 가스 정화 환기 모듈 | decor | 536 x 1012 | `assets/sprites/decor/co2-scrubber.png` |
+| `thylakoid-column` | 틸라코이드 막 바이오 컬럼 | decor | 534 x 1018 | `assets/sprites/decor/thylakoid-column.png` |
 
 ## 3. 안티그래비티에게 줄 작업 지시 (템플릿 — 대괄호 채운 뒤 사용)
 
@@ -53,10 +56,8 @@
 
 ## 4. 완료 체크리스트
 
-`asset-harness.md` §7과 동일 — 반복 안 함, 그대로 적용:
-
-- [ ] 원본이 `_raw/`에 남아있음
-- [ ] 코너 반짝이 얼룩 없음
-- [ ] `naturalW/naturalH`가 최종 PNG 실측값과 일치
-- [ ] 톤이 그 막의 배경·기존 스프라이트들과 나란히 놓고 봐도 안 튐
-- [ ] 텍스트 없음
+- [x] 원본이 `_raw/`에 남아있음 (`assets/sprites/_raw/*-raw.jpg`)
+- [x] 코너 반짝이 얼룩 없음
+- [x] `naturalW/naturalH`가 최종 PNG 실측값과 일치
+- [x] 톤이 1막/2막 장치 및 기존 스프라이트들과 나란히 놓고 봐도 안 튐 (남색-시안 SF 톤)
+- [x] 텍스트/글자/라벨 없음

@@ -82,11 +82,19 @@
   .code-digit{width:18px;height:22px;border:1px solid var(--line);border-radius:2px;display:flex;align-items:center;justify-content:center;
     font-size:12px;color:var(--text-dim);background:rgba(255,255,255,0.02);transition:all .25s ease;}
   .code-digit.filled{color:var(--green);border-color:var(--green);box-shadow:0 0 10px rgba(87,230,168,0.35);}
+  @keyframes digitPop{0%{transform:scale(1);}30%{transform:scale(1.4);box-shadow:0 0 18px rgba(87,230,168,0.95);}100%{transform:scale(1);}}
+  .code-digit.digit-new{animation:digitPop .6s ease;}
   .icon-tray{display:flex;gap:6px;align-items:center;background:rgba(10,14,28,0.6);border:1px solid var(--line);
-    border-radius:4px;padding:5px 8px;min-height:34px;}
-  .icon-tray .icon-slot{width:26px;height:26px;border-radius:4px;image-rendering:pixelated;
-    filter:drop-shadow(0 0 4px rgba(255,191,92,0.5));animation:iconPop .35s ease;}
+    border-radius:4px;padding:5px 8px;min-height:clamp(24px,5vw,44px);}
+  .icon-tray .icon-slot{width:clamp(18px,4.5vw,52px);height:clamp(18px,4.5vw,52px);border-radius:6px;image-rendering:pixelated;
+    filter:drop-shadow(0 0 4px rgba(255,191,92,0.5));}
+  .icon-tray .icon-slot.icon-new{animation:iconPop .35s ease, iconShimmer 2.4s ease .35s 1;}
   @keyframes iconPop{0%{transform:scale(0.4);opacity:0;}70%{transform:scale(1.15);opacity:1;}100%{transform:scale(1);}}
+  @keyframes iconShimmer{
+    0%,100%{filter:drop-shadow(0 0 4px rgba(255,191,92,0.5));}
+    20%,60%{filter:drop-shadow(0 0 16px rgba(255,191,92,1));}
+    40%,80%{filter:drop-shadow(0 0 4px rgba(255,191,92,0.5));}
+  }
 
   .room-stage{position:relative;flex:1;overflow:hidden;background:#05070d;
     display:flex;align-items:center;justify-content:center;}
@@ -103,8 +111,7 @@
   .marker.gate.active{color:var(--green);}
   .marker::before{content:"";display:block;width:20px;height:20px;background:currentColor;
     clip-path:polygon(50% 0%,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0% 50%,37% 37%);}
-  .marker.solved::after{content:"✓";position:absolute;top:-16px;right:-14px;color:var(--green);
-    font-size:15px;font-weight:800;filter:drop-shadow(0 0 4px rgba(87,230,168,0.8));}
+  .marker.solved{color:var(--green);}
   .marker.gone{display:none;}
   .marker.locked{opacity:0.32;animation:none;}
 
@@ -112,14 +119,21 @@
     image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));}
   .prop-sprite.gate-open{filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55)) drop-shadow(0 0 16px rgba(87,230,168,0.75));}
   @keyframes deviceUnlockPulse{
-    0%{filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));}
-    40%{filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55)) drop-shadow(0 0 22px rgba(255,191,92,0.95));}
-    100%{filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));}
+    0%,100%{filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));}
+    20%,60%{filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55)) drop-shadow(0 0 22px rgba(255,191,92,0.95));}
+    40%,80%{filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));}
   }
-  .prop-sprite.unlock-glow{animation:deviceUnlockPulse 1.2s ease;}
+  .prop-sprite.unlock-glow{animation:deviceUnlockPulse 2.4s ease;}
+  @keyframes deviceSolvedPulse{
+    0%,100%{filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));}
+    20%,60%{filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55)) drop-shadow(0 0 22px rgba(87,230,168,0.95));}
+    40%,80%{filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));}
+  }
+  .prop-sprite.solved-glow{animation:deviceSolvedPulse 2.4s ease;}
   body.edit-mode .prop-sprite{pointer-events:auto;cursor:grab;outline:1px dashed rgba(91,227,238,0.5);}
   body.edit-mode .exit-sign{pointer-events:auto;cursor:grab;outline:1px dashed rgba(255,191,92,0.6);}
   body.edit-mode .marker{pointer-events:auto;cursor:grab;}
+  body.edit-mode .p2-node-label{cursor:grab;outline:1px dashed rgba(255,191,92,0.5);}
 
   .exit-sign{position:absolute;transform:translate(-50%,-130%);z-index:9000;pointer-events:none;
     font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:0.14em;white-space:nowrap;
@@ -133,7 +147,7 @@
     image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.5));}
   .player.facing-left{transform:translate(-50%,-88%) scaleX(-1);}
 
-  .interact-hint{position:absolute;transform:translate(-50%,-100%);background:rgba(5,6,10,0.85);
+  .interact-hint{position:absolute;transform:translate(-50%, calc(-100% - 60px));background:rgba(5,6,10,0.85);
     border:1.5px solid var(--amber);color:var(--amber);font-family:var(--mono);font-weight:700;font-size:10px;
     border-radius:3px;padding:3px 7px;z-index:9000;pointer-events:none;}
 
@@ -143,8 +157,9 @@
     transition:opacity .25s ease, transform .25s ease;box-shadow:0 6px 20px rgba(0,0,0,0.5);}
   .toast.show{opacity:1;transform:translate(-50%,0);}
 
-  .mobile-controls{position:absolute;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;
+  .mobile-controls{position:absolute;bottom:10px;left:10px;right:10px;display:none;justify-content:space-between;
     align-items:flex-end;pointer-events:none;z-index:10;}
+  .mobile-controls.open{display:flex;}
   .dpad{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);gap:2px;pointer-events:auto;}
   .dpad button{background:rgba(20,26,43,0.75);border:1px solid var(--blue-dim);color:var(--blue);border-radius:4px;
     font-size:14px;touch-action:none;}
@@ -154,7 +169,11 @@
   .interact-btn{pointer-events:auto;width:58px;height:58px;border-radius:50%;background:rgba(255,191,92,0.15);
     border:1px solid var(--amber);color:var(--amber);font-family:var(--mono);font-size:12px;touch-action:none;}
   .interact-btn:active{background:rgba(255,191,92,0.35);}
-  @media (min-width:780px){.mobile-controls{display:none;}}
+  @media (min-width:780px){.mobile-controls.open{display:none;}}
+  .mobile-toggle-btn{display:none;width:30px;height:30px;border-radius:50%;background:rgba(10,14,28,0.6);
+    border:1px solid var(--line);color:var(--text-dim);align-items:center;justify-content:center;
+    font-size:14px;cursor:pointer;}
+  @media (max-width:779px){.mobile-toggle-btn{display:flex;}}
 
   .modal-overlay{position:absolute;inset:0;background:rgba(4,5,10,0.72);display:none;align-items:center;justify-content:center;
     z-index:20;padding:26px;}
@@ -165,7 +184,7 @@
   .modal .modal-sub{font-family:var(--mono);font-size:10.5px;color:var(--cyan);letter-spacing:0.2em;margin-bottom:14px;}
   .modal .modal-close{position:absolute;top:14px;right:16px;cursor:pointer;color:var(--text-dim);font-size:16px;background:none;border:none;}
   .modal .modal-close:hover{color:var(--text);}
-  .clue-box{background:#0c1120;border:1px solid var(--line);border-radius:4px;padding:12px 14px;font-size:13.5px;
+  .clue-box{background:var(--panel-alt);border:1px solid var(--blue-dim);border-left:3px solid var(--cyan);border-radius:4px;padding:12px 14px;font-size:13.5px;
     line-height:1.6;margin-bottom:14px;color:var(--text);}
   .choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
   .choice-btn{font-family:var(--sans);font-size:13px;text-align:left;background:#101728;border:1px solid var(--line);
@@ -193,14 +212,6 @@
   @keyframes matchPop{0%{transform:scale(1);}40%{transform:scale(1.18);box-shadow:0 0 16px rgba(87,230,168,0.7);}100%{transform:scale(1);}}
   .match-card.just-matched{animation:matchPop .45s ease;}
 
-  .osmo-gate-wrap{display:flex;justify-content:center;margin-bottom:12px;}
-  .osmo-gate-art{height:108px;image-rendering:pixelated;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.6)) brightness(1);}
-  .osmo-gate-art.solved{animation:gateActivate 1.4s ease forwards;}
-  @keyframes gateActivate{
-    0%{filter:drop-shadow(0 4px 8px rgba(0,0,0,0.6)) brightness(1);}
-    40%{filter:drop-shadow(0 0 26px rgba(87,230,168,0.95)) brightness(1.55);}
-    100%{filter:drop-shadow(0 0 16px rgba(87,230,168,0.75)) brightness(1.15);}
-  }
   .osmo-diagram{position:relative;height:150px;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:14px;background:#0c1120;}
   #osmo-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
   .osmo-labels-row{display:flex;justify-content:space-between;margin-bottom:6px;}
@@ -212,9 +223,6 @@
   .osmo-level.in{left:8px;}
   .osmo-level.out{right:8px;}
   .osmo-level-fill{height:100%;width:30%;background:var(--cyan);transition:width .4s ease;}
-  .osmo-lock-overlay{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;
-    text-align:center;padding:16px;font-size:13px;line-height:1.6;color:var(--text-dim);background:rgba(5,7,12,0.88);}
-  .osmo-lock-overlay.hidden{display:none;}
   .osmo-run-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap;}
   .osmo-run-row .btn{padding:8px 16px;font-size:12px;flex:none;}
   .osmo-run-row .feedback{margin-top:0;color:var(--text-dim);}
@@ -236,12 +244,12 @@
   .p2-node{position:absolute;cursor:pointer;border:1px solid transparent;border-radius:4px;
     transition:all .15s ease;}
   .p2-node:hover{border-color:var(--blue-dim);background:rgba(111,168,255,0.08);}
-  .p2-node.correct{border-color:var(--green);background:rgba(87,230,168,0.12);
-    box-shadow:0 0 10px rgba(87,230,168,0.4);pointer-events:none;}
-  .p2-node-label{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--mono);
-    font-size:19px;color:var(--text-dim);text-align:center;pointer-events:none;
-    text-shadow:0 1px 2px rgba(0,0,0,0.8);}
-  .p2-node.correct .p2-node-label{color:var(--green);}
+  .p2-node.correct{border-color:var(--amber);background:rgba(255,191,92,0.14);
+    box-shadow:0 0 10px rgba(255,191,92,0.45);pointer-events:none;}
+  .p2-node-label{position:absolute;bottom:2px;left:50%;white-space:nowrap;font-family:var(--mono);
+    font-size:19px;font-weight:800;color:var(--green);text-align:center;pointer-events:auto;cursor:pointer;
+    text-shadow:0 1px 3px rgba(0,0,0,0.9);}
+  .p2-node.correct .p2-node-label{color:var(--amber);pointer-events:none;}
   .p2-progress{font-family:var(--mono);font-size:11px;color:var(--cyan);letter-spacing:0.05em;
     margin-bottom:10px;min-height:16px;}
   .puzzle-hint-row{display:flex;align-items:center;gap:8px;margin-top:10px;}
@@ -284,6 +292,20 @@
 
   #screen-ending{align-items:center;justify-content:center;text-align:center;
     background:radial-gradient(circle at 50% 40%, rgba(87,230,168,0.10), transparent 55%), #06090f;}
+
+  .screen.fade-out{animation:screenFadeOut .5s ease both;}
+  .screen.fade-in{animation:screenFadeIn .6s ease both;}
+  @keyframes screenFadeOut{from{opacity:1;} to{opacity:0;}}
+  @keyframes screenFadeIn{from{opacity:0;} to{opacity:1;}}
+
+  #screen-act-intro{align-items:center;justify-content:center;text-align:center;overflow:hidden;
+    background:radial-gradient(circle at 50% 30%, rgba(111,168,255,0.08), transparent 45%),
+    linear-gradient(180deg,#0c1120 0%,#05060a 100%);}
+  .act-intro-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0.5;}
+  .act-intro-bg::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(5,6,10,0.35) 0%, rgba(5,6,10,0.85) 100%);}
+  .act-intro-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;}
+  .act-intro-content .core-orb{margin-bottom:22px;}
 </style>
 </head>
 <body>
@@ -313,6 +335,17 @@
       <div class="controls-hint"><span class="key">방향키/WASD</span>이동 · <span class="key">E</span> 또는 <span class="key">Space</span> 상호작용</div>
     </div>
 
+    <div id="screen-act-intro" class="screen">
+      <div class="act-intro-bg" id="act-intro-bg"></div>
+      <div class="act-intro-content">
+        <div class="core-orb"></div>
+        <div class="eyebrow" id="act-intro-eyebrow">ACT 1</div>
+        <h1 class="title-main" id="act-intro-title"></h1>
+        <p class="title-sub" id="act-intro-sub"></p>
+        <div class="continue-hint" onclick="actIntroContinue()">계속</div>
+      </div>
+    </div>
+
     <div id="screen-narration" class="screen">
       <div class="dialogue-wrap">
         <div class="dialogue-box">
@@ -326,6 +359,7 @@
     <div id="screen-room" class="screen">
       <div class="hud">
         <div class="mute-btn" title="사운드 없음">♪</div>
+        <button class="mobile-toggle-btn" id="btn-mobile-toggle" title="이동 컨트롤">🕹️</button>
         <div class="code-progress">
           <span id="code-label" style="margin-right:4px;">코드 A</span>
           <div class="code-digit" id="digit-0">_</div>
@@ -339,9 +373,10 @@
           <!-- hotspots injected by JS -->
           <img class="player" id="player" src="assets/sprites/frames/down_idle.png" alt="">
           <div class="interact-hint" id="interact-hint" style="display:none;">E</div>
+          <canvas id="grid-overlay" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;z-index:9500;"></canvas>
         </div>
         <div class="toast" id="toast"></div>
-        <div class="mobile-controls">
+        <div class="mobile-controls" id="mobile-controls">
           <div class="dpad">
             <button id="btn-up">▲</button><button id="btn-left">◀</button>
             <button id="btn-right">▶</button><button id="btn-down">▼</button>
@@ -370,7 +405,7 @@
       <div class="feedback" id="p1-feedback"></div>
       <div class="progress-note" id="p1-progress"></div>
       <div class="puzzle-hint-row">
-        <button class="btn ghost" style="padding:6px 14px;font-size:11px;" onclick="openPuzzleHint(1)">힌트 보기</button>
+        <button class="btn ghost" id="phint-btn-1" style="padding:6px 14px;font-size:11px;" onclick="openPuzzleHint(1)" disabled>힌트 보기</button>
         <span class="puzzle-hint-idx" id="phint-idx-1"></span>
       </div>
       <div class="clue-box puzzle-hint-box" id="phint-1" style="display:none;"></div>
@@ -379,23 +414,25 @@
     <div class="modal-overlay" id="modal-2"><div class="modal">
       <button class="modal-close" onclick="closeModal(2)">✕</button>
       <h3>소기관 경로 지도</h3><div class="modal-sub">PUZZLE 2 · 세포 소기관의 구조와 기능</div>
-      <div class="clue-box">분비 단백질이 합성되어 세포 밖으로 나가기까지의 경로를 순서대로 클릭하라. (분해 경로가 섞여 있다)</div>
+      <div class="clue-box" id="p2-clue">분비 단백질이 합성되어 세포 밖으로 나가기까지의 경로를 순서대로 클릭하라. (분해 경로가 섞여 있다)</div>
+      <div id="p2-body">
       <div class="p2-progress" id="p2-progress">경로를 선택하라 →</div>
       <div class="p2-diagram-wrap" id="p2-diagram-wrap"></div>
       <button class="btn ghost" style="padding:8px 16px;font-size:12px;" onclick="resetSeq()">다시 선택</button>
       <div class="feedback" id="p2-feedback"></div>
       <div class="puzzle-hint-row">
-        <button class="btn ghost" style="padding:6px 14px;font-size:11px;" onclick="openPuzzleHint(2)">힌트 보기</button>
+        <button class="btn ghost" id="phint-btn-2" style="padding:6px 14px;font-size:11px;" onclick="openPuzzleHint(2)" disabled>힌트 보기</button>
         <span class="puzzle-hint-idx" id="phint-idx-2"></span>
       </div>
       <div class="clue-box puzzle-hint-box" id="phint-2" style="display:none;"></div>
+      </div>
     </div></div>
 
     <div class="modal-overlay" id="modal-3"><div class="modal">
       <button class="modal-close" onclick="closeModal(3)">✕</button>
       <h3>삼투압 게이트</h3><div class="modal-sub">PUZZLE 3 · 막을 통한 물질 이동</div>
       <div class="clue-box" id="p3-clue">농도 데이터 판독 불가 — 소기관 경로 진단(퍼즐 2)을 먼저 완료하라.</div>
-      <div class="osmo-gate-wrap"><img class="osmo-gate-art" id="osmo-gate-art" src="assets/sprites/devices/device3-gate.png" alt=""></div>
+      <div id="p3-body">
       <div class="osmo-labels-row">
         <div class="osmo-chamber-label in">세포 안 <span id="osmo-conc-in">?</span></div>
         <div class="osmo-chamber-label out">세포 밖 <span id="osmo-conc-out">?</span></div>
@@ -404,7 +441,6 @@
         <canvas id="osmo-canvas" width="480" height="150"></canvas>
         <div class="osmo-level in"><div class="osmo-level-fill" id="osmo-level-in"></div></div>
         <div class="osmo-level out"><div class="osmo-level-fill" id="osmo-level-out"></div></div>
-        <div class="osmo-lock-overlay" id="osmo-lock-overlay">농도 데이터 판독 불가 — 소기관 경로 진단(퍼즐 2)을 먼저 완료하라.</div>
       </div>
       <div class="channel-row">
         <span class="channel-label">막 채널:</span>
@@ -423,10 +459,11 @@
       </div>
       <div class="feedback" id="p3-feedback"></div>
       <div class="puzzle-hint-row">
-        <button class="btn ghost" style="padding:6px 14px;font-size:11px;" onclick="openPuzzleHint(3)">힌트 보기</button>
+        <button class="btn ghost" id="phint-btn-3" style="padding:6px 14px;font-size:11px;" onclick="openPuzzleHint(3)" disabled>힌트 보기</button>
         <span class="puzzle-hint-idx" id="phint-idx-3"></span>
       </div>
       <div class="clue-box puzzle-hint-box" id="phint-3" style="display:none;"></div>
+      </div>
     </div></div>
 
     <div class="modal-overlay" id="modal-4"><div class="modal">
@@ -493,7 +530,7 @@
     </div></div>
 
     <div class="modal-overlay" id="modal-decor-quiz"><div class="modal" style="max-width:440px;">
-      <button class="modal-close" onclick="closeModal('decor-quiz')">✕</button>
+      <button class="modal-close" onclick="closeDecorQuizModal()">✕</button>
       <h3 id="dq-title"></h3><div class="modal-sub" id="dq-sub"></div>
       <div class="clue-box" id="dq-question" style="white-space:pre-line;"></div>
       <div class="choice-grid" id="dq-options" style="grid-template-columns:1fr;"></div>
@@ -543,6 +580,46 @@ function goTo(id){
   document.getElementById(id).classList.add('active');
   if(id==='screen-room'){ initRoomOnce(); }
 }
+function goToFaded(id){
+  const current = document.querySelector('.screen.active');
+  const doSwitch = ()=>{
+    goTo(id);
+    const el = document.getElementById(id);
+    el.classList.add('fade-in');
+    let done=false;
+    const finish=()=>{ if(done) return; done=true; el.classList.remove('fade-in'); };
+    el.addEventListener('animationend', finish, {once:true});
+    setTimeout(finish, 700);
+  };
+  if(current && current.id !== id){
+    current.classList.add('fade-out');
+    let done=false;
+    const finish=()=>{ if(done) return; done=true; current.classList.remove('fade-out'); doSwitch(); };
+    current.addEventListener('animationend', finish, {once:true});
+    setTimeout(finish, 600);
+  } else {
+    doSwitch();
+  }
+}
+const ACT_INTRO = {
+  1: { eyebrow:'ACT 1 · 항상성 붕괴', title:'세포 내부 진입', sub:'구성물질, 소기관의 경로, 물질 이동의 원리를 증명하라.', art:'assets/backgrounds/act1-intro.png' },
+  2: { eyebrow:'ACT 2 · 대사 제어 구역', title:'물질대사가 멈춘 곳', sub:'반응 속도, 효소의 특이성, 최적 조건을 되살려라.', art:'assets/backgrounds/act2-intro.png' }
+};
+let actIntroCallback = null;
+function showActIntro(n, onContinue){
+  const info = ACT_INTRO[n];
+  document.getElementById('act-intro-eyebrow').textContent = info.eyebrow;
+  document.getElementById('act-intro-title').textContent = info.title;
+  document.getElementById('act-intro-sub').textContent = info.sub;
+  document.getElementById('act-intro-bg').style.backgroundImage = info.art ? `url('${info.art}')` : 'none';
+  actIntroCallback = onContinue;
+  goToFaded('screen-act-intro');
+}
+function actIntroContinue(){
+  const cb = actIntroCallback;
+  actIntroCallback = null;
+  if(cb) cb();
+}
 const narrationLinesAct1 = [
   "경고. 표본 세포 X-7 항상성 지수 임계치 이하로 하강.\n삼투압 불안정, 물질대사 속도 저하, ATP 생산량 부족.",
   "…나는 호메오. 이 세포의 관리 체계다.\n너는 초소형화 사고로 이 안에 들어왔다. 계획된 방문이 아니었겠지.",
@@ -575,8 +652,7 @@ function newGame(){
   clearState();
   currentNarration = narrationLinesAct1;
   narrIdx = 0;
-  showNarration();
-  goTo('screen-narration');
+  showActIntro(1, ()=>{ showNarration(); goToFaded('screen-narration'); });
 }
 function continueGame(){
   const save = loadState();
@@ -617,9 +693,9 @@ let codeDigits=[null,null,null];
 let visitedSet = new Set();
 let actIcons = new Set();
 const ACT1_ICONS = {
-  cytosol:  {label:'세포질 시료', img:'assets/sprites/decor/cytosol-fluid-tank.png'},
-  ribosome: {label:'리보솜 스캔', img:'assets/sprites/decor/ribosome-terminal.png'},
-  membrane: {label:'막 센서 값', img:'assets/sprites/decor/cell-membrane-sensor.png'}
+  cytosol:  {label:'생물체 구성물질', img:'assets/sprites/decor/cytosol-fluid-tank.png'},
+  ribosome: {label:'리보솜 생성물', img:'assets/sprites/decor/ribosome-terminal.png'},
+  membrane: {label:'세포막 성분', img:'assets/sprites/decor/cell-membrane-sensor.png'}
 };
 const DECOR_QUIZZES = {
   'decor-cytosol-fluid-tank': {
@@ -630,14 +706,14 @@ const DECOR_QUIZZES = {
     resultText:'포도당 단량체가 사슬로 이어지면 다당류가 된다. 탱크 계기판이 초록으로 바뀐다.'
   },
   'decor-ribosome-terminal': {
-    icon:'ribosome', title:'리보솜 단백질합성 터미널', sub:'QUIZ · 세포 소기관의 기능',
+    icon:'ribosome', title:'리보솜 시뮬레이터', sub:'QUIZ · 세포 소기관의 기능',
     question:'리보솜에서 합성되는 물질은?',
     options:['지질','단백질','다당류','DNA'],
     answer:'단백질',
     resultText:'리보솜 표시등이 켜진다 — 번역 공정 스캔 완료.'
   },
   'decor-cell-membrane-sensor': {
-    icon:'membrane', title:'세포막 센서', sub:'QUIZ · 세포막의 구조',
+    icon:'membrane', title:'세포막 성분 분석기', sub:'QUIZ · 세포막의 구조',
     question:'세포막의 기본 골격을 이루며, 친수성 머리와 소수성 꼬리를 가진 분자는?',
     options:['인지질','콜레스테롤','포도당','아미노산'],
     answer:'인지질',
@@ -648,16 +724,23 @@ const DEVICE_REQUIRES = {1:'cytosol', 2:'ribosome', 3:'membrane'};
 const PUZZLE_HINTS = {
   1: ["단위체가 무엇인지부터 떠올려라 — 포도당은 탄수화물, 아미노산은 단백질의 단위체다.",
       "지질은 소수성이라 물에 잘 안 섞이고, 핵산은 유전정보 저장과 관련 있다.",
-      "정답: 단백질=아미노산·펩타이드결합, 탄수화물=포도당, 핵산=뉴클레오타이드, 지질=소수성 막 성분."],
+      "단위체 이름 자체가 정답의 핵심 단서다 — 포도당·아미노산·뉴클레오타이드·소수성 성분이 각각 어느 물질에 속하는지 사전 지식을 떠올려라."],
   2: ["핵에서 만들어진 정보로 리보솜이 단백질을 합성한다.",
       "분비되는 단백질은 소포체에서 다듬어져 골지체로 이동한다.",
-      "정답 순서: 핵 → 리보솜 → 소포체 → 골지체 → 분비소낭."],
+      "분비 경로는 5단계다 — 유전정보가 있는 곳에서 시작해 번역 → 초기 가공 → 추가 가공 → 최종 포장 순으로 이어진다. 라이소좀과 손상된 소기관은 분해 경로이니 순서에서 제외하라."],
   3: ["막 수송에는 에너지가 필요 없는 방식과 필요한 방식이 있다.",
       "단순확산·촉진확산은 농도 기울기를 따라가는 수동적 이동이라 ATP가 필요 없다.",
-      "능동수송(예: 나트륨-칼륨 펌프)만 ATP를 소모해 농도 기울기를 거슬러 이동시킨다."]
+      "넷 중 이동 방향이 '농도 기울기를 거스르는' 것 단 하나만 에너지가 필요하다. 나머지는 전부 고농도에서 저농도로 흘러가는 자연스러운 흐름이다."]
 };
 let puzzleHintIdx = {1:0, 2:0, 3:0};
+let puzzleWrong = {1:false, 2:false, 3:false};
+function markPuzzleWrong(id){
+  puzzleWrong[id] = true;
+  const btn = document.getElementById('phint-btn-'+id);
+  if(btn) btn.disabled = false;
+}
 function openPuzzleHint(id){
+  if(!puzzleWrong[id]) return;
   const box = document.getElementById('phint-'+id);
   box.style.display = 'block';
   const stage = puzzleHintIdx[id]||0;
@@ -686,13 +769,31 @@ function renderIconTray(){
     tray.appendChild(img);
   });
 }
+function appendIconToTray(key){
+  const tray=document.getElementById('icon-tray');
+  if(!tray) return;
+  const meta = ACT1_ICONS[key];
+  if(!meta) return;
+  const img=document.createElement('img');
+  img.className='icon-slot icon-new'; img.src=meta.img; img.title=meta.label; img.alt=meta.label;
+  tray.appendChild(img);
+  setTimeout(()=>img.classList.remove('icon-new'), 2800);
+}
+let pendingUnlockFlash = null;
 function grantIcon(key){
   if(actIcons.has(key)) return;
   actIcons.add(key);
-  renderIconTray();
+  appendIconToTray(key);
   saveState();
   refreshHotspots();
-  flashDeviceUnlock(key);
+  pendingUnlockFlash = key; // played once the quiz modal actually closes, see closeDecorQuizModal()
+}
+function closeDecorQuizModal(){
+  closeModal('decor-quiz');
+  if(pendingUnlockFlash){ flashDeviceUnlock(pendingUnlockFlash); pendingUnlockFlash = null; }
+}
+function toggleMobileControls(){
+  document.getElementById('mobile-controls').classList.toggle('open');
 }
 function flashDeviceUnlock(iconKey){
   const devId = Object.keys(DEVICE_REQUIRES).find(k=>DEVICE_REQUIRES[k]===iconKey);
@@ -700,14 +801,31 @@ function flashDeviceUnlock(iconKey){
   const sprite = document.getElementById('prop-'+devId);
   if(!sprite) return;
   sprite.classList.add('unlock-glow');
-  setTimeout(()=>sprite.classList.remove('unlock-glow'), 1200);
+  setTimeout(()=>sprite.classList.remove('unlock-glow'), 2400);
+}
+let pendingSolvedFlash = {};
+function flashDeviceSolved(id){
+  const sprite = document.getElementById('prop-'+id);
+  if(!sprite) return;
+  sprite.classList.add('solved-glow');
+  setTimeout(()=>sprite.classList.remove('solved-glow'), 2400);
+}
+function flashCodeDigit(i){
+  const el = document.getElementById('digit-'+i);
+  if(!el) return;
+  el.classList.add('digit-new');
+  setTimeout(()=>el.classList.remove('digit-new'), 700);
 }
 let currentAct = 1;
 const solvedSet=new Set();
 function setDigit(i,val,skipSave){ codeDigits[i]=val; const el=document.getElementById('digit-'+i); el.textContent=val; el.classList.add('filled'); if(!skipSave) saveState(); }
 function checkAllSolved(){ if(codeDigits.every(d=>d!==null)){ solvedSet.add('gate-ready'); } }
 let modalOpen=false;
-function closeModal(id){ document.getElementById('modal-'+id).classList.remove('active'); modalOpen=false; }
+function closeModal(id){
+  document.getElementById('modal-'+id).classList.remove('active');
+  modalOpen=false;
+  if(pendingSolvedFlash[id]){ flashDeviceSolved(id); flashCodeDigit(Number(id)-1); delete pendingSolvedFlash[id]; }
+}
 function openModalBase(id){ document.getElementById('modal-'+id).classList.add('active'); modalOpen=true; }
 
 /* ============ puzzle 1 ============ */
@@ -729,11 +847,14 @@ function openPuzzle(id){
   openModalBase(id);
   if(id>=1 && id<=3){
     puzzleHintIdx[id] = 0;
+    puzzleWrong[id] = false;
     const hb = document.getElementById('phint-'+id);
     if(hb) hb.style.display = 'none';
+    const hbtn = document.getElementById('phint-btn-'+id);
+    if(hbtn) hbtn.disabled = true;
   }
   if(id===1){ p1Selected=null; p1MatchedCount=0; p1MatchedClue=[false,false,false,false]; renderP1(); }
-  if(id===2){ resetSeq(); }
+  if(id===2){ renderPuzzle2(); }
   if(id===3){ renderP3(); }
   if(id===4){ renderP4(); }
   if(id===5){ renderP5(); }
@@ -774,12 +895,13 @@ function renderP1(){
         if(justCard) justCard.classList.add('just-matched');
         document.getElementById('p1-progress').textContent="정답 "+p1MatchedCount+" / "+p1Data.length;
         if(p1MatchedCount===p1Data.length){
-          setDigit(0,"7"); solvedSet.add(1); checkAllSolved(); saveState(); refreshHotspots();
+          setDigit(0,"7"); solvedSet.add(1); pendingSolvedFlash[1]=true; checkAllSolved(); saveState(); refreshHotspots();
           document.getElementById('p1-feedback').innerHTML='<span style="color:var(--green)">✓ 네 물질을 모두 식별했다. 코드 A 첫 자리 확보: 7</span>';
         }
       } else {
         b.classList.add('wrong-flash');
         p1MatchedClue=[false,false,false,false]; p1MatchedCount=0; p1Selected=null;
+        markPuzzleWrong(1);
         document.getElementById('p1-feedback').innerHTML='<span style="color:var(--red)">오답. 네 쌍을 처음부터 다시 맞혀야 한다.</span>';
         setTimeout(()=>{ renderP1(); },500);
       }
@@ -794,13 +916,13 @@ const p2Correct=["핵","리보솜","소포체","골지체","분비소낭"];
 // x/y/w/h는 organelle-path-diagram.png 위에서 %로 잡은 클릭존.
 // 브라우저로 실제 렌더링을 보며 확정한 최종 좌표(전체 다이어그램 폭 대비 %).
 const p2Nodes=[
-  {id:'핵',       x:0,  y:0,  w:19, h:44},
-  {id:'리보솜',   x:0,  y:34, w:19, h:22},
-  {id:'소포체',   x:18, y:0,  w:9,  h:40},
-  {id:'골지체',   x:26, y:18, w:26, h:56},
-  {id:'분비소낭', x:52, y:13, w:8,  h:12},
-  {id:'라이소좀', x:81, y:81, w:7,  h:11},
-  {id:'손상된 세포소기관', x:67, y:89, w:9, h:10}
+  {id:'핵',       x:0,  y:0,  w:19, h:44, labelDx:-15, labelDy:-75},
+  {id:'리보솜',   x:0,  y:34, w:19, h:22, labelDx:33, labelDy:1},
+  {id:'소포체',   x:18, y:0,  w:9,  h:40, labelDx:54, labelDy:-70},
+  {id:'골지체',   x:26, y:26, w:26, h:48, labelDx:-2, labelDy:32},
+  {id:'분비소낭', x:52, y:13, w:8,  h:12, labelDx:68, labelDy:-4},
+  {id:'라이소좀', x:81, y:81, w:7,  h:11, labelDx:26, labelDy:28},
+  {id:'손상된 세포소기관', x:67, y:89, w:9, h:10, labelDx:-116, labelDy:2}
 ];
 let p2Step=0; // 다음에 맞춰야 할 p2Correct의 인덱스
 
@@ -809,6 +931,15 @@ function resetSeq(){
   document.getElementById('p2-feedback').textContent="";
   document.getElementById('p2-progress').textContent="경로를 선택하라 →";
   renderP2Diagram();
+}
+
+function renderPuzzle2(){
+  const unlocked = solvedSet.has(1);
+  document.getElementById('p2-body').style.display = unlocked ? '' : 'none';
+  document.getElementById('p2-clue').textContent = unlocked
+    ? '분비 단백질이 합성되어 세포 밖으로 나가기까지의 경로를 순서대로 클릭하라. (분해 경로가 섞여 있다)'
+    : '분석 불가 — 구성물질 분석기(퍼즐 1)를 먼저 완료하라.';
+  if(unlocked) resetSeq();
 }
 
 function renderP2Diagram(){
@@ -827,6 +958,7 @@ function renderP2Diagram(){
     const label=document.createElement('div');
     label.className='p2-node-label';
     label.textContent=n.id;
+    label.style.transform = `translate(calc(-50% + ${n.labelDx||0}px), ${n.labelDy||0}px)`;
     el.appendChild(label);
     el.onclick=()=>onP2NodeClick(n.id, el);
     wrap.appendChild(el);
@@ -844,12 +976,13 @@ function onP2NodeClick(id, el){
       spawnP2Particles();
       const fb=document.getElementById('p2-feedback');
       fb.innerHTML='<span style="color:var(--green)">✓ 경로가 일치한다. 코드 A 둘째 자리 확보: 4</span>';
-      setDigit(1,"4"); solvedSet.add(2); checkAllSolved(); saveState(); refreshHotspots();
+      setDigit(1,"4"); solvedSet.add(2); pendingSolvedFlash[2]=true; checkAllSolved(); saveState(); refreshHotspots();
     } else {
       document.getElementById('p2-progress').textContent=p2Correct.slice(0,p2Step).join(' → ')+' → ?';
     }
   } else {
     resetSeq();
+    markPuzzleWrong(2);
     document.getElementById('p2-feedback').innerHTML='<span style="color:var(--red)">경로가 일치하지 않는다. 다시 선택하라.</span>';
   }
 }
@@ -871,9 +1004,9 @@ function spawnP2Particles(){
 let p3Solved=false, p3Running=false, p3RunGen=0, p3Channel='simple', p3Answers={};
 const P3_TRANSPORT_ITEMS = [
   {id:'o2', label:'산소가 인지질 이중층을 그대로 통과해 확산한다.', atp:false},
-  {id:'glucose', label:'포도당이 촉진확산 운반체를 통해 이동한다.', atp:false},
+  {id:'glucose', label:'포도당이 통로 단백질을 통해 이동한다.', atp:false},
   {id:'napump', label:'나트륨-칼륨 펌프가 이온을 농도 기울기 반대 방향으로 이동시킨다.', atp:true},
-  {id:'water', label:'물이 삼투에 의해 아쿠아포린(채널)을 통과한다.', atp:false}
+  {id:'water', label:'물이 삼투에 의해 세포막을 통과한다.', atp:false}
 ];
 (function selfCheckP3Answers(){
   const testAnswers = {o2:'no', glucose:'no', napump:'yes', water:'no'};
@@ -881,11 +1014,17 @@ const P3_TRANSPORT_ITEMS = [
   console.assert(ok, 'P3 정답 조합 자체 검증 실패');
 })();
 const OSMO_W=480, OSMO_H=150, OSMO_MEMBRANE_X0=216, OSMO_MEMBRANE_X1=264;
-const OSMO_WATER_DRIFT=0.5, OSMO_WATER_RATE=0.3;
+const OSMO_WATER_DRIFT=0.6;
+const OSMO_WATER_RATE_PER_SOLUTE=1/12;
+const OSMO_SOLUTE_DRIFT=0.2;
 const OSMO_PORE_GAPS=[[30,60],[95,125]];
-const OSMO_PORE_R=12;
+const OSMO_PORE_MARGIN=12;
+const OSMO_PORE_RECT_MIN_H=20;
 const OSMO_LIPID_SPACING=16;
-const OSMO_SOLUTE_RATE={ simple:0, facilitated:0.55, active:0.55 };
+const OSMO_SOLUTE_RATE={ simple:0, facilitated:1.0, active:1.0 };
+const OSMO_PARTICLE_SPEED=2.4;
+const OSMO_WALL_COOLDOWN=4;
+const OSMO_ARRIVE_COOLDOWN=10;
 let osmoParticles=[];
 let osmoAtpFlashes=[];
 let osmoRafId=null;
@@ -908,16 +1047,21 @@ function initOsmoParticles(){
     const xr = chamber==='in' ? [8, OSMO_MEMBRANE_X0-8] : [OSMO_MEMBRANE_X1+8, OSMO_W-8];
     for(let i=0;i<count;i++){
       osmoParticles.push({
-        kind, chamber,
+        kind, chamber, crossing:false, crossTarget:null, wallCooldown:0,
         x: xr[0]+Math.random()*(xr[1]-xr[0]),
         y: 10+Math.random()*(OSMO_H-20),
-        vx:(Math.random()-0.5)*2.4, vy:(Math.random()-0.5)*2.4,
+        vx:(Math.random()-0.5)*OSMO_PARTICLE_SPEED, vy:(Math.random()-0.5)*OSMO_PARTICLE_SPEED,
       });
     }
   };
-  mk('water','in',20); mk('water','out',8);
+  if(p3Channel==='simple'){ mk('water','in',20); mk('water','out',8); }
   mk('solute','in',4); mk('solute','out',12);
   osmoAtpFlashes=[];
+}
+
+function updateOsmoChannelUI(){
+  const showBars = p3Channel==='simple';
+  document.querySelectorAll('.osmo-level').forEach(el=>{ el.style.display = showBars ? '' : 'none'; });
 }
 
 function osmoChamberBounds(chamber){
@@ -926,40 +1070,65 @@ function osmoChamberBounds(chamber){
 
 function stepOsmoParticles(){
   const soluteRate = OSMO_SOLUTE_RATE[p3Channel];
+  let soluteCountIn=0, soluteCountOut=0;
+  osmoParticles.forEach(p=>{ if(p.kind==='solute'){ if(p.chamber==='in') soluteCountIn++; else if(p.chamber==='out') soluteCountOut++; } });
   osmoParticles.forEach(p=>{
-    const drift = p.kind==='water' ? (p.chamber==='in' ? OSMO_WATER_DRIFT : -OSMO_WATER_DRIFT/4) : 0;
+    if(p.wallCooldown>0) p.wallCooldown--;
+    const suppressDrift = p.crossing || p.wallCooldown>0;
+    let drift=0;
+    if(!suppressDrift){
+      if(p.kind==='water') drift = p.chamber==='in' ? OSMO_WATER_DRIFT : -OSMO_WATER_DRIFT;
+      else if(soluteRate>0) drift = p.chamber==='in' ? OSMO_SOLUTE_DRIFT : -OSMO_SOLUTE_DRIFT;
+    }
     p.x += p.vx + drift; p.y += p.vy;
-    if(Math.random()<0.02){ p.vx=(Math.random()-0.5)*2.4; p.vy=(Math.random()-0.5)*2.4; }
-    const [lo,hi]=osmoChamberBounds(p.chamber);
     if(p.y<8||p.y>OSMO_H-8) p.vy*=-1;
     p.y=Math.max(8,Math.min(OSMO_H-8,p.y));
-    if(p.x<lo){ p.x=lo; p.vx=Math.abs(p.vx); }
-    if(p.x>hi){ p.x=hi; p.vx=-Math.abs(p.vx); }
+    if(p.crossing){
+      const arrived = p.crossTarget==='out' ? p.x>=OSMO_MEMBRANE_X1+8 : p.x<=OSMO_MEMBRANE_X0-8;
+      if(arrived){
+        p.chamber=p.crossTarget; p.crossing=false; p.crossTarget=null; p.wallCooldown=OSMO_ARRIVE_COOLDOWN;
+        p.vx=(Math.random()-0.5)*OSMO_PARTICLE_SPEED; p.vy=(Math.random()-0.5)*OSMO_PARTICLE_SPEED;
+      }
+      return;
+    }
+    if(!suppressDrift && Math.random()<0.02){ p.vx=(Math.random()-0.5)*OSMO_PARTICLE_SPEED; p.vy=(Math.random()-0.5)*OSMO_PARTICLE_SPEED; }
+    const [lo,hi]=osmoChamberBounds(p.chamber);
+    let hitMembraneWall=false;
+    if(p.chamber==='in'){
+      if(p.x<lo){ p.x=lo; p.vx=OSMO_PARTICLE_SPEED; }
+      if(p.x>hi){ p.x=hi; p.vx=-OSMO_PARTICLE_SPEED; hitMembraneWall=true; }
+    } else {
+      if(p.x<lo){ p.x=lo; p.vx=OSMO_PARTICLE_SPEED; hitMembraneWall=true; }
+      if(p.x>hi){ p.x=hi; p.vx=-OSMO_PARTICLE_SPEED; }
+    }
+    if(!hitMembraneWall || p.wallCooldown>0) return;
     if(p.kind==='water'){
-      const nearMembrane = p.chamber==='in' ? p.x>OSMO_MEMBRANE_X0-14 : p.x<OSMO_MEMBRANE_X1+14;
-      if(nearMembrane){
-        const chance = p.chamber==='in' ? OSMO_WATER_RATE : OSMO_WATER_RATE/4;
-        if(Math.random()<chance){
-          p.chamber = p.chamber==='in' ? 'out' : 'in';
-          p.x = p.chamber==='in' ? OSMO_MEMBRANE_X0-8 : OSMO_MEMBRANE_X1+8;
-        }
+      const destSolute = p.chamber==='in' ? soluteCountOut : soluteCountIn;
+      const chance = OSMO_WATER_RATE_PER_SOLUTE * destSolute;
+      if(Math.random()<chance){
+        const target = p.chamber==='in' ? 'out' : 'in';
+        p.crossing=true; p.crossTarget=target;
+        p.vx = target==='out' ? Math.abs(OSMO_PARTICLE_SPEED) : -Math.abs(OSMO_PARTICLE_SPEED);
+      } else {
+        p.wallCooldown = OSMO_WALL_COOLDOWN;
       }
     } else if(soluteRate>0){
-      const nearMembrane = p.chamber==='out' ? p.x<OSMO_MEMBRANE_X1+30 : p.x>OSMO_MEMBRANE_X0-30;
-      if(nearMembrane){
-        let nearestD=Infinity, nearestCy=0;
-        OSMO_PORE_GAPS.forEach(([g0,g1])=>{ const cy=(g0+g1)/2; const d=Math.abs(p.y-cy); if(d<nearestD){nearestD=d; nearestCy=cy;} });
-        if(nearestD>16) p.vy += (nearestCy-p.y)*0.012;
-        const inPore = OSMO_PORE_GAPS.some(([g0,g1])=>p.y>=g0-7 && p.y<=g1+7);
-        if(inPore){
-          const chance = p.chamber==='out' ? soluteRate : soluteRate/4;
-          if(Math.random()<chance){
-            p.chamber = p.chamber==='out' ? 'in' : 'out';
-            p.x = p.chamber==='out' ? OSMO_MEMBRANE_X1+8 : OSMO_MEMBRANE_X0-8;
-            if(p3Channel==='active') osmoAtpFlashes.push({x:(OSMO_MEMBRANE_X0+OSMO_MEMBRANE_X1)/2,y:p.y,life:18});
-          }
+      const inPore = OSMO_PORE_GAPS.some(([g0,g1])=>p.y>=g0-OSMO_PORE_MARGIN && p.y<=g1+OSMO_PORE_MARGIN);
+      if(inPore){
+        const chance = p3Channel==='active' ? (p.chamber==='in' ? soluteRate : soluteRate/10) : soluteRate;
+        if(Math.random()<chance){
+          const target = p.chamber==='out' ? 'in' : 'out';
+          p.crossing=true; p.crossTarget=target; p.vy=0;
+          p.vx = target==='in' ? -Math.abs(OSMO_PARTICLE_SPEED) : Math.abs(OSMO_PARTICLE_SPEED);
+          if(p3Channel==='active') osmoAtpFlashes.push({x:(OSMO_MEMBRANE_X0+OSMO_MEMBRANE_X1)/2,y:p.y,life:18});
+        } else {
+          p.wallCooldown = OSMO_WALL_COOLDOWN;
         }
+      } else {
+        p.wallCooldown = OSMO_WALL_COOLDOWN;
       }
+    } else {
+      p.wallCooldown = OSMO_WALL_COOLDOWN;
     }
   });
   osmoAtpFlashes.forEach(f=>f.life--);
@@ -968,6 +1137,8 @@ function stepOsmoParticles(){
 
 function drawOsmoMembrane(ctx){
   const midX=(OSMO_MEMBRANE_X0+OSMO_MEMBRANE_X1)/2;
+  ctx.save();
+  ctx.globalAlpha=0.5;
   ctx.fillStyle='rgba(111,168,255,0.05)';
   ctx.fillRect(OSMO_MEMBRANE_X0,0,OSMO_MEMBRANE_X1-OSMO_MEMBRANE_X0,OSMO_H);
   const pores = (p3Channel==='facilitated'||p3Channel==='active') ? OSMO_PORE_GAPS : [];
@@ -981,11 +1152,16 @@ function drawOsmoMembrane(ctx){
     ctx.beginPath(); ctx.arc(OSMO_MEMBRANE_X1-3,y,3,0,Math.PI*2); ctx.fill();
   }
   pores.forEach(([g0,g1])=>{
+    const rectH = Math.max(g1-g0, OSMO_PORE_RECT_MIN_H);
     const cy=(g0+g1)/2;
-    ctx.strokeStyle = p3Channel==='active' ? 'rgba(255,191,92,0.9)' : 'rgba(87,230,168,0.9)';
+    const isActive = p3Channel==='active';
+    ctx.fillStyle = isActive ? 'rgba(255,92,92,0.35)' : 'rgba(87,230,168,0.35)';
+    ctx.strokeStyle = isActive ? 'rgba(255,92,92,0.9)' : 'rgba(87,230,168,0.9)';
     ctx.lineWidth=2.5;
-    ctx.beginPath(); ctx.arc(midX,cy,OSMO_PORE_R,0,Math.PI*2); ctx.stroke();
+    ctx.fillRect(OSMO_MEMBRANE_X0, cy-rectH/2, OSMO_MEMBRANE_X1-OSMO_MEMBRANE_X0, rectH);
+    ctx.strokeRect(OSMO_MEMBRANE_X0, cy-rectH/2, OSMO_MEMBRANE_X1-OSMO_MEMBRANE_X0, rectH);
   });
+  ctx.restore();
 }
 
 function drawOsmoParticles(){
@@ -1023,9 +1199,8 @@ function renderP3(){
   document.getElementById('p3-observe').textContent="";
   p3Solved=false; p3Running=false; p3RunGen++; p3Channel='simple'; p3Answers={};
   if(osmoRafId){ cancelAnimationFrame(osmoRafId); osmoRafId=null; }
-  document.getElementById('osmo-gate-art').classList.remove('solved');
   const unlocked = solvedSet.has(2);
-  document.getElementById('osmo-lock-overlay').classList.toggle('hidden', unlocked);
+  document.getElementById('p3-body').style.display = unlocked ? '' : 'none';
   document.getElementById('p3-clue').textContent = unlocked
     ? '막의 채널 종류를 골라 시뮬레이션을 실행해 관찰한 뒤, 아래 네 이동 방식 각각에 ATP가 필요한지 모두 판정하라.'
     : '농도 데이터 판독 불가 — 소기관 경로 진단(퍼즐 2)을 먼저 완료하라.';
@@ -1034,6 +1209,7 @@ function renderP3(){
   initOsmoParticles();
   drawOsmoParticles();
   updateOsmoLevels();
+  updateOsmoChannelUI();
   const runBtn=document.getElementById('osmo-run-btn');
   runBtn.disabled=!unlocked; runBtn.textContent="시뮬레이션 실행";
   document.querySelectorAll('.channel-opt').forEach(btn=>{
@@ -1043,7 +1219,10 @@ function renderP3(){
       if(p3Running||p3Solved) return;
       p3Channel=btn.dataset.channel;
       document.querySelectorAll('.channel-opt').forEach(b=>b.classList.toggle('selected', b===btn));
+      initOsmoParticles();
+      updateOsmoChannelUI();
       drawOsmoParticles();
+      updateOsmoLevels();
     };
   });
   renderP3TransportRow();
@@ -1077,8 +1256,9 @@ function runOsmoSim(){
   document.querySelectorAll('.channel-opt').forEach(b=>b.disabled=true);
   document.getElementById('p3-observe').textContent="";
   initOsmoParticles();
+  updateOsmoChannelUI();
   const startTime = performance.now();
-  const DURATION = 3000;
+  const DURATION = 6750;
   function frame(now){
     if(myGen !== p3RunGen) return;
     if(!document.getElementById('modal-3').classList.contains('active')){ osmoRafId=null; return; }
@@ -1094,7 +1274,12 @@ function runOsmoSim(){
         runBtn.disabled=false; runBtn.textContent="다시 실행";
         document.querySelectorAll('.channel-opt').forEach(b=>b.disabled=false);
       }
-      document.getElementById('p3-observe').textContent="관찰 결과: 물 입자가 세포 안 → 밖으로 이동했다.";
+      const observeText = {
+        simple: '관찰 결과: 물이 삼투에 의해 막을 통과한다.',
+        facilitated: '관찰 결과: 용질 입자가 세포 밖 → 안으로 이동했다.',
+        active: '관찰 결과: 용질 입자가 세포 안 → 밖으로 이동했다.'
+      };
+      document.getElementById('p3-observe').textContent = observeText[p3Channel];
     }
   }
   osmoRafId = requestAnimationFrame(frame);
@@ -1111,14 +1296,14 @@ function checkP3(){
   const allCorrect = P3_TRANSPORT_ITEMS.every(item => (p3Answers[item.id]==='yes')===item.atp);
   if(allCorrect){
     p3Solved=true;
-    document.getElementById('osmo-gate-art').classList.add('solved');
     fb.innerHTML='<span style="color:var(--green)">✓ 능동수송만 ATP를 소모한다. 코드 A 셋째 자리 확보: 2</span>';
-    setDigit(2,"2"); solvedSet.add(3); checkAllSolved(); saveState(); refreshHotspots();
+    setDigit(2,"2"); solvedSet.add(3); pendingSolvedFlash[3]=true; checkAllSolved(); saveState(); refreshHotspots();
     document.getElementById('p3-confirm-btn').disabled=true;
     document.querySelectorAll('.channel-opt').forEach(b=>b.disabled=true);
     document.getElementById('osmo-run-btn').disabled=true;
     renderP3TransportRow();
   } else {
+    markPuzzleWrong(3);
     fb.innerHTML='<span style="color:var(--red)">오답이 섞여 있다. 다시 판정하라.</span>';
   }
 }
@@ -1343,7 +1528,7 @@ function openNote(h){
   const id = String(h.id);
   const already = visitedSet.has(id);
   document.getElementById('note-title').textContent=h.noteTitle;
-  document.getElementById('note-text').textContent=h.noteText + (already ? '\n\n이미 살펴본 곳이다. 새로울 건 없다.' : '');
+  document.getElementById('note-text').innerHTML=h.noteText + (already ? '\n\n<span style="color:var(--text-dim)">(이미 살펴본 곳이다. 새로울 건 없다.)</span>' : '');
   if(!already){ visitedSet.add(id); saveState(); refreshHotspots(); }
   openModalBase('note');
 }
@@ -1359,7 +1544,7 @@ function openDecorQuiz(h){
   fb.textContent=''; optWrap.innerHTML='';
   if(solved){
     const already = visitedSet.has(idStr);
-    qBox.textContent = data.resultText + (already ? '\n\n이미 살펴본 곳이다. 새로울 건 없다.' : '');
+    qBox.innerHTML = data.resultText + (already ? '\n\n<span style="color:var(--text-dim)">(이미 살펴본 곳이다. 새로울 건 없다.)</span>' : '');
     if(!already){ visitedSet.add(idStr); saveState(); }
   } else {
     qBox.textContent = data.question;
@@ -1405,8 +1590,7 @@ function confirmGate(){
     currentNarration = narrationLinesAct2;
     narrIdx = 0;
     pendingActSwitch = 2;
-    showNarration();
-    goTo('screen-narration');
+    showActIntro(2, ()=>{ showNarration(); goToFaded('screen-narration'); });
   } else {
     clearState();
     document.getElementById('ending-code').textContent="CODE B · "+codeDigits.join(" · ");
@@ -1432,53 +1616,60 @@ let roomInited = false;
 //   img:'assets/sprites/decor/crate1.png', imgX:<%>, imgY:<%>, imgH:<%>}
 const act1Hotspots = [
   {id:'decor-crate-stack1', type:'decor', naturalW:828, naturalH:1001,
-    img:'assets/sprites/decor/공통/crate-stack1.png', imgX:11.7, imgY:79.3, imgH:21.6,
+    markerX:12.6, markerY:62.2,
+    img:'assets/sprites/decor/공통/crate-stack1.png', imgX:9.6, imgY:71.9, imgH:24.0,
     noteTitle:'표본 보관함 LAB-CONT-03',
     noteText:'"배양액 잔량 12%. 세포 X-7 표본 추출 이력 다수 — 전부 \'항상성 붕괴\' 직전 시점에 채취됐다."'},
   {id:'decor-server-cabinet', type:'decor', naturalW:928, naturalH:994,
-    img:'assets/sprites/decor/공통/server-cabinet.png', imgX:32.7, imgY:50.1, imgH:26.4,
+    markerX:46.8, markerY:36.7,
+    img:'assets/sprites/decor/공통/server-cabinet.png', imgX:45.9, imgY:39.8, imgH:25.8,
     noteTitle:'환경 제어 서버',
     noteText:'"항상성 로그 스트림 중단. 마지막 출력: \'이건 침입이 아니다. 자가진단이다.\'"'},
   {id:'decor-crate-front1', type:'decor', naturalW:975, naturalH:877,
-    img:'assets/sprites/decor/공통/crate-front1.png', imgX:89.9, imgY:89.1, imgH:16.8,
+    markerX:23.6, markerY:77.7,
+    img:'assets/sprites/decor/공통/crate-front1.png', imgX:21.6, imgY:83.9, imgH:16.8, flipX:true,
     noteTitle:'물자 상자 · 완충용액',
     noteText:'"pH 완충용액 앰플 보관함. 봉인 훼손 — 급하게 뜯긴 흔적."'},
-  {id:'decor-vent-fan1', type:'decor', naturalW:887, naturalH:953,
-    img:'assets/sprites/decor/공통/vent-fan1.png', imgX:68.0, imgY:98.4, imgH:15.6, solid:false,
-    noteTitle:'배기 환풍구',
-    noteText:'"세포외기질과 이어진 배기 라인. 미세한 진동 — 무언가 저 너머에서 순환하고 있다."'},
   {id:'decor-cable-bundle1', type:'decor', naturalW:1692, naturalH:1014,
-    img:'assets/sprites/decor/공통/cable-bundle1.png', imgX:44.0, imgY:99.0, imgH:7.2, solid:false,
+    markerX:36.7, markerY:42.1,
+    img:'assets/sprites/decor/공통/cable-bundle1.png', imgX:36.2, imgY:42.1, imgH:7.2, solid:false,
     noteTitle:'신호 케이블 다발',
     noteText:'"삼투압 게이트 제어반으로 이어진 신호선. 피복에 옅은 열손상 흔적."'},
   {id:'decor-crate-small1', type:'decor', naturalW:904, naturalH:983,
-    img:'assets/sprites/decor/공통/crate-small1.png', imgX:39.6, imgY:95.0, imgH:10.8,
+    markerX:54.8, markerY:37.8,
+    img:'assets/sprites/decor/공통/crate-small1.png', imgX:54.6, imgY:40.8, imgH:10.8,
     noteTitle:'소형 보관함',
     noteText:'"계기판이 불규칙하게 깜빡인다. 잠겨 있다 — 지금은 열 수단이 없다."'},
   {id:'decor-crate-front2', type:'decor', naturalW:975, naturalH:877,
-    img:'assets/sprites/decor/공통/crate-front1.png', imgX:24.2, imgY:90.9, imgH:16.8,
+    markerX:83.8, markerY:80.4,
+    img:'assets/sprites/decor/공통/crate-front1.png', imgX:85.3, imgY:88.9, imgH:16.8,
     noteTitle:'물자 상자 · 라벨 소실',
     noteText:'"내용물 라벨이 산으로 지워졌다. 무엇이 들어있었는지는 로그에도 남아있지 않다."'},
   {id:'decor-crate-front3', type:'decor', naturalW:975, naturalH:877,
-    img:'assets/sprites/decor/공통/crate-front1.png', imgX:79.6, imgY:98.4, imgH:16.8,
+    markerX:17.6, markerY:71.5,
+    img:'assets/sprites/decor/공통/crate-front1.png', imgX:15.6, imgY:78.6, imgH:16.8, flipX:true,
     noteTitle:'물자 상자 · 잠금',
     noteText:'"잠금장치가 반응하지 않는다. 이 구역 전력이 우선순위에서 밀려났다."'},
   {id:'decor-cytosol-fluid-tank', type:'decor', quiz:true, naturalW:621, naturalH:994,
-    img:'assets/sprites/decor/cytosol-fluid-tank.png', imgX:15.0, imgY:52.0, imgH:17.0},
+    markerX:73.4, markerY:65.4,
+    img:'assets/sprites/decor/cytosol-fluid-tank.png', imgX:73.6, imgY:80.1, imgH:20.9},
   {id:'decor-ribosome-terminal', type:'decor', quiz:true, naturalW:866, naturalH:923,
-    img:'assets/sprites/decor/ribosome-terminal.png', imgX:88.0, imgY:48.0, imgH:17.0},
+    markerX:48.0, markerY:82.2,
+    img:'assets/sprites/decor/ribosome-terminal.png', imgX:48.0, imgY:91.5, imgH:16.4, flipX:true},
   {id:'decor-cell-membrane-sensor', type:'decor', quiz:true, naturalW:914, naturalH:978,
-    img:'assets/sprites/decor/cell-membrane-sensor.png', imgX:58.0, imgY:88.0, imgH:16.0},
+    markerX:40.8, markerY:51.6,
+    img:'assets/sprites/decor/cell-membrane-sensor.png', imgX:40.9, imgY:58.1, imgH:16.0, flipX:true},
   {id:1,      type:'device', w:10, h:8, naturalW:310, naturalH:288,
-    label:'구성물질 분석기', img:'assets/sprites/devices/device1-analyzer.png', imgX:53.5, imgY:53.3, imgH:20.4},
+    markerX:65.1, markerY:79.3,
+    label:'구성물질 분석기', img:'assets/sprites/devices/device1-analyzer.png', imgX:64.9, imgY:88.9, imgH:15.9},
   {id:2,      type:'device', w:9,  h:8, naturalW:232, naturalH:352,
-    label:'소기관 경로 지도', img:'assets/sprites/devices/device2-terminal.png', imgX:72.8, imgY:71.6, imgH:32.4},
+    markerX:39.1, markerY:71.0,
+    label:'소기관 경로 지도', img:'assets/sprites/devices/device2-terminal.png', imgX:39.0, imgY:83.5, imgH:19.2, flipX:true},
   {id:3,      type:'device', w:8,  h:8, naturalW:196, naturalH:381,
-    label:'삼투압 게이트', img:'assets/sprites/devices/device3-gate.png', imgX:40.3, imgY:73.6, imgH:28.8},
-  {id:'note0',type:'note',   x:10.0, y:69.0, w:6,  h:10, solidW:3, solidH:4, label:'',
-    noteTitle:'폐기 로그 #A-3',
-    noteText:'"…이 세포는 원래 통제구역 표본이었다. 항상성 붕괴는 사고가 아니라, 시스템이 스스로 시험을 시작했다는 뜻이다."'},
+    markerX:34.5, markerY:59.7,
+    label:'삼투압 게이트', img:'assets/sprites/devices/device3-gate.png', imgX:31.7, imgY:64.1, imgH:28.8, flipX:true},
   {id:'gate', type:'gate',   w:20, h:14, naturalW:443, naturalH:542,
+    markerX:90.7, markerY:66.4,
     label:'탈출문', img:'assets/sprites/devices/exit-door.png', imgX:92.3, imgY:76.0, imgH:42, widthScale:0.9, skewDeg:-5,
     signX:91.0, signY:55.0}
 ];
@@ -1523,16 +1714,6 @@ const act2Hotspots = [
 
 let hotspots = act1Hotspots;
 
-// invisible collision-only zones for background decoration (crates, cabinet) that
-// are baked into the room-viewport background image rather than being separate
-// prop sprites -- these block movement so the player can't walk through them, but
-// (unlike hotspots) they have no marker/label and aren't individually occludable,
-// since the art isn't on its own layer to depth-sort against the player.
-// was hand-tuned to the old baked-crate background (act1-membrane-gate.png);
-// those crates are now separate decor sprites with their own collision boxes
-// (see initHotspotGeometry), so this stays empty against the current clean-plate.
-const collisionZones = [];
-
 // room-viewport's aspect-ratio (CSS `aspect-ratio:1376/768`) -- needed because
 // left/top/width % resolve against the viewport's WIDTH while height % resolves
 // against its HEIGHT, and those are not the same number of px per 1%.
@@ -1543,13 +1724,6 @@ const VIEW_W = 1376, VIEW_H = 768;
 // sprite -- so the upper part of tall sprites stays walkable, which is what
 // lets the player walk into the "behind the device" zone that syncDepthOrder()
 // then renders with a lower z-index (see the occlusion illusion check below).
-const FOOTPRINT_DEPTH_FRAC = 0.3;
-// fraction of a sprite's rendered WIDTH that is solid, centered -- isometric
-// art has a lot of transparent/diagonal margin on either side of the actual
-// object, so using the full bounding-box width made collision noticeably
-// looser than the visible sprite.
-const FOOTPRINT_WIDTH_FRAC = 0.6;
-
 // Reproduces the .prop-sprite CSS exactly: the <img> is placed with its
 // top-left at (imgX%, imgY%), height:imgH% (of viewport height), width auto
 // (native aspect ratio), then transform:translate(-50%,-92%) recenters it
@@ -1563,20 +1737,14 @@ function computeSpriteBox(h){
   return {left: h.imgX-widthPct/2, right: h.imgX+widthPct/2, top, bottom, widthPct, heightPct};
 }
 
+// Movement collision is NOT derived from sprite boxes -- it's a hand-painted
+// walkable-cell grid (see GRID_COLS/GRID_ROWS below), so this only needs the
+// marker/depth-sort anchor point.
 function computeHotspotGeometry(h){
   if(h.img){
     const box = computeSpriteBox(h);
-    const widthInset = box.widthPct*(1-FOOTPRINT_WIDTH_FRAC)/2;
     h.x = h.markerX!=null ? h.markerX : h.imgX; // interaction/marker anchor: sprite's horizontal center (or manual override)
     h.y = h.markerY!=null ? h.markerY : box.bottom;  // interaction/depth-sort anchor: sprite's actual visual base (feet point)
-    h.solidLeft = box.left+widthInset;
-    h.solidRight = box.right-widthInset;
-    h.solidBottom = box.bottom;
-    h.solidTop = box.bottom - FOOTPRINT_DEPTH_FRAC*box.heightPct;
-  } else {
-    const halfW = h.solidW/2, halfH = h.solidH/2;
-    h.solidLeft = h.x-halfW; h.solidRight = h.x+halfW;
-    h.solidTop = h.y-halfH; h.solidBottom = h.y+halfH;
   }
 }
 function initHotspotGeometry(){ hotspots.forEach(computeHotspotGeometry); }
@@ -1586,26 +1754,6 @@ const player = {x:55, y:78, speed:18, dir:'down', moving:false, animT:0, stepFra
 const keysDown = {};
 let nearHotspot = null;
 
-// floor is drawn as an isometric diamond, not a rectangle -- clamp movement to
-// a polygon roughly matching the visible floor shape instead of a bounding box
-const ACT1_FLOOR_POLY = [
-  {x:42.5, y:34.0}, // back corner (where walls meet floor)
-  {x:100.0, y:59.0}, // right corner
-  {x:100.0, y:88.0}, // extended along the right wall so the door area (now cleared) is reachable
-  {x:52.5, y:99.0}, // front corner (nearest camera)
-  {x:0.0,  y:59.0}  // left corner
-];
-// 2막 배경(act2-clean-plate.png)의 바닥 경계. 태스크 7에서 브라우저로 실제 걸어보며
-// 각 꼭짓점을 실측 조정함(스크립트 방정식 기반 초안에서 교체됨).
-const ACT2_FLOOR_POLY = [
-  {x:31.3, y:42.0},
-  {x:100.0, y:58.0},
-  {x:100.0, y:82.0},
-  {x:50.0, y:100.0},
-  {x:0.0,  y:71.6},
-  {x:0.0,  y:53.0}
-];
-let FLOOR_POLY = ACT1_FLOOR_POLY;
 function pointInPolygon(px, py, poly){
   let inside = false;
   for(let i=0, j=poly.length-1; i<poly.length; j=i++){
@@ -1615,19 +1763,82 @@ function pointInPolygon(px, py, poly){
   }
   return inside;
 }
-function clampToFloor(px, py){
-  if(pointInPolygon(px, py, FLOOR_POLY)) return {x:px, y:py};
-  // find nearest point on polygon edges as a fallback
-  let best=null, bestDist=Infinity;
-  for(let i=0,j=FLOOR_POLY.length-1;i<FLOOR_POLY.length;j=i++){
-    const a=FLOOR_POLY[j], b=FLOOR_POLY[i];
-    const abx=b.x-a.x, aby=b.y-a.y;
-    const t=Math.max(0,Math.min(1, ((px-a.x)*abx+(py-a.y)*aby)/(abx*abx+aby*aby || 1)));
-    const cx=a.x+abx*t, cy=a.y+aby*t;
-    const d=Math.hypot(px-cx,py-cy);
-    if(d<bestDist){ bestDist=d; best={x:cx,y:cy}; }
+
+// Movement is blocked/allowed by a hand-painted walkable-cell grid, not
+// per-sprite footprint boxes. These two polygons are only the ONE-TIME
+// bootstrap shape used to seed each act's grid with a reasonable starting
+// floor -- edit-mode grid painting (press G) is what actually shapes it now.
+const ACT1_FLOOR_POLY = [
+  {x:42.5, y:34.0}, {x:100.0, y:59.0}, {x:100.0, y:88.0}, {x:52.5, y:99.0}, {x:0.0, y:59.0}
+];
+const ACT2_FLOOR_POLY = [
+  {x:31.3, y:42.0}, {x:100.0, y:58.0}, {x:100.0, y:82.0}, {x:50.0, y:100.0}, {x:0.0, y:71.6}, {x:0.0, y:53.0}
+];
+const GRID_COLS = 46, GRID_ROWS = 26;
+function cellKey(col,row){ return col+','+row; }
+function buildGridFromPolygon(poly){
+  const set = new Set();
+  for(let row=0; row<GRID_ROWS; row++){
+    for(let col=0; col<GRID_COLS; col++){
+      const cx = (col+0.5)*(100/GRID_COLS), cy = (row+0.5)*(100/GRID_ROWS);
+      if(pointInPolygon(cx, cy, poly)) set.add(cellKey(col,row));
+    }
   }
-  return best || {x:px,y:py};
+  return set;
+}
+function gridFromLines(lines){
+  const set = new Set();
+  lines.forEach((line,row)=>{
+    for(let col=0; col<line.length; col++){
+      if(line[col]==='1') set.add(cellKey(col,row));
+    }
+  });
+  return set;
+}
+// hand-painted in edit mode (press P then G) -- see gridToLines()/updateEditReadout()
+const ACT1_PAINTED_GRID = [
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000110000000000000000000000000000",
+"0000000000000011111100010000000000000000000000",
+"0000000000001111111111111111000000000000000000",
+"0000000000111111100011111111110000000000000000",
+"0000000011111100100001111111111100000000000000",
+"0000011111111000100001111111111111000000000000",
+"0000000111111000111111111111111111110000000000",
+"0000000111111000111111111111111111111100000000",
+"0000000111111111111111111111111100011111000000",
+"0000000001111111100111111111111100011111110000",
+"0000000000011111000011111111111100011111111100",
+"0000000000001111000000011111100000011000001100",
+"0000000000001111000001101111000001111000000000",
+"0000000000001111111100001111000011111000000000",
+"0000000000000011111100001111111111111100000000",
+"0000000000000000111111111111111111110000000000",
+"0000000000000000000000000000000000000000000000"
+];
+const ACT_WALKABLE_GRID = { 1: gridFromLines(ACT1_PAINTED_GRID), 2: buildGridFromPolygon(ACT2_FLOOR_POLY) };
+let walkableGrid = ACT_WALKABLE_GRID[1];
+function isWalkable(px, py){
+  if(px<0||px>=100||py<0||py>=100) return false;
+  const col = Math.floor(px/(100/GRID_COLS)), row = Math.floor(py/(100/GRID_ROWS));
+  return walkableGrid.has(cellKey(col,row));
+}
+function gridToLines(grid){
+  const lines=[];
+  for(let row=0; row<GRID_ROWS; row++){
+    let line='';
+    for(let col=0; col<GRID_COLS; col++) line += grid.has(cellKey(col,row)) ? '1' : '0';
+    lines.push(line);
+  }
+  return lines;
 }
 
 function isSolved(h){
@@ -1662,6 +1873,9 @@ function refreshHotspots(){
   });
 }
 
+function spriteTransform(h){
+  return `translate(-50%,-92%) scaleX(${h.flipX?-1:1}) skewY(${h.skewDeg||0}deg)`;
+}
 function buildHotspots(){
   const viewport = document.getElementById('room-viewport');
   viewport.querySelectorAll('.hotspot, .prop-sprite, .exit-sign').forEach(el=>el.remove());
@@ -1675,7 +1889,7 @@ function buildHotspots(){
       sprite.style.top = h.imgY + '%';
       sprite.style.height = h.imgH + '%';
       if(h.widthScale) sprite.style.width = computeSpriteBox(h).widthPct + '%';
-      if(h.skewDeg) sprite.style.transform = `translate(-50%,-92%) skewY(${h.skewDeg}deg)`;
+      if(h.flipX || h.skewDeg) sprite.style.transform = spriteTransform(h);
       sprite.style.zIndex = h.type === 'gate' ? 2 : 5;
       viewport.appendChild(sprite);
       if(h.type === 'gate'){
@@ -1714,14 +1928,13 @@ const ACT_SPAWN = {
   1: {x:55, y:78},
   2: {x:50, y:80} // 태스크 7에서 실제 걸어보고 조정
 };
-const ACT_FLOOR_POLY_MAP = { 1: ACT1_FLOOR_POLY, 2: ACT2_FLOOR_POLY };
 const ACT_HOTSPOTS_MAP = { 1: act1Hotspots, 2: act2Hotspots };
 const ACT_CODE_LABEL = { 1: '코드 A', 2: '코드 B' };
 
 function switchToAct(n){
   currentAct = n;
   hotspots = ACT_HOTSPOTS_MAP[n];
-  FLOOR_POLY = ACT_FLOOR_POLY_MAP[n];
+  walkableGrid = ACT_WALKABLE_GRID[n];
   initHotspotGeometry();
   document.getElementById('room-viewport').style.backgroundImage = `url('${ACT_BG[n]}')`;
   player.x = ACT_SPAWN[n].x;
@@ -1770,22 +1983,6 @@ function syncDepthOrder(){
     const sprite = document.getElementById('prop-' + h.id);
     if(sprite) sprite.style.zIndex = Math.round(h.y * 10) + BASE_Z;
   });
-}
-
-function collidesHotspot(x, y){
-  for(const h of hotspots){
-    if(h.type==='gate' && solvedSet.has('gate-ready')) continue;
-    if(h.type==='decor' && h.solid===false) continue;
-    if(x > h.solidLeft && x < h.solidRight && y > h.solidTop && y < h.solidBottom){
-      return true;
-    }
-  }
-  for(const z of collisionZones){
-    if(x > z.solidLeft && x < z.solidRight && y > z.solidTop && y < z.solidBottom){
-      return true;
-    }
-  }
-  return false;
 }
 
 function findNearHotspot(){
@@ -1871,6 +2068,7 @@ function initRoomOnce(){
   bindHold('btn-up','arrowup'); bindHold('btn-down','arrowdown');
   bindHold('btn-left','arrowleft'); bindHold('btn-right','arrowright');
   document.getElementById('btn-interact').addEventListener('click', ()=>{ if(!modalOpen) tryInteract(); });
+  document.getElementById('btn-mobile-toggle').addEventListener('click', toggleMobileControls);
 
   let lastTs=null;
   function update(dt){
@@ -1885,10 +2083,10 @@ function initRoomOnce(){
       if(Math.abs(dx) > Math.abs(dy)) player.dir = dx>0 ? 'right':'left';
       else if(dy!==0) player.dir = dy>0 ? 'down':'up';
       const mx=dx*player.speed*dt, my=dy*player.speed*dt;
-      const nx = clampToFloor(player.x+mx, player.y).x;
-      if(!collidesHotspot(nx, player.y)) player.x = nx;
-      const ny = clampToFloor(player.x, player.y+my).y;
-      if(!collidesHotspot(player.x, ny)) player.y = ny;
+      const nx = player.x+mx;
+      if(isWalkable(nx, player.y)) player.x = nx;
+      const ny = player.y+my;
+      if(isWalkable(player.x, ny)) player.y = ny;
       player.animT += dt;
       if(player.animT>0.16){ player.animT=0; player.stepFrame=1-player.stepFrame; }
     }
@@ -1899,7 +2097,7 @@ function initRoomOnce(){
     if(nearHotspot && !modalOpen){
       hintEl.style.display='block';
       hintEl.style.left = nearHotspot.x + '%';
-      hintEl.style.top = (nearHotspot.y - (nearHotspot.h||nearHotspot.imgH)/2 - 6) + '%';
+      hintEl.style.top = nearHotspot.y + '%';
     } else {
       hintEl.style.display='none';
     }
@@ -1923,34 +2121,112 @@ let editMode = false, dragTarget = null;
 function updateEditReadout(){
   const box = document.getElementById('edit-readout');
   if(!box) return;
-  box.textContent = hotspots.filter(h=>h.img).map(h=>
+  if(gridPaintMode){
+    box.textContent = `GRID act${currentAct} (${GRID_COLS}x${GRID_ROWS}, click=walkable, shift+click=blocked):\n` + gridToLines(walkableGrid).join('\n');
+    return;
+  }
+  let text = hotspots.filter(h=>h.img).map(h=>
     `${h.id}: imgX:${h.imgX.toFixed(1)}, imgY:${h.imgY.toFixed(1)}, imgH:${h.imgH.toFixed(1)}`
     + (h.widthScale?`, widthScale:${h.widthScale}`:'')
     + (h.skewDeg?`, skewDeg:${h.skewDeg}`:'')
+    + (h.flipX?`, flipX:true`:'')
     + (h.markerX!=null?`\n  markerX:${h.markerX.toFixed(1)}, markerY:${h.markerY.toFixed(1)}`:'')
     + (h.type==='gate' && h.signX!=null?`\n  signX:${h.signX.toFixed(1)}, signY:${h.signY.toFixed(1)}`:'')
   ).join('\n');
+  const labelLines = p2Nodes.filter(n=>n.labelDx||n.labelDy).map(n=>
+    `p2 label '${n.id}': labelDx:${Math.round(n.labelDx||0)}, labelDy:${Math.round(n.labelDy||0)}`
+  ).join('\n');
+  if(labelLines) text += '\n\n' + labelLines;
+  box.textContent = text;
+}
+let lastMouseClientX=0, lastMouseClientY=0;
+document.addEventListener('mousemove', e=>{ lastMouseClientX=e.clientX; lastMouseClientY=e.clientY; });
+let gridPaintMode=false, gridDragging=false, gridPaintValue=true;
+function drawGridOverlay(){
+  const cv = document.getElementById('grid-overlay');
+  if(!cv) return;
+  cv.style.display = gridPaintMode ? 'block' : 'none';
+  if(!gridPaintMode) return;
+  const vp = document.getElementById('room-viewport');
+  const rect = vp.getBoundingClientRect();
+  cv.width = rect.width; cv.height = rect.height;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const cw = cv.width/GRID_COLS, ch = cv.height/GRID_ROWS;
+  for(let row=0; row<GRID_ROWS; row++){
+    for(let col=0; col<GRID_COLS; col++){
+      ctx.fillStyle = walkableGrid.has(cellKey(col,row)) ? 'rgba(87,230,168,0.20)' : 'rgba(255,111,111,0.20)';
+      ctx.fillRect(col*cw, row*ch, cw, ch);
+      ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+      ctx.strokeRect(col*cw, row*ch, cw, ch);
+    }
+  }
+}
+function paintCellAt(clientX, clientY){
+  const vpRect = document.getElementById('room-viewport').getBoundingClientRect();
+  if(clientX<vpRect.left||clientX>vpRect.right||clientY<vpRect.top||clientY>vpRect.bottom) return;
+  const px = (clientX-vpRect.left)/vpRect.width*100, py = (clientY-vpRect.top)/vpRect.height*100;
+  const col = Math.floor(px/(100/GRID_COLS)), row = Math.floor(py/(100/GRID_ROWS));
+  const key = cellKey(col,row);
+  if(gridPaintValue) walkableGrid.add(key); else walkableGrid.delete(key);
+  drawGridOverlay();
+  updateEditReadout();
 }
 function toggleEditMode(){
   editMode = !editMode;
   document.body.classList.toggle('edit-mode', editMode);
+  if(!editMode){ gridPaintMode=false; drawGridOverlay(); }
   let box = document.getElementById('edit-readout');
   if(!box){
     box = document.createElement('pre');
     box.id = 'edit-readout';
-    box.style.cssText = 'position:fixed;right:8px;top:8px;z-index:99999;background:rgba(0,0,0,0.8);color:#5be3ee;font:11px monospace;padding:8px;max-height:80vh;overflow:auto;white-space:pre;pointer-events:none;border:1px solid #2c3a5e;';
+    box.style.cssText = 'position:fixed;right:8px;top:8px;z-index:99999;background:rgba(0,0,0,0.8);color:#5be3ee;font:11px monospace;padding:8px;max-height:80vh;overflow:auto;white-space:pre;pointer-events:auto;user-select:text;cursor:text;border:1px solid #2c3a5e;';
     document.body.appendChild(box);
   }
   box.style.display = editMode ? 'block' : 'none';
   if(editMode) updateEditReadout();
 }
 document.addEventListener('keydown', e=>{ if(e.key==='p'||e.key==='P') toggleEditMode(); });
+document.addEventListener('keydown', e=>{
+  if(!editMode) return;
+  if(e.key!=='g' && e.key!=='G') return;
+  gridPaintMode = !gridPaintMode;
+  drawGridOverlay();
+  updateEditReadout();
+});
+document.addEventListener('keydown', e=>{
+  if(!editMode) return;
+  if(e.key!=='f' && e.key!=='F') return;
+  const el = document.elementFromPoint(lastMouseClientX, lastMouseClientY);
+  const spriteEl = el && el.closest('.prop-sprite');
+  if(!spriteEl) return;
+  const h = hotspots.find(x=>'prop-'+x.id===spriteEl.id);
+  if(!h) return;
+  h.flipX = !h.flipX;
+  spriteEl.style.transform = spriteTransform(h);
+  updateEditReadout();
+});
 document.addEventListener('mousedown', e=>{
   if(!editMode) return;
-  const markerEl = e.target.closest('.marker');
-  const signEl = !markerEl && e.target.closest('.exit-sign');
-  const spriteEl = !markerEl && !signEl && e.target.closest('.prop-sprite');
-  if(markerEl){
+  if(e.target.closest('#edit-readout')) return; // let the readout box's own text-selection drag through untouched
+  if(gridPaintMode){
+    gridDragging = true;
+    gridPaintValue = !e.shiftKey;
+    paintCellAt(e.clientX, e.clientY);
+    e.preventDefault();
+    return;
+  }
+  const labelEl = e.target.closest('.p2-node-label');
+  const markerEl = !labelEl && e.target.closest('.marker');
+  const signEl = !labelEl && !markerEl && e.target.closest('.exit-sign');
+  const spriteEl = !labelEl && !markerEl && !signEl && e.target.closest('.prop-sprite');
+  if(labelEl){
+    const nodeEl = labelEl.closest('.p2-node');
+    const n = p2Nodes.find(x=>x.id===(nodeEl && nodeEl.dataset.id));
+    if(!n) return;
+    dragTarget = {kind:'p2label', n, el:labelEl, startClientX:e.clientX, startClientY:e.clientY, startDx:n.labelDx||0, startDy:n.labelDy||0};
+    e.preventDefault();
+  } else if(markerEl){
     const hotspotDiv = markerEl.closest('.hotspot');
     const h = hotspots.find(x=>String(x.id)===String(hotspotDiv && hotspotDiv.dataset.id));
     if(!h) return;
@@ -1969,7 +2245,16 @@ document.addEventListener('mousedown', e=>{
   }
 });
 document.addEventListener('mousemove', e=>{
+  if(gridDragging){ paintCellAt(e.clientX, e.clientY); return; }
   if(!dragTarget) return;
+  if(dragTarget.kind==='p2label'){
+    const {n, el, startClientX, startClientY, startDx, startDy} = dragTarget;
+    n.labelDx = Math.round(startDx + (e.clientX-startClientX));
+    n.labelDy = Math.round(startDy + (e.clientY-startClientY));
+    el.style.transform = `translate(calc(-50% + ${n.labelDx}px), ${n.labelDy}px)`;
+    updateEditReadout();
+    return;
+  }
   const rect = document.getElementById('room-viewport').getBoundingClientRect();
   const px = Math.round((e.clientX-rect.left)/rect.width*1000)/10;
   const py = Math.round((e.clientY-rect.top)/rect.height*1000)/10;
@@ -1989,7 +2274,7 @@ document.addEventListener('mousemove', e=>{
   el.style.top = py + '%';
   updateEditReadout();
 });
-document.addEventListener('mouseup', ()=>{ dragTarget = null; });
+document.addEventListener('mouseup', ()=>{ dragTarget = null; gridDragging = false; });
 document.addEventListener('wheel', e=>{
   if(!editMode) return;
   const el = e.target.closest('.prop-sprite');
@@ -1999,7 +2284,7 @@ document.addEventListener('wheel', e=>{
   e.preventDefault();
   if(e.shiftKey){
     h.skewDeg = Math.round(((h.skewDeg||0) - Math.sign(e.deltaY)*0.5)*10)/10;
-    el.style.transform = `translate(-50%,-92%) skewY(${h.skewDeg}deg)`;
+    el.style.transform = spriteTransform(h);
   } else {
     h.imgH = Math.max(2, Math.round((h.imgH - Math.sign(e.deltaY)*0.3)*10)/10);
     el.style.height = h.imgH + '%';
