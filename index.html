@@ -224,7 +224,6 @@
     padding:6px 10px;border-radius:14px;cursor:pointer;transition:all .15s ease;}
   .channel-opt:hover:not(:disabled){border-color:var(--blue-dim);}
   .channel-opt.selected{background:var(--blue);color:var(--bg);border-color:var(--blue);font-weight:700;}
-  .atp-switch-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px;}
   .atp-switch{display:flex;border:1px solid var(--line);border-radius:20px;overflow:hidden;flex:none;}
   .atp-opt{font-family:var(--sans);font-size:12px;background:#101728;border:none;color:var(--text-dim);padding:7px 14px;cursor:pointer;}
   .atp-opt.selected{background:var(--blue);color:var(--bg);font-weight:700;}
@@ -1060,7 +1059,7 @@ function renderP3TransportRow(){
       const b=document.createElement('button');
       b.className='atp-opt'+(p3Answers[item.id]===v?' selected':'');
       b.textContent = v==='yes' ? '필요' : '불필요';
-      b.disabled = p3Solved;
+      b.disabled = p3Solved || !solvedSet.has(2);
       b.onclick=()=>{ p3Answers[item.id]=v; renderP3TransportRow(); };
       sw.appendChild(b);
     });
@@ -1094,7 +1093,6 @@ function runOsmoSim(){
       if(!p3Solved){
         runBtn.disabled=false; runBtn.textContent="다시 실행";
         document.querySelectorAll('.channel-opt').forEach(b=>b.disabled=false);
-        document.querySelectorAll('.atp-opt').forEach(b=>b.disabled=false);
       }
       document.getElementById('p3-observe').textContent="관찰 결과: 물 입자가 세포 안 → 밖으로 이동했다.";
     }
@@ -1104,6 +1102,7 @@ function runOsmoSim(){
 
 function checkP3(){
   if(p3Solved) return;
+  if(!solvedSet.has(2)) return;
   const fb=document.getElementById('p3-feedback');
   if(Object.keys(p3Answers).length < P3_TRANSPORT_ITEMS.length){
     fb.innerHTML='<span style="color:var(--text-dim)">네 항목 모두 판정한 뒤 확정하라.</span>';
@@ -1374,7 +1373,6 @@ function openDecorQuiz(h){
           fb.innerHTML='<span style="color:var(--green)">✓ '+data.resultText+'</span>';
           optWrap.querySelectorAll('.choice-btn').forEach(x=>x.disabled=true);
           b.classList.add('correct');
-          refreshHotspots();
         } else {
           b.classList.add('wrong');
           fb.innerHTML='<span style="color:var(--red)">오답이다. 다시 골라라.</span>';
@@ -1386,17 +1384,12 @@ function openDecorQuiz(h){
   }
   openModalBase('decor-quiz');
 }
-const hintsAct1=[
-  "구성물질 분석기: 네 물질의 '단위체'가 무엇인지부터 떠올려라. 포도당은 탄수화물의 단위체다.",
-  "소기관 경로 지도: 핵에서 만들어진 정보로 리보솜이 단백질을 합성한다. 리보솜 → 소포체 → 골지체를 거쳐 분비소낭에 담겨 나간다 — 라이소좀 쪽은 분해 경로다.",
-  "삼투압 게이트: 물은 '용질 농도가 낮은 곳 → 높은 곳'으로 이동한다."
-];
 const hintsAct2=[
   "반응 다이얼: 무촉매로는 언덕을 못 넘는다. 정답 효소를 고르고 농도를 40~70 사이로 맞춰라. 너무 높으면 변성된다.",
   "효소 매처: 활성부위 모양과 정확히 일치하는 기질만 결합된다. 비슷해 보이는 모양(거울상 등)은 함정이다.",
   "온도-pH 콘솔: 효소 활성은 최적 온도·pH 근처에서만 높다. 극단값은 변성을 일으킨다. 게이지 90% 이상에서 확정하라."
 ];
-function currentHints(){ return currentAct===2 ? hintsAct2 : hintsAct1; }
+function currentHints(){ return hintsAct2; }
 let hintIdx=0;
 function openHint(){ hintIdx=0; document.getElementById('hint-total').textContent=currentHints().length; renderHint(); openModalBase('hint'); }
 function renderHint(){ document.getElementById('hint-idx').textContent=hintIdx+1; document.getElementById('hint-text').textContent=currentHints()[hintIdx]; }
@@ -1433,7 +1426,8 @@ let roomInited = false;
 // files), so the collision box can never drift out of sync with the graphic.
 // type:'decor' entries are image-only layer props (crate, pipe, poster, ...):
 // occludable via syncDepthOrder like devices, optionally solid (add solid:false
-// to make walkable), but render no marker and are never interactable. Shape:
+// to make walkable). They render no marker and are not interactable UNLESS
+// they carry noteTitle (lore note popup) or quiz:true (quiz modal). Shape:
 // {id:'decor-crate1', type:'decor', naturalW:<px>, naturalH:<px>,
 //   img:'assets/sprites/decor/crate1.png', imgX:<%>, imgY:<%>, imgH:<%>}
 const act1Hotspots = [
@@ -1470,14 +1464,11 @@ const act1Hotspots = [
     noteTitle:'물자 상자 · 잠금',
     noteText:'"잠금장치가 반응하지 않는다. 이 구역 전력이 우선순위에서 밀려났다."'},
   {id:'decor-cytosol-fluid-tank', type:'decor', quiz:true, naturalW:621, naturalH:994,
-    img:'assets/sprites/decor/cytosol-fluid-tank.png', imgX:15.0, imgY:52.0, imgH:17.0,
-    noteTitle:'세포질 유체 탱크'},
+    img:'assets/sprites/decor/cytosol-fluid-tank.png', imgX:15.0, imgY:52.0, imgH:17.0},
   {id:'decor-ribosome-terminal', type:'decor', quiz:true, naturalW:866, naturalH:923,
-    img:'assets/sprites/decor/ribosome-terminal.png', imgX:88.0, imgY:48.0, imgH:17.0,
-    noteTitle:'리보솜 단백질합성 터미널'},
+    img:'assets/sprites/decor/ribosome-terminal.png', imgX:88.0, imgY:48.0, imgH:17.0},
   {id:'decor-cell-membrane-sensor', type:'decor', quiz:true, naturalW:914, naturalH:978,
-    img:'assets/sprites/decor/cell-membrane-sensor.png', imgX:58.0, imgY:88.0, imgH:16.0,
-    noteTitle:'세포막 센서'},
+    img:'assets/sprites/decor/cell-membrane-sensor.png', imgX:58.0, imgY:88.0, imgH:16.0},
   {id:1,      type:'device', w:10, h:8, naturalW:310, naturalH:288,
     label:'구성물질 분석기', img:'assets/sprites/devices/device1-analyzer.png', imgX:53.5, imgY:53.3, imgH:20.4},
   {id:2,      type:'device', w:9,  h:8, naturalW:232, naturalH:352,
@@ -1698,8 +1689,9 @@ function buildHotspots(){
       }
     }
     // decor: image-only layer (crate, pipe, poster, ...) -- occludable and
-    // optionally solid like any other hotspot, but no marker/label/interaction
-    if(h.type === 'decor' && !h.noteTitle) return;
+    // optionally solid like any other hotspot. Marker/interaction only if it
+    // carries noteTitle (lore note) or quiz:true (quiz modal).
+    if(h.type === 'decor' && !h.noteTitle && !h.quiz) return;
     if(h.hideMarker) return;
     const el = document.createElement('div');
     el.className = 'hotspot';
@@ -1799,7 +1791,7 @@ function collidesHotspot(x, y){
 function findNearHotspot(){
   let best=null, bestDist=Infinity;
   hotspots.forEach(h=>{
-    if(h.type === 'decor' && !h.noteTitle) return;
+    if(h.type === 'decor' && !h.noteTitle && !h.quiz) return;
     const dx = player.x - h.x, dy = player.y - h.y;
     const dist = Math.hypot(dx, dy);
     const reach = Math.max(h.w||h.imgH, h.h||h.imgH)/2 + 6;
