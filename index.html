@@ -228,6 +228,8 @@
   .atp-switch{display:flex;border:1px solid var(--line);border-radius:20px;overflow:hidden;flex:none;}
   .atp-opt{font-family:var(--sans);font-size:12px;background:#101728;border:none;color:var(--text-dim);padding:7px 14px;cursor:pointer;}
   .atp-opt.selected{background:var(--blue);color:var(--bg);font-weight:700;}
+  .p3-transport-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+  .p3-transport-label{font-size:12.5px;color:var(--text);flex:1;line-height:1.4;}
 
   .p2-diagram-wrap{position:relative;width:100%;margin-bottom:14px;border:1px solid var(--line);
     border-radius:4px;overflow:hidden;background:#0c1120;}
@@ -415,12 +417,10 @@
         <button class="btn ghost" id="osmo-run-btn" onclick="runOsmoSim()">시뮬레이션 실행</button>
         <div class="feedback" id="p3-observe"></div>
       </div>
-      <div class="atp-switch-row">
-        <span style="font-size:13px;color:var(--text-dim);">이 이동에 ATP가 필요한가?</span>
-        <div class="atp-switch" id="atp-switch">
-          <button class="atp-opt" data-v="yes">필요 (능동수송)</button>
-          <button class="atp-opt" data-v="no">불필요 (확산·삼투)</button>
-        </div>
+      <div class="clue-box" style="margin-top:10px;">아래 네 가지 이동 방식 각각에 ATP가 필요한지 모두 판정한 뒤 확정하라.</div>
+      <div id="p3-transport-wrap"></div>
+      <div class="osmo-run-row">
+        <button class="btn ghost" id="p3-confirm-btn" onclick="checkP3()">확정</button>
       </div>
       <div class="feedback" id="p3-feedback"></div>
       <div class="puzzle-hint-row">
@@ -869,7 +869,18 @@ function spawnP2Particles(){
 }
 
 /* ============ puzzle 3 ============ */
-let p3Atp=null, p3Solved=false, p3Running=false, p3RunGen=0, p3Channel='simple';
+let p3Solved=false, p3Running=false, p3RunGen=0, p3Channel='simple', p3Answers={};
+const P3_TRANSPORT_ITEMS = [
+  {id:'o2', label:'산소가 인지질 이중층을 그대로 통과해 확산한다.', atp:false},
+  {id:'glucose', label:'포도당이 촉진확산 운반체를 통해 이동한다.', atp:false},
+  {id:'napump', label:'나트륨-칼륨 펌프가 이온을 농도 기울기 반대 방향으로 이동시킨다.', atp:true},
+  {id:'water', label:'물이 삼투에 의해 아쿠아포린(채널)을 통과한다.', atp:false}
+];
+(function selfCheckP3Answers(){
+  const testAnswers = {o2:'no', glucose:'no', napump:'yes', water:'no'};
+  const ok = P3_TRANSPORT_ITEMS.every(item => (testAnswers[item.id]==='yes')===item.atp);
+  console.assert(ok, 'P3 정답 조합 자체 검증 실패');
+})();
 const OSMO_W=480, OSMO_H=150, OSMO_MEMBRANE_X0=216, OSMO_MEMBRANE_X1=264;
 const OSMO_WATER_DRIFT=0.5, OSMO_WATER_RATE=0.3;
 const OSMO_PORE_GAPS=[[30,60],[95,125]];
@@ -1011,13 +1022,13 @@ function updateOsmoLevels(){
 function renderP3(){
   document.getElementById('p3-feedback').textContent="";
   document.getElementById('p3-observe').textContent="";
-  p3Atp=null; p3Solved=false; p3Running=false; p3RunGen++; p3Channel='simple';
+  p3Solved=false; p3Running=false; p3RunGen++; p3Channel='simple'; p3Answers={};
   if(osmoRafId){ cancelAnimationFrame(osmoRafId); osmoRafId=null; }
   document.getElementById('osmo-gate-art').classList.remove('solved');
   const unlocked = solvedSet.has(2);
   document.getElementById('osmo-lock-overlay').classList.toggle('hidden', unlocked);
   document.getElementById('p3-clue').textContent = unlocked
-    ? '막의 채널 종류를 골라 시뮬레이션을 실행해 물질이 실제로 어떻게 이동하는지 관찰한 뒤, 이 이동에 ATP가 필요한지 답하라.'
+    ? '막의 채널 종류를 골라 시뮬레이션을 실행해 관찰한 뒤, 아래 네 이동 방식 각각에 ATP가 필요한지 모두 판정하라.'
     : '농도 데이터 판독 불가 — 소기관 경로 진단(퍼즐 2)을 먼저 완료하라.';
   document.getElementById('osmo-conc-in').textContent = unlocked ? '용질 3%' : '?';
   document.getElementById('osmo-conc-out').textContent = unlocked ? '용질 9%' : '?';
@@ -1036,14 +1047,25 @@ function renderP3(){
       drawOsmoParticles();
     };
   });
-  document.querySelectorAll('.atp-opt').forEach(btn=>{
-    btn.disabled=true;
-    btn.classList.remove('selected');
-    btn.onclick=()=>{
-      p3Atp = btn.dataset.v;
-      document.querySelectorAll('.atp-opt').forEach(b=>b.classList.toggle('selected', b===btn));
-      checkP3();
-    };
+  renderP3TransportRow();
+  document.getElementById('p3-confirm-btn').disabled=!unlocked;
+}
+function renderP3TransportRow(){
+  const wrap=document.getElementById('p3-transport-wrap'); wrap.innerHTML='';
+  P3_TRANSPORT_ITEMS.forEach(item=>{
+    const row=document.createElement('div'); row.className='p3-transport-row';
+    const label=document.createElement('span'); label.className='p3-transport-label'; label.textContent=item.label;
+    const sw=document.createElement('div'); sw.className='atp-switch';
+    ['yes','no'].forEach(v=>{
+      const b=document.createElement('button');
+      b.className='atp-opt'+(p3Answers[item.id]===v?' selected':'');
+      b.textContent = v==='yes' ? '필요' : '불필요';
+      b.disabled = p3Solved;
+      b.onclick=()=>{ p3Answers[item.id]=v; renderP3TransportRow(); };
+      sw.appendChild(b);
+    });
+    row.appendChild(label); row.appendChild(sw);
+    wrap.appendChild(row);
   });
 }
 
@@ -1081,19 +1103,24 @@ function runOsmoSim(){
 }
 
 function checkP3(){
-  if(p3Solved || p3Atp===null) return;
+  if(p3Solved) return;
   const fb=document.getElementById('p3-feedback');
-  const atpOk = p3Atp==='no';
-  if(atpOk){
+  if(Object.keys(p3Answers).length < P3_TRANSPORT_ITEMS.length){
+    fb.innerHTML='<span style="color:var(--text-dim)">네 항목 모두 판정한 뒤 확정하라.</span>';
+    return;
+  }
+  const allCorrect = P3_TRANSPORT_ITEMS.every(item => (p3Answers[item.id]==='yes')===item.atp);
+  if(allCorrect){
     p3Solved=true;
     document.getElementById('osmo-gate-art').classList.add('solved');
-    fb.innerHTML='<span style="color:var(--green)">✓ 삼투는 확산의 한 형태로, 별도의 에너지(ATP) 없이 저절로 일어난다. 코드 A 셋째 자리 확보: 2</span>';
+    fb.innerHTML='<span style="color:var(--green)">✓ 능동수송만 ATP를 소모한다. 코드 A 셋째 자리 확보: 2</span>';
     setDigit(2,"2"); solvedSet.add(3); checkAllSolved(); saveState(); refreshHotspots();
-    document.querySelectorAll('.atp-opt').forEach(b=>b.disabled=true);
+    document.getElementById('p3-confirm-btn').disabled=true;
     document.querySelectorAll('.channel-opt').forEach(b=>b.disabled=true);
     document.getElementById('osmo-run-btn').disabled=true;
+    renderP3TransportRow();
   } else {
-    fb.innerHTML='<span style="color:var(--red)">오답이다. 다시 생각해보라.</span>';
+    fb.innerHTML='<span style="color:var(--red)">오답이 섞여 있다. 다시 판정하라.</span>';
   }
 }
 
