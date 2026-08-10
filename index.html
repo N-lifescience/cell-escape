@@ -468,6 +468,14 @@
       </div>
     </div></div>
 
+    <div class="modal-overlay" id="modal-decor-quiz"><div class="modal" style="max-width:440px;">
+      <button class="modal-close" onclick="closeModal('decor-quiz')">✕</button>
+      <h3 id="dq-title"></h3><div class="modal-sub" id="dq-sub"></div>
+      <div class="clue-box" id="dq-question" style="white-space:pre-line;"></div>
+      <div class="choice-grid" id="dq-options" style="grid-template-columns:1fr;"></div>
+      <div class="feedback" id="dq-feedback"></div>
+    </div></div>
+
     <div class="modal-overlay" id="modal-note"><div class="modal" style="max-width:420px;">
       <button class="modal-close" onclick="closeModal('note')">✕</button>
       <h3 id="note-title">연구노트</h3><div class="modal-sub">LOG FRAGMENT</div>
@@ -588,6 +596,29 @@ const ACT1_ICONS = {
   cytosol:  {label:'세포질 시료', img:'assets/sprites/decor/cytosol-fluid-tank.png'},
   ribosome: {label:'리보솜 스캔', img:'assets/sprites/decor/ribosome-terminal.png'},
   membrane: {label:'막 센서 값', img:'assets/sprites/decor/cell-membrane-sensor.png'}
+};
+const DECOR_QUIZZES = {
+  'decor-cytosol-fluid-tank': {
+    icon:'cytosol', title:'세포질 유체 탱크', sub:'QUIZ · 생물체의 구성물질',
+    question:'다음 중 탄수화물의 단위체는?',
+    options:['아미노산','포도당','뉴클레오타이드','지방산'],
+    answer:'포도당',
+    resultText:'포도당 단량체가 사슬로 이어지면 다당류가 된다. 탱크 계기판이 초록으로 바뀐다.'
+  },
+  'decor-ribosome-terminal': {
+    icon:'ribosome', title:'리보솜 단백질합성 터미널', sub:'QUIZ · 세포 소기관의 기능',
+    question:'리보솜에서 합성되는 물질은?',
+    options:['지질','단백질','다당류','DNA'],
+    answer:'단백질',
+    resultText:'리보솜 표시등이 켜진다 — 번역 공정 스캔 완료.'
+  },
+  'decor-cell-membrane-sensor': {
+    icon:'membrane', title:'세포막 센서', sub:'QUIZ · 세포막의 구조',
+    question:'세포막의 기본 골격을 이루며, 친수성 머리와 소수성 꼬리를 가진 분자는?',
+    options:['인지질','콜레스테롤','포도당','아미노산'],
+    answer:'인지질',
+    resultText:'센서가 막 이중층 신호를 포착했다.'
+  }
 };
 function renderIconTray(){
   const tray=document.getElementById('icon-tray');
@@ -1220,6 +1251,44 @@ function openNote(h){
   if(!already){ visitedSet.add(id); saveState(); refreshHotspots(); }
   openModalBase('note');
 }
+function openDecorQuiz(h){
+  const data = DECOR_QUIZZES[h.id];
+  const idStr = String(h.id);
+  const solved = solvedSet.has(idStr);
+  document.getElementById('dq-title').textContent = data.title;
+  document.getElementById('dq-sub').textContent = data.sub;
+  const qBox = document.getElementById('dq-question');
+  const optWrap = document.getElementById('dq-options');
+  const fb = document.getElementById('dq-feedback');
+  fb.textContent=''; optWrap.innerHTML='';
+  if(solved){
+    const already = visitedSet.has(idStr);
+    qBox.textContent = data.resultText + (already ? '\n\n이미 살펴본 곳이다. 새로울 건 없다.' : '');
+    if(!already){ visitedSet.add(idStr); saveState(); }
+  } else {
+    qBox.textContent = data.question;
+    data.options.forEach(opt=>{
+      const b=document.createElement('button');
+      b.className='choice-btn'; b.textContent=opt;
+      b.onclick=()=>{
+        if(opt===data.answer){
+          solvedSet.add(idStr);
+          grantIcon(data.icon);
+          fb.innerHTML='<span style="color:var(--green)">✓ '+data.resultText+'</span>';
+          optWrap.querySelectorAll('.choice-btn').forEach(x=>x.disabled=true);
+          b.classList.add('correct');
+          refreshHotspots();
+        } else {
+          b.classList.add('wrong');
+          fb.innerHTML='<span style="color:var(--red)">오답이다. 다시 골라라.</span>';
+          setTimeout(()=>b.classList.remove('wrong'), 400);
+        }
+      };
+      optWrap.appendChild(b);
+    });
+  }
+  openModalBase('decor-quiz');
+}
 const hintsAct1=[
   "구성물질 분석기: 네 물질의 '단위체'가 무엇인지부터 떠올려라. 포도당은 탄수화물의 단위체다.",
   "소기관 경로 지도: 핵에서 만들어진 정보로 리보솜이 단백질을 합성한다. 리보솜 → 소포체 → 골지체를 거쳐 분비소낭에 담겨 나간다 — 라이소좀 쪽은 분해 경로다.",
@@ -1303,6 +1372,15 @@ const act1Hotspots = [
     img:'assets/sprites/decor/공통/crate-front1.png', imgX:79.6, imgY:98.4, imgH:16.8,
     noteTitle:'물자 상자 · 잠금',
     noteText:'"잠금장치가 반응하지 않는다. 이 구역 전력이 우선순위에서 밀려났다."'},
+  {id:'decor-cytosol-fluid-tank', type:'decor', quiz:true, naturalW:621, naturalH:994,
+    img:'assets/sprites/decor/cytosol-fluid-tank.png', imgX:15.0, imgY:52.0, imgH:17.0,
+    noteTitle:'세포질 유체 탱크'},
+  {id:'decor-ribosome-terminal', type:'decor', quiz:true, naturalW:866, naturalH:923,
+    img:'assets/sprites/decor/ribosome-terminal.png', imgX:88.0, imgY:48.0, imgH:17.0,
+    noteTitle:'리보솜 단백질합성 터미널'},
+  {id:'decor-cell-membrane-sensor', type:'decor', quiz:true, naturalW:914, naturalH:978,
+    img:'assets/sprites/decor/cell-membrane-sensor.png', imgX:58.0, imgY:88.0, imgH:16.0,
+    noteTitle:'세포막 센서'},
   {id:1,      type:'device', w:10, h:8, naturalW:310, naturalH:288,
     label:'구성물질 분석기', img:'assets/sprites/devices/device1-analyzer.png', imgX:53.5, imgY:53.3, imgH:20.4},
   {id:2,      type:'device', w:9,  h:8, naturalW:232, naturalH:352,
@@ -1472,6 +1550,7 @@ function isSolved(h){
 }
 
 function isGone(h){
+  if(h.type==='decor' && h.quiz) return solvedSet.has(String(h.id));
   if(h.type==='decor' || h.type==='note') return visitedSet.has(String(h.id));
   return false;
 }
@@ -1644,6 +1723,7 @@ function showToast(msg){
 function tryInteract(){
   if(!nearHotspot) return;
   if(nearHotspot.type==='device') openPuzzle(nearHotspot.id);
+  else if(nearHotspot.type==='decor' && nearHotspot.quiz) openDecorQuiz(nearHotspot);
   else if(nearHotspot.noteTitle) openNote(nearHotspot);
   else if(nearHotspot.type==='hint') openHint();
   else if(nearHotspot.type==='gate'){
