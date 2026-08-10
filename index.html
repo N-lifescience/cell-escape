@@ -780,9 +780,9 @@ function renderP1(){
         }
       } else {
         b.classList.add('wrong-flash');
-        document.getElementById('p1-feedback').innerHTML='<span style="color:var(--red)">오답. 다시 선택하라.</span>';
-        const badBtn=b, badSel=p1Selected;
-        setTimeout(()=>{ if(p1Selected===badSel) p1Selected=null; renderP1(); },500);
+        p1MatchedClue=[false,false,false,false]; p1MatchedCount=0; p1Selected=null;
+        document.getElementById('p1-feedback').innerHTML='<span style="color:var(--red)">오답. 네 쌍을 처음부터 다시 맞혀야 한다.</span>';
+        setTimeout(()=>{ renderP1(); },500);
       }
     };
     ansWrap.appendChild(b);
