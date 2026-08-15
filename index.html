@@ -261,9 +261,9 @@
   .feedback{font-size:12.5px;margin-top:8px;min-height:18px;}
   .progress-note{font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-top:14px;}
   .p4-energy-wrap{margin-bottom:12px;}
-  .p4-barrier{position:relative;height:64px;border:1px solid var(--line);border-radius:4px 4px 0 0;
-    background:#0c1120;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;}
-  .p4-barrier-fill{width:36%;background:linear-gradient(180deg,var(--amber),var(--red));transition:height .3s ease;}
+  .p4-graph{display:block;width:100%;height:auto;background:#0c1120;
+    border:1px solid var(--line);border-radius:4px 4px 0 0;}
+  .p4-axis-label{font-family:var(--mono);font-size:8px;fill:var(--text-dim);}
   .p4-track{position:relative;height:34px;border:1px solid var(--line);border-top:none;border-radius:0 0 4px 4px;
     background:#0c1120;display:flex;align-items:center;justify-content:space-between;padding:0 10px;}
   .p4-track-label{font-family:var(--mono);font-size:10px;color:var(--text-dim);}
@@ -271,9 +271,11 @@
     background:var(--cyan);box-shadow:0 0 8px rgba(91,227,238,0.85);}
   .p4-particle.moving{transition:left 1.4s ease-in-out;}
   .p4-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
-  .p4-row-label{font-family:var(--mono);font-size:11px;color:var(--text-dim);width:44px;flex:none;}
-  .p4-row input[type=range]{flex:1;}
-  .p4-conc-readout{font-family:var(--mono);font-size:12px;color:var(--cyan);width:28px;text-align:right;}
+  .p4-row-label{font-family:var(--mono);font-size:11px;color:var(--text-dim);width:56px;flex:none;}
+  .p4-step{font-family:var(--mono);font-size:15px;line-height:1;width:32px;height:30px;flex:none;
+    background:transparent;color:var(--blue);border:1px solid var(--blue-dim);border-radius:4px;cursor:pointer;}
+  .p4-step:disabled{opacity:0.35;cursor:default;}
+  .p4-ea-readout{font-family:var(--mono);font-size:13px;color:var(--cyan);min-width:82px;text-align:center;}
   .choice-btn.selected{border-color:var(--blue);background:#141d33;box-shadow:0 0 0 1px var(--blue) inset;}
 
   .p5-shape{display:inline-block;width:28px;height:28px;background:var(--blue);flex:none;vertical-align:middle;}
@@ -495,9 +497,16 @@
     <div class="modal-overlay" id="modal-4"><div class="modal">
       <button class="modal-close" onclick="closeModal(4)">✕</button>
       <h3>반응 다이얼</h3><div class="modal-sub">PUZZLE 4 · 활성화 에너지와 촉매작용</div>
-      <div class="clue-box">촉매는 활성화 에너지 장벽을 낮춰 반응속도를 높인다. 알맞은 촉매와 농도를 골라 반응물이 언덕을 넘게 하라.</div>
+      <div class="clue-box">코어 AI 진단: 무촉매 활성화에너지 80 kJ/mol. 카탈레이스 활성 시 이를 45%로 낮춘다.</div>
       <div class="p4-energy-wrap">
-        <div class="p4-barrier"><div class="p4-barrier-fill" id="p4-barrier-fill"></div></div>
+        <svg class="p4-graph" viewBox="0 0 300 130" aria-hidden="true">
+          <line x1="10" y1="8" x2="10" y2="124" stroke="var(--line)"/>
+          <line x1="10" y1="124" x2="292" y2="124" stroke="var(--line)"/>
+          <text class="p4-axis-label" x="14" y="15">에너지</text>
+          <text class="p4-axis-label" x="240" y="120">반응 진행</text>
+          <path id="p4-ref-curve" fill="none" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.4"/>
+          <path id="p4-curve" fill="none" stroke="var(--amber)" stroke-width="2.5" opacity="0"/>
+        </svg>
         <div class="p4-track">
           <span class="p4-track-label">반응물</span>
           <div class="p4-particle" id="p4-particle"></div>
@@ -509,9 +518,10 @@
         <div class="choice-grid" id="p4-catalyst-grid" style="grid-template-columns:1fr 1fr 1fr;flex:1;"></div>
       </div>
       <div class="p4-row">
-        <span class="p4-row-label">농도</span>
-        <input type="range" id="p4-conc-slider" min="0" max="100" value="20">
-        <span class="p4-conc-readout" id="p4-conc-readout">20</span>
+        <span class="p4-row-label">Ea 입력</span>
+        <button class="p4-step" id="p4-ea-minus" onclick="stepP4Ea(-1)">−</button>
+        <span class="p4-ea-readout" id="p4-ea-readout">—</span>
+        <button class="p4-step" id="p4-ea-plus" onclick="stepP4Ea(1)">+</button>
       </div>
       <div class="osmo-run-row">
         <button class="btn ghost" id="p4-run-btn" onclick="runP4()">실행</button>
@@ -1390,48 +1400,50 @@ const P4_CATALYSTS = [
   {id:'wrong', label:'무기 촉매 · Pt 미립자'},
   {id:'correct', label:'대사 효소 · 카탈레이스'}
 ];
-const P4_CONC_MIN=40, P4_CONC_MAX=70, P4_DENATURE=90;
-let p4Catalyst=null, p4Conc=20, p4Solved=false, p4Running=false;
-function p4BarrierHeightPx(){
-  if(p4Catalyst==='correct'){
-    if(p4Conc>=P4_DENATURE) return 56;
-    if(p4Conc>=P4_CONC_MIN && p4Conc<=P4_CONC_MAX) return 8+48*0.15;
-    return 8+48*0.55;
-  }
-  if(p4Catalyst==='wrong') return 8+48*0.75;
-  return 8+48*1.0;
-}
-function drawP4Barrier(){
-  document.getElementById('p4-barrier-fill').style.height = p4BarrierHeightPx()+'px';
+const P4_E0=80, P4_WRONG_EA=68, P4_TARGET_EA=36, P4_TOLERANCE=1;
+const P4_HEAT=-30, P4_EA_MIN=0, P4_EA_MAX=90, P4_EA_START=50;
+const P4_BASE_Y=95, P4_SCALE=0.75;
+let p4Catalyst=null, p4Ea=P4_EA_START, p4Solved=false, p4Running=false;
+function p4CurvePath(ea){
+  const yProd = P4_BASE_Y - P4_HEAT*P4_SCALE;
+  const peakY = P4_BASE_Y - ea*P4_SCALE;
+  const cy = 2*peakY - 0.5*(P4_BASE_Y + yProd);
+  return `M10 ${P4_BASE_Y} H90 Q150 ${cy} 210 ${yProd} H290`;
 }
 function renderP4(){
-  p4Catalyst=null; p4Conc=20; p4Solved=false; p4Running=false;
+  p4Catalyst=null; p4Ea=P4_EA_START; p4Solved=false; p4Running=false;
   document.getElementById('p4-feedback').textContent='';
   document.getElementById('p4-observe').textContent='';
-  document.getElementById('p4-conc-slider').value=20;
-  document.getElementById('p4-conc-readout').textContent='20';
-  document.getElementById('p4-conc-slider').disabled=false;
+  document.getElementById('p4-ref-curve').setAttribute('d', p4CurvePath(P4_E0));
+  const curve=document.getElementById('p4-curve');
+  curve.setAttribute('d', p4CurvePath(P4_E0));
+  curve.style.opacity='0';
   const grid=document.getElementById('p4-catalyst-grid'); grid.innerHTML='';
   P4_CATALYSTS.forEach(c=>{
     const b=document.createElement('button');
     b.className='choice-btn'; b.textContent=c.label;
-    b.onclick=()=>{ p4Catalyst=c.id; renderP4CatalystUI(); drawP4Barrier(); };
+    b.onclick=()=>{ p4Catalyst=c.id; renderP4CatalystUI(); };
     grid.appendChild(b);
   });
   const particle=document.getElementById('p4-particle');
   particle.className='p4-particle'; particle.style.left='12%';
   document.getElementById('p4-run-btn').disabled=false;
-  drawP4Barrier();
-  document.getElementById('p4-conc-slider').oninput=(e)=>{
-    p4Conc = +e.target.value;
-    document.getElementById('p4-conc-readout').textContent = p4Conc;
-    drawP4Barrier();
-  };
+  renderP4CatalystUI();
 }
 function renderP4CatalystUI(){
   document.querySelectorAll('#p4-catalyst-grid .choice-btn').forEach((b,i)=>{
     b.classList.toggle('selected', P4_CATALYSTS[i].id===p4Catalyst);
   });
+  const locked = p4Catalyst!=='correct' || p4Solved;
+  document.getElementById('p4-ea-minus').disabled=locked;
+  document.getElementById('p4-ea-plus').disabled=locked;
+  document.getElementById('p4-ea-readout').textContent =
+    p4Catalyst==='correct' ? p4Ea+' kJ/mol' : '—';
+}
+function stepP4Ea(delta){
+  if(p4Catalyst!=='correct' || p4Solved || p4Running) return;
+  p4Ea = Math.min(P4_EA_MAX, Math.max(P4_EA_MIN, p4Ea+delta));
+  document.getElementById('p4-ea-readout').textContent = p4Ea+' kJ/mol';
 }
 function runP4(){
   if(p4Running || p4Solved) return;
@@ -1442,19 +1454,15 @@ function runP4(){
   p4Running=true;
   document.getElementById('p4-run-btn').disabled=true;
   document.getElementById('p4-observe').textContent='';
+  document.getElementById('p4-feedback').textContent='';
+  const success = p4Catalyst==='correct' && Math.abs(p4Ea-P4_TARGET_EA)<=P4_TOLERANCE;
+  const ea = p4Catalyst==='correct' ? p4Ea : (p4Catalyst==='wrong' ? P4_WRONG_EA : P4_E0);
+  const curve=document.getElementById('p4-curve');
+  curve.setAttribute('d', p4CurvePath(ea));
+  curve.setAttribute('stroke', success ? 'var(--green)' : 'var(--amber)');
+  curve.style.opacity='1';
   const particle=document.getElementById('p4-particle');
-  const denatured = p4Catalyst==='correct' && p4Conc>=P4_DENATURE;
-  const success = p4Catalyst==='correct' && p4Conc>=P4_CONC_MIN && p4Conc<=P4_CONC_MAX;
   particle.classList.add('moving');
-  if(denatured){
-    document.getElementById('p4-observe').innerHTML='<span style="color:var(--red)">효소가 변성되었다 — 촉매 기능 상실.</span>';
-    particle.style.left='45%';
-    setTimeout(()=>{
-      particle.classList.remove('moving'); particle.style.left='12%';
-      p4Running=false; document.getElementById('p4-run-btn').disabled=false;
-    }, 1400);
-    return;
-  }
   particle.style.left = success ? '84%' : '45%';
   setTimeout(()=>{
     particle.classList.remove('moving');
@@ -1465,9 +1473,11 @@ function runP4(){
       document.getElementById('p4-feedback').innerHTML='<span style="color:var(--green)">✓ 촉매작용 정상화. 코드 B 첫째 자리 확보: 3</span>';
       setDigit(0,"3"); solvedSet.add(4); checkAllSolved(); saveState(); refreshHotspots();
       document.getElementById('p4-run-btn').disabled=true;
-      document.getElementById('p4-conc-slider').disabled=true;
+      renderP4CatalystUI();
     } else {
-      document.getElementById('p4-observe').innerHTML='<span style="color:var(--red)">반응물이 언덕을 넘지 못하고 되돌아갔다.</span>';
+      document.getElementById('p4-observe').innerHTML = p4Catalyst==='correct'
+        ? '<span style="color:var(--red)">곡선은 거짓말하지 않는다 — 활성화에너지 값을 다시 계산하라.</span>'
+        : '<span style="color:var(--red)">이 촉매로는 반응물이 장벽을 넘지 못한다.</span>';
       particle.classList.add('moving');
       particle.style.left='12%';
       setTimeout(()=>particle.classList.remove('moving'), 500);
@@ -1646,7 +1656,7 @@ function openDecorQuiz(h){
   openModalBase('decor-quiz');
 }
 const hintsAct2=[
-  "반응 다이얼: 무촉매로는 언덕을 못 넘는다. 정답 효소를 고르고 농도를 40~70 사이로 맞춰라. 너무 높으면 변성된다.",
+  "반응 다이얼: 효소는 활성화에너지를 낮추되 촉매 종류마다 낮추는 정도가 다르다. 무촉매값 80 kJ/mol에 카탈레이스의 감소율 45%를 곱한 값을 입력하라.",
   "효소 매처: 활성부위 모양과 정확히 일치하는 기질만 결합된다. 비슷해 보이는 모양(거울상 등)은 함정이다.",
   "온도-pH 콘솔: 효소 활성은 최적 온도·pH 근처에서만 높다. 극단값은 변성을 일으킨다. 게이지 90% 이상에서 확정하라."
 ];
