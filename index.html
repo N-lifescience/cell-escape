@@ -306,6 +306,21 @@
     background:linear-gradient(180deg, rgba(5,6,10,0.35) 0%, rgba(5,6,10,0.85) 100%);}
   .act-intro-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;}
   .act-intro-content .core-orb{margin-bottom:22px;}
+
+  #screen-hub{align-items:center;justify-content:center;text-align:center;overflow:hidden;
+    background:radial-gradient(circle at 50% 30%, rgba(87,230,168,0.06), transparent 45%),
+    linear-gradient(180deg,#0c1120 0%,#05060a 100%);}
+  .hub-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;}
+  .hub-cards{display:flex;gap:14px;margin:8px 0 24px;flex-wrap:wrap;justify-content:center;}
+  .hub-card{width:150px;padding:16px 12px;border:1px solid var(--line);border-radius:6px;
+    background:rgba(20,26,43,0.6);cursor:pointer;transition:all .15s ease;}
+  .hub-card:hover:not(.disabled){border-color:var(--blue);box-shadow:0 0 14px rgba(111,168,255,0.3);}
+  .hub-card.disabled{opacity:0.4;cursor:default;}
+  .hub-card.keyed{border-color:var(--green);box-shadow:0 0 14px rgba(87,230,168,0.3);}
+  .hub-card-eyebrow{font-family:var(--mono);font-size:9.5px;letter-spacing:0.2em;color:var(--cyan);margin-bottom:6px;}
+  .hub-card-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;}
+  .hub-card-status{font-family:var(--mono);font-size:10px;color:var(--text-dim);}
+  .hub-card.keyed .hub-card-status{color:var(--green);}
 </style>
 </head>
 <body>
@@ -333,6 +348,17 @@
         <button class="btn ghost" id="btn-newgame" onclick="newGame()">처음부터</button>
       </div>
       <div class="controls-hint"><span class="key">방향키/WASD</span>이동 · <span class="key">E</span> 또는 <span class="key">Space</span> 상호작용</div>
+    </div>
+
+    <div id="screen-hub" class="screen">
+      <div class="act-intro-bg" id="hub-bg" style="background-image:url('assets/backgrounds/hub-bg.png');"></div>
+      <div class="hub-content">
+        <div class="eyebrow">CELL STATION X-7 · SECTOR CONTROL</div>
+        <h1 class="title-main">구역 선택</h1>
+        <p class="title-sub">정상화할 구역을 선택하라.</p>
+        <div class="hub-cards" id="hub-cards"></div>
+        <button class="btn" id="btn-escape" onclick="attemptEscape()" disabled>탈출</button>
+      </div>
     </div>
 
     <div id="screen-act-intro" class="screen">
@@ -387,12 +413,12 @@
     </div>
 
     <div id="screen-ending" class="screen">
-      <div class="eyebrow">GATE UNLOCKED</div>
+      <div class="eyebrow" id="ending-eyebrow">ALL SECTORS STABLE</div>
       <div class="core-orb" style="background:radial-gradient(circle at 35% 30%,#d9fff0,var(--green) 40%,#1f6b4c 100%);
         box-shadow:0 0 30px rgba(87,230,168,0.55),0 0 70px rgba(87,230,168,0.25);"></div>
-      <h1 class="title-main">대사 제어 구역 통과</h1>
-      <p class="title-sub" id="ending-code" style="font-family:var(--mono);letter-spacing:0.3em;"></p>
-      <p class="title-sub" style="max-width:420px;line-height:1.7;">물질대사가 정상화되며 항상성이 회복되었다.<br>이 구역 너머는 아직 기록되지 않았다.</p>
+      <h1 class="title-main" id="ending-title">항상성 회복</h1>
+      <p class="title-sub" id="ending-sub" style="max-width:420px;line-height:1.7;white-space:pre-line;"></p>
+      <p class="title-sub" id="ending-body" style="max-width:440px;line-height:1.7;"></p>
       <button class="btn ghost" onclick="restart()">처음부터 다시 (프로토타입 리셋)</button>
     </div>
 
@@ -564,7 +590,8 @@
 const SAVE_KEY = 'cellEscapeSave_v1';
 function saveState(){
   localStorage.setItem(SAVE_KEY, JSON.stringify({
-    digits: codeDigits, solved: [...solvedSet], visited: [...visitedSet], icons: [...actIcons], act: currentAct
+    digits: codeDigits, solved: [...solvedSet], visited: [...visitedSet], icons: [...actIcons], act: currentAct,
+    keys: [...actKeys]
   }));
 }
 function loadState(){
@@ -603,7 +630,8 @@ function goToFaded(id){
 }
 const ACT_INTRO = {
   1: { eyebrow:'ACT 1 · 항상성 붕괴', title:'세포 내부 진입', sub:'구성물질, 소기관의 경로, 물질 이동의 원리를 증명하라.', art:'assets/backgrounds/act1-intro.png' },
-  2: { eyebrow:'ACT 2 · 대사 제어 구역', title:'물질대사가 멈춘 곳', sub:'반응 속도, 효소의 특이성, 최적 조건을 되살려라.', art:'assets/backgrounds/act2-intro.png' }
+  2: { eyebrow:'ACT 2 · 대사 제어 구역', title:'물질대사가 멈춘 곳', sub:'반응 속도, 효소의 특이성, 최적 조건을 되살려라.', art:'assets/backgrounds/act2-intro.png' },
+  3: { eyebrow:'ACT 3 · 에너지 코어', title:'에너지 대사의 재개', sub:'ATP 생산 라인을 복구하고 세포 생명력을 되살려라.', art:'assets/backgrounds/act3-intro.png' }
 };
 let actIntroCallback = null;
 function showActIntro(n, onContinue){
@@ -633,6 +661,7 @@ const narrationLinesAct2 = [
   "정상화할 장치는 셋. 반응 속도, 효소의 특이성, 그리고 온도와 pH.",
   "증명해라. 대사가 되살아나면, 다음 통로가 열린다."
 ];
+const NARRATION_MAP = { 1: narrationLinesAct1, 2: narrationLinesAct2 };
 let currentNarration = narrationLinesAct1;
 let pendingActSwitch = null;
 let narrIdx=0;
@@ -647,17 +676,64 @@ function nextNarration(){
   showNarration();
 }
 
+/* ============ hub screen ============ */
+let actKeys = new Set();
+function implementedActs(){ return Object.keys(ACT_HOTSPOTS_MAP).map(Number); }
+function enterAct(n){
+  if(!ACT_HOTSPOTS_MAP[n]) return;
+  showActIntro(n, ()=>{
+    currentNarration = NARRATION_MAP[n] || [];
+    narrIdx = 0;
+    pendingActSwitch = n;
+    if(currentNarration.length){ showNarration(); goToFaded('screen-narration'); }
+    else { switchToAct(n); pendingActSwitch=null; goTo('screen-room'); }
+  });
+}
+function renderHub(){
+  const acts = [1,2,3];
+  document.getElementById('hub-cards').innerHTML = acts.map(n=>{
+    const info = ACT_INTRO[n];
+    const impl = !!ACT_HOTSPOTS_MAP[n];
+    const keyed = actKeys.has(n);
+    const status = !impl ? '준비중' : (keyed ? '키 확보됨' : '미해결');
+    const cls = ['hub-card', !impl && 'disabled', keyed && 'keyed'].filter(Boolean).join(' ');
+    return `<div class="${cls}" ${impl ? `onclick="enterAct(${n})"` : ''}>
+      <div class="hub-card-eyebrow">${info.eyebrow}</div>
+      <div class="hub-card-title">${info.title}</div>
+      <div class="hub-card-status">${status}</div>
+    </div>`;
+  }).join('');
+  const total = implementedActs().length;
+  const ready = total>0 && actKeys.size >= total;
+  const btn = document.getElementById('btn-escape');
+  btn.disabled = !ready;
+  btn.textContent = ready ? '탈출' : `탈출 (${actKeys.size}/${total} 키)`;
+}
+function attemptEscape(){
+  const total = implementedActs().length;
+  if(total===0 || actKeys.size < total) return;
+  updateEndingScreen();
+  clearState();
+  goToFaded('screen-ending');
+}
+function updateEndingScreen(){
+  document.getElementById('ending-sub').textContent =
+    '세포 X-7의 모든 제어 구역이 정상화되었다.\n호메오의 마지막 기록이 저장된다.';
+  document.getElementById('ending-body').textContent =
+    '…이걸로 끝이라 생각했나. 아니, 이제 시작이다.\n표본 X-7은 안정됐지만, 네가 여기 있었다는 기록은 남는다. …수고했다.';
+}
+
 /* ============ title screen ============ */
 function newGame(){
   clearState();
-  currentNarration = narrationLinesAct1;
-  narrIdx = 0;
-  showActIntro(1, ()=>{ showNarration(); goToFaded('screen-narration'); });
+  actKeys.clear();
+  renderHub();
+  goToFaded('screen-hub');
 }
 function continueGame(){
   const save = loadState();
   if(save){
-    if((save.act||1) === 2) switchToAct(2);
+    (save.keys||[]).forEach(k=>actKeys.add(Number(k)));
     save.digits.forEach((d,i)=>{ if(d!==null) setDigit(i, d, true); });
     save.solved.forEach(id=>solvedSet.add(id));
     (save.visited||[]).forEach(id=>visitedSet.add(id));
@@ -666,7 +742,8 @@ function continueGame(){
     checkAllSolved();
     saveState();
   }
-  goTo('screen-room');
+  renderHub();
+  goTo('screen-hub');
 }
 /* ============ character selection ============ */
 const CHAR_KEY = 'cellEscapeChar_v1';
@@ -749,8 +826,7 @@ function openPuzzleHint(id){
   puzzleHintIdx[id] = (stage+1) % PUZZLE_HINTS[id].length;
 }
 function deviceLocked(id){
-  const req = DEVICE_REQUIRES[id];
-  return !!req && !actIcons.has(req);
+  return false; // ponytail: dev-stage — decor-quiz icon gating disabled, icons still collectible as reward
 }
 (function selfCheckDeviceIconMap(){
   const keys = Object.values(DEVICE_REQUIRES);
@@ -1586,16 +1662,10 @@ function openGate(){
 }
 function confirmGate(){
   closeModal('gate');
-  if(currentAct===1){
-    currentNarration = narrationLinesAct2;
-    narrIdx = 0;
-    pendingActSwitch = 2;
-    showActIntro(2, ()=>{ showNarration(); goToFaded('screen-narration'); });
-  } else {
-    clearState();
-    document.getElementById('ending-code').textContent="CODE B · "+codeDigits.join(" · ");
-    goTo('screen-ending');
-  }
+  actKeys.add(currentAct);
+  saveState();
+  renderHub();
+  goToFaded('screen-hub');
 }
 function restart(){ clearState(); location.reload(); }
 
@@ -1684,10 +1754,6 @@ const act2Hotspots = [
     img:'assets/sprites/decor/enzyme-tank1.png', imgX:80.0, imgY:46.0, imgH:22,
     noteTitle:'효소 배양조',
     noteText:'"효소 배양액 순환 정지. 촉매 활성 로그: \'기질과 만나지 못한 채 침전 중.\'"'},
-  {id:'decor-hologram-table1', type:'decor', naturalW:758, naturalH:951,
-    img:'assets/sprites/decor/hologram-table1.png', imgX:50.0, imgY:35.0, imgH:16,
-    noteTitle:'홀로그램 분석대',
-    noteText:'"입체 투영 중단. 마지막 스캔: 활성부위 형상 3종, 미확정."'},
   {id:'decor-metabolic-pipes1', type:'decor', naturalW:902, naturalH:1007,
     img:'assets/sprites/decor/metabolic-pipes1.png', imgX:62.0, imgY:45.0, imgH:12, solid:false,
     noteTitle:'대사 배관',
