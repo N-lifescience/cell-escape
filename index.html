@@ -262,14 +262,10 @@
   .progress-note{font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-top:14px;}
   .p4-energy-wrap{margin-bottom:12px;}
   .p4-graph{display:block;width:100%;height:auto;background:#0c1120;
-    border:1px solid var(--line);border-radius:4px 4px 0 0;}
+    border:1px solid var(--line);border-radius:4px;}
   .p4-axis-label{font-family:var(--mono);font-size:8px;fill:var(--text-dim);}
-  .p4-track{position:relative;height:34px;border:1px solid var(--line);border-top:none;border-radius:0 0 4px 4px;
-    background:#0c1120;display:flex;align-items:center;justify-content:space-between;padding:0 10px;}
-  .p4-track-label{font-family:var(--mono);font-size:10px;color:var(--text-dim);}
-  .p4-particle{position:absolute;left:12%;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;
-    background:var(--cyan);box-shadow:0 0 8px rgba(91,227,238,0.85);}
-  .p4-particle.moving{transition:left 1.4s ease-in-out;}
+  .p4-curve-label{font-family:var(--mono);font-size:9px;fill:var(--text-dim);}
+  .p4-particle{fill:var(--cyan);filter:drop-shadow(0 0 4px rgba(91,227,238,0.85));}
   .p4-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
   .p4-row-label{font-family:var(--mono);font-size:11px;color:var(--text-dim);width:56px;flex:none;}
   .p4-step{font-family:var(--mono);font-size:15px;line-height:1;width:32px;height:30px;flex:none;
@@ -278,19 +274,113 @@
   .p4-ea-readout{font-family:var(--mono);font-size:13px;color:var(--cyan);min-width:82px;text-align:center;}
   .choice-btn.selected{border-color:var(--blue);background:#141d33;box-shadow:0 0 0 1px var(--blue) inset;}
 
-  .p5-shape{display:inline-block;width:28px;height:28px;background:var(--blue);flex:none;vertical-align:middle;}
-  .p5-shape-outline{background:transparent;border:2px solid var(--blue-dim);width:24px;height:24px;}
-  .match-card.matched .p5-shape-outline{border-color:var(--green);}
-  .match-card.selected .p5-shape-outline{border-color:var(--cyan);}
+  .p5-lanes{display:flex;flex-direction:column;gap:12px;margin-bottom:14px;}
+  .p5-lane{display:flex;align-items:center;gap:8px;background:#101728;border:1px solid var(--line);
+    border-radius:8px;padding:12px 10px 20px;transition:border-color .2s ease,background .2s ease;}
+  .p5-lane.solved{border-color:var(--green);background:rgba(87,230,168,0.08);}
+  .p5-lane.lane-error{animation:laneShake .4s ease;}
+  @keyframes laneShake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+  .p5-slot{width:66px;height:66px;flex:none;border:2px dashed var(--blue-dim);border-radius:10px;
+    display:flex;align-items:center;justify-content:center;position:relative;background:rgba(111,168,255,0.04);}
+  .p5-slot.filled{border-style:solid;}
+  .p5-slot-cap{position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--text-dim);
+    font-family:var(--mono);white-space:nowrap;letter-spacing:0.03em;}
+  .p5-arrow{color:var(--text-dim);font-size:15px;flex:none;}
+  .p5-tray{display:flex;flex-wrap:wrap;gap:10px;padding:12px;background:var(--panel-alt);border:1px solid var(--line);
+    border-radius:8px;min-height:82px;margin-bottom:12px;}
+  .p5-token{cursor:grab;user-select:none;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:var(--sans);font-weight:600;text-align:center;color:var(--text);padding:3px;gap:1px;
+    background:#182036;border:1.5px solid var(--blue-dim);border-radius:10px;width:66px;height:66px;box-sizing:border-box;}
+  .p5-token-label{font-size:8.5px;line-height:1.05;letter-spacing:-0.01em;}
+  .p5-glyph{width:38px;height:38px;overflow:visible;flex:none;}
+  .p5-glyph polygon,.p5-glyph circle{fill:currentColor;stroke:none;}
+  .p5-glyph .p5-glyph-line{stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;}
+  .p5-glyph-ghost polygon,.p5-glyph-ghost circle{fill:none;stroke:currentColor;stroke-width:1.3;stroke-dasharray:2 1.6;opacity:0.85;}
+  .p5-glyph-ghost .p5-glyph-line{stroke-dasharray:2 1.6;opacity:0.85;}
+  .p5-token.dragging{position:fixed;z-index:999;pointer-events:none;box-shadow:0 10px 26px rgba(0,0,0,0.55);transform:scale(1.06);}
+  .p5-token.enzyme-token{border-radius:50% 50% 46% 46%/62% 62% 38% 38%;border-color:var(--blue);color:var(--blue);
+    background:rgba(111,168,255,0.08);}
+  .p5-token.mol-carb{border-color:var(--amber);color:var(--amber);}
+  .p5-token.mol-protein{border-color:var(--blue);color:var(--blue);}
+  .p5-token.mol-lipid{border-color:var(--cyan);color:var(--cyan);}
+  .p5-token.locked{opacity:0.9;cursor:default;}
+  .p5-token.just-snap{animation:matchPop .4s ease;}
+  .p5-token.token-shake{animation:chipShake .35s ease;border-color:var(--red)!important;color:var(--red)!important;}
 
+  .p6-graph-block{margin-bottom:14px;}
+  .p6-graph{display:block;width:100%;height:auto;background:#0c1120;
+    border:1px solid var(--line);border-radius:4px;margin-bottom:8px;}
+  .p6-axis-label{font-family:var(--mono);font-size:8px;fill:var(--text-dim);}
+  .p6-tick-label{font-family:var(--mono);font-size:7.5px;fill:var(--text-dim);}
+  .p6-marker{fill:var(--text);transition:cx .1s ease,cy .1s ease;}
+  .p6-marker.fail{fill:var(--red);}
+  .p6-marker.success{fill:var(--green);}
   .p6-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
   .p6-row-label{font-family:var(--mono);font-size:11px;color:var(--text-dim);width:70px;flex:none;}
-  .p6-row input[type=range]{flex:1;}
-  .p6-readout{font-family:var(--mono);font-size:12px;color:var(--cyan);width:36px;text-align:right;}
-  .p6-gauge-wrap{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
-  .p6-gauge{flex:1;height:14px;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#0c1120;}
-  .p6-gauge-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--red),var(--amber),var(--green));transition:width .15s ease;}
-  .p6-gauge-label{font-family:var(--mono);font-size:11px;color:var(--text-dim);width:88px;text-align:right;flex:none;}
+  .p6-step{font-family:var(--mono);font-size:15px;line-height:1;width:32px;height:30px;flex:none;
+    background:transparent;color:var(--blue);border:1px solid var(--blue-dim);border-radius:4px;cursor:pointer;}
+  .p6-step:disabled{opacity:0.35;cursor:default;}
+  .p6-readout{font-family:var(--mono);font-size:13px;color:var(--cyan);min-width:46px;text-align:center;}
+  .p6-react{display:none;margin-top:12px;padding:6px 10px 4px;background:#0c1120;
+    border:1px solid var(--line);border-radius:4px;}
+  .p6-react.playing{display:block;}
+  .p6-react-svg{display:block;width:100%;height:auto;}
+  .p6-react-cap{font-family:var(--mono);font-size:10px;letter-spacing:0.06em;color:var(--text-dim);text-align:center;padding-bottom:3px;}
+  .p6-enz,.p6-sub,.p6-glow,.p6-prod-l,.p6-prod-r{transform-box:fill-box;transform-origin:center;}
+  .p6-enz{transform-origin:50% 100%;fill:rgba(111,168,255,0.16);stroke:var(--blue);stroke-width:1.6;stroke-linejoin:round;}
+  .p6-hex{fill:rgba(255,191,92,0.22);stroke:var(--amber);stroke-width:1.6;stroke-linejoin:round;}
+  .p6-bond{fill:var(--amber);}
+  .p6-prod polygon{fill:rgba(87,230,168,0.22);stroke:var(--green);stroke-width:1.6;stroke-linejoin:round;
+    filter:drop-shadow(0 0 4px rgba(87,230,168,0.6));}
+  .p6-glow{fill:var(--green);opacity:0;filter:blur(7px);}
+  @keyframes p6EnzRise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes p6Clamp{0%{transform:scale(1,1);}45%{transform:scale(1.05,0.92);}100%{transform:scale(1,1);}}
+  @keyframes p6EnzWin{to{stroke:var(--green);fill:rgba(87,230,168,0.14);}}
+  @keyframes p6Dock{0%{opacity:0;transform:translate(-44px,-36px) rotate(-14deg);}
+    30%{opacity:1;}100%{opacity:1;transform:translate(0,0) rotate(0deg);}}
+  @keyframes p6Seat{0%{transform:translateY(0);}45%{transform:translateY(2.5px);}100%{transform:translateY(0);}}
+  @keyframes p6SubFade{0%{opacity:1;}100%{opacity:0;}}
+  @keyframes p6ProdFade{0%{opacity:0;}100%{opacity:1;}}
+  @keyframes p6ProdLeft{0%{transform:translate(0,0) scale(0.9);opacity:1;}
+    35%{opacity:1;}100%{transform:translate(-26px,-30px) scale(1);opacity:0;}}
+  @keyframes p6ProdRight{0%{transform:translate(0,0) scale(0.9);opacity:1;}
+    35%{opacity:1;}100%{transform:translate(26px,-30px) scale(1);opacity:0;}}
+  @keyframes p6Glow{0%{opacity:0;transform:scale(0.7);}45%{opacity:0.55;transform:scale(1);}100%{opacity:0;transform:scale(1.15);}}
+  .p6-react.playing .p6-enz{animation:p6EnzRise .52s ease both, p6Clamp .68s ease .92s, p6EnzWin .8s ease 2s forwards;}
+  .p6-react.playing .p6-sub{animation:p6Dock .88s cubic-bezier(.25,.9,.35,1) .12s both, p6Seat .68s ease .92s, p6SubFade .32s ease 1.48s forwards;}
+  .p6-react.playing .p6-glow{animation:p6Glow .16s ease 1s both;}
+  .p6-react.playing .p6-prod{animation:p6ProdFade .4s ease 1.52s both;}
+  .p6-react.playing .p6-prod-l{animation:p6ProdLeft .124s ease-out 1.68s both;}
+  .p6-react.playing .p6-prod-r{animation:p6ProdRight .124s ease-out 1.68s both;}
+  .p6-react.playing .p6-react-cap{animation:p6ProdFade .6s ease 1.68s both;}
+
+  .stage-block{display:none;}
+  .stage-block.active{display:block;}
+  .stage-trail{font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-bottom:10px;}
+  .puzzle-ref-img{width:100%;border-radius:4px;border:1px solid var(--line);margin-bottom:10px;opacity:0.92;display:block;}
+  .card-tray{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  .card-tray .choice-btn{flex:0 0 auto;min-width:104px;text-align:center;}
+  .card-tray .choice-btn.used{opacity:0.25;pointer-events:none;}
+  .slot-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:flex-start;}
+  .slot-box{min-width:92px;min-height:48px;border:2px dashed var(--blue-dim);border-radius:8px;padding:6px 8px;
+    font-family:var(--mono);font-size:11px;color:var(--text-dim);cursor:pointer;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;gap:2px;}
+  .slot-box .slot-cap{font-size:9px;color:var(--text-dim);}
+  .slot-box.filled{border-style:solid;border-color:var(--blue);color:var(--text);}
+  .slot-box.picked{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset;}
+  .site-row{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:4px;}
+  .site-chip{font-family:var(--mono);font-size:9px;padding:2px 5px;border-radius:3px;border:1px solid var(--line);
+    background:transparent;color:var(--text-dim);cursor:pointer;}
+  .site-chip.selected{border-color:var(--amber);color:var(--amber);}
+  .pipe-line{margin-bottom:16px;}
+  .pipe-line-label{font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-bottom:6px;}
+  .pipe-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .toggle-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+  .toggle-row .choice-grid{margin-bottom:0;flex:1;min-width:180px;}
+  .p9-zone{fill:rgba(111,168,255,0.05);stroke:var(--line);stroke-width:1;cursor:pointer;transition:fill .15s ease;}
+  .p9-zone:hover{fill:rgba(111,168,255,0.14);}
+  .p9-zone.picked{stroke:var(--amber);stroke-width:2;}
+  .p9-zone-label{font-family:var(--mono);font-size:7.5px;fill:var(--text-dim);pointer-events:none;}
 
   #screen-ending{align-items:center;justify-content:center;text-align:center;
     background:radial-gradient(circle at 50% 40%, rgba(87,230,168,0.10), transparent 55%), #06090f;}
@@ -337,12 +427,12 @@
       <p class="title-sub">항상성 붕괴</p>
       <div class="char-select" id="char-select">
         <div class="char-option" data-char="female" onclick="setChar('female')">
-          <img src="assets/sprites/frames/down_idle.png" alt="">
-          <span>여성</span>
+          <img src="assets/sprites/frames/down_idle.webp" alt="">
+          <span>샬럿</span>
         </div>
         <div class="char-option" data-char="male" onclick="setChar('male')">
-          <img src="assets/sprites/frames_male/down_idle.png" alt="">
-          <span>남성</span>
+          <img src="assets/sprites/frames_male/down_idle.webp" alt="">
+          <span>올리버</span>
         </div>
       </div>
       <div class="title-actions">
@@ -353,7 +443,7 @@
     </div>
 
     <div id="screen-hub" class="screen">
-      <div class="act-intro-bg" id="hub-bg" style="background-image:url('assets/backgrounds/hub-bg.png');"></div>
+      <div class="act-intro-bg" id="hub-bg" style="background-image:url('assets/backgrounds/hub-bg.webp');"></div>
       <div class="hub-content">
         <div class="eyebrow">CELL STATION X-7 · SECTOR CONTROL</div>
         <h1 class="title-main">구역 선택</h1>
@@ -397,9 +487,9 @@
         <div class="icon-tray" id="icon-tray"></div>
       </div>
       <div class="room-stage">
-        <div class="room-viewport" id="room-viewport" style="background-image:url('assets/backgrounds/act1-clean-plate.png');">
+        <div class="room-viewport" id="room-viewport" style="background-image:url('assets/backgrounds/act1-clean-plate.webp');">
           <!-- hotspots injected by JS -->
-          <img class="player" id="player" src="assets/sprites/frames/down_idle.png" alt="">
+          <img class="player" id="player" src="assets/sprites/frames/down_idle.webp" alt="">
           <div class="interact-hint" id="interact-hint" style="display:none;">E</div>
           <canvas id="grid-overlay" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;z-index:9500;"></canvas>
         </div>
@@ -421,7 +511,7 @@
       <h1 class="title-main" id="ending-title">항상성 회복</h1>
       <p class="title-sub" id="ending-sub" style="max-width:420px;line-height:1.7;white-space:pre-line;"></p>
       <p class="title-sub" id="ending-body" style="max-width:440px;line-height:1.7;"></p>
-      <button class="btn ghost" onclick="restart()">처음부터 다시 (프로토타입 리셋)</button>
+      <button class="btn ghost" onclick="restart()">처음부터 다시</button>
     </div>
 
     <div class="modal-overlay" id="modal-1"><div class="modal">
@@ -497,21 +587,19 @@
     <div class="modal-overlay" id="modal-4"><div class="modal">
       <button class="modal-close" onclick="closeModal(4)">✕</button>
       <h3>반응 다이얼</h3><div class="modal-sub">PUZZLE 4 · 활성화 에너지와 촉매작용</div>
-      <div class="clue-box">코어 AI 진단: 무촉매 활성화에너지 80 kJ/mol. 카탈레이스 활성 시 이를 45%로 낮춘다.</div>
+      <div class="clue-box">기본 활성화에너지는 [80 kJ/mol]이다.<br>카탈레이스는 이를 45%로 낮춘다.<br>반응이 일어나도록 알맞은 촉매와 값을 입력하라.</div>
       <div class="p4-energy-wrap">
-        <svg class="p4-graph" viewBox="0 0 300 130" aria-hidden="true">
+        <svg class="p4-graph" viewBox="0 0 300 145" aria-hidden="true">
           <line x1="10" y1="8" x2="10" y2="124" stroke="var(--line)"/>
           <line x1="10" y1="124" x2="292" y2="124" stroke="var(--line)"/>
           <text class="p4-axis-label" x="14" y="15">에너지</text>
-          <text class="p4-axis-label" x="240" y="120">반응 진행</text>
+          <text class="p4-axis-label" x="232" y="138">반응 진행</text>
           <path id="p4-ref-curve" fill="none" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.4"/>
           <path id="p4-curve" fill="none" stroke="var(--amber)" stroke-width="2.5" opacity="0"/>
+          <text class="p4-curve-label" x="14" y="88">반응물</text>
+          <text class="p4-curve-label" x="288" y="110" text-anchor="end">생성물</text>
+          <circle class="p4-particle" id="p4-particle" r="4.5" cx="10" cy="95"/>
         </svg>
-        <div class="p4-track">
-          <span class="p4-track-label">반응물</span>
-          <div class="p4-particle" id="p4-particle"></div>
-          <span class="p4-track-label">생성물</span>
-        </div>
       </div>
       <div class="p4-row">
         <span class="p4-row-label">촉매</span>
@@ -532,10 +620,10 @@
 
     <div class="modal-overlay" id="modal-5"><div class="modal">
       <button class="modal-close" onclick="closeModal(5)">✕</button>
-      <h3>효소 매처</h3><div class="modal-sub">PUZZLE 5 · 효소-기질 특이성</div>
-      <div class="clue-box">활성부위를 클릭한 뒤, 모양이 정확히 맞는 기질을 선택하라 — 자물쇠-열쇠 모델처럼 하나의 기질만 들어맞는다.</div>
-      <div class="match-clues" id="p5-sites"></div>
-      <div class="match-answers" id="p5-substrates"></div>
+      <h3>효소 조립대</h3><div class="modal-sub">PUZZLE 5 · 효소-기질 특이성</div>
+      <div class="clue-box">아래 조각을 끌어다 반응 레인에 놓아라.</br>효소·기질·생성물이 같은 반응에 속하는 것이어야 한다.</br> 하나라도 어긋나면 조각 전부가 트레이로 되돌아간다.</div>
+      <div class="p5-lanes" id="p5-lanes"></div>
+      <div class="p5-tray" id="p5-tray"></div>
       <div class="feedback" id="p5-feedback"></div>
       <div class="progress-note" id="p5-progress"></div>
     </div></div>
@@ -543,26 +631,266 @@
     <div class="modal-overlay" id="modal-6"><div class="modal">
       <button class="modal-close" onclick="closeModal(6)">✕</button>
       <h3>온도-pH 콘솔</h3><div class="modal-sub">PUZZLE 6 · 최적 온도와 pH</div>
-      <div class="clue-box">효소 활성은 온도·pH에 따라 종 모양 곡선을 그린다. 두 슬라이더를 조절해 활성도를 최대로 끌어올린 뒤 확정하라.</div>
-      <div class="p6-row">
-        <span class="p6-row-label">온도 (℃)</span>
-        <input type="range" id="p6-temp-slider" min="0" max="100" value="20">
-        <span class="p6-readout" id="p6-temp-readout">20</span>
+      <div class="clue-box">아래 두 그래프는 이 효소의 온도별·pH별 반응속도다. 각 그래프에서 반응속도가 가장 높은 지점(정점)의 온도·pH 값을 눈금에서 읽어라. 스테퍼로 그 값을 맞춘 뒤 실행해 확인하라.</div>
+
+      <div class="p6-graph-block">
+        <svg class="p6-graph" viewBox="0 0 300 140" aria-hidden="true">
+          <line x1="10" y1="8" x2="10" y2="100" stroke="var(--line)"/>
+          <line x1="10" y1="100" x2="292" y2="100" stroke="var(--line)"/>
+          <text class="p6-axis-label" x="14" y="16">반응속도</text>
+          <g class="p6-ticks">
+            <line x1="10.0" y1="100" x2="10.0" y2="104" stroke="var(--line)"/><text class="p6-tick-label" x="10.0" y="114" text-anchor="middle">0</text>
+            <line x1="66.4" y1="100" x2="66.4" y2="104" stroke="var(--line)"/><text class="p6-tick-label" x="66.4" y="114" text-anchor="middle">10</text>
+            <line x1="122.8" y1="100" x2="122.8" y2="104" stroke="var(--line)"/><text class="p6-tick-label" x="122.8" y="114" text-anchor="middle">20</text>
+            <line x1="179.2" y1="100" x2="179.2" y2="104" stroke="var(--line)"/><text class="p6-tick-label" x="179.2" y="114" text-anchor="middle">30</text>
+            <line x1="235.6" y1="100" x2="235.6" y2="104" stroke="var(--line)"/><text class="p6-tick-label" x="235.6" y="114" text-anchor="middle">40</text>
+            <line x1="292.0" y1="100" x2="292.0" y2="104" stroke="var(--line)"/><text class="p6-tick-label" x="292.0" y="114" text-anchor="middle">50</text>
+          </g>
+          <text class="p6-axis-label" x="240" y="134">온도(℃)</text>
+          <path id="p6-temp-curve" fill="none" stroke="var(--amber)" stroke-width="2" opacity="0.8"/>
+          <circle class="p6-marker" id="p6-temp-marker" r="4.5" cx="-10" cy="-10"/>
+        </svg>
+        <div class="p6-row">
+          <span class="p6-row-label">온도</span>
+          <button class="p6-step" id="p6-temp-minus" onclick="stepP6Temp(-1)">−</button>
+          <span class="p6-readout" id="p6-temp-readout">20℃</span>
+          <button class="p6-step" id="p6-temp-plus" onclick="stepP6Temp(1)">+</button>
+        </div>
       </div>
-      <div class="p6-row">
-        <span class="p6-row-label">pH</span>
-        <input type="range" id="p6-ph-slider" min="0" max="140" value="70">
-        <span class="p6-readout" id="p6-ph-readout">7.0</span>
+
+      <div class="p6-graph-block">
+        <svg class="p6-graph" viewBox="0 0 300 140" aria-hidden="true">
+          <line x1="10" y1="8" x2="10" y2="100" stroke="var(--line)"/>
+          <line x1="10" y1="100" x2="292" y2="100" stroke="var(--line)"/>
+          <text class="p6-axis-label" x="14" y="16">반응속도</text>
+          <g class="p6-ticks">
+            <line x1="10.0" y1="100" x2="10.0" y2="104" stroke="var(--line)"/><text class="p6-tick-label" x="10.0" y="114" text-anchor="middle">0</text>
+            <line x1="50.3" y1="100" x2="50.3" y2="104" stroke="var(--line)"/><text class="p6-tick-label" x="50.3" y="114" text-anchor="middle">2</text>
+            <line x1="90.6" y1="100" x2="90.6" y2="104" stroke="var(--line)"/><text class="p6-tick-label" x="90.6" y="114" text-anchor="middle">4</text>
+            <line x1="130.9" y1="100" x2="130.9" y2="104" stroke="var(--line)"/><text class="p6-tick-label" x="130.9" y="114" text-anchor="middle">6</text>
+            <line x1="171.1" y1="100" x2="171.1" y2="104" stroke="var(--line)"/><text class="p6-tick-label" x="171.1" y="114" text-anchor="middle">8</text>
+            <line x1="211.4" y1="100" x2="211.4" y2="104" stroke="var(--line)"/><text class="p6-tick-label" x="211.4" y="114" text-anchor="middle">10</text>
+            <line x1="251.7" y1="100" x2="251.7" y2="104" stroke="var(--line)"/><text class="p6-tick-label" x="251.7" y="114" text-anchor="middle">12</text>
+            <line x1="292.0" y1="100" x2="292.0" y2="104" stroke="var(--line)"/><text class="p6-tick-label" x="292.0" y="114" text-anchor="middle">14</text>
+          </g>
+          <text class="p6-axis-label" x="270" y="134">pH</text>
+          <path id="p6-ph-curve" fill="none" stroke="var(--cyan)" stroke-width="2" opacity="0.8"/>
+          <circle class="p6-marker" id="p6-ph-marker" r="4.5" cx="-10" cy="-10"/>
+        </svg>
+        <div class="p6-row">
+          <span class="p6-row-label">pH</span>
+          <button class="p6-step" id="p6-ph-minus" onclick="stepP6Ph(-1)">−</button>
+          <span class="p6-readout" id="p6-ph-readout">7.0</span>
+          <button class="p6-step" id="p6-ph-plus" onclick="stepP6Ph(1)">+</button>
+        </div>
       </div>
-      <div class="p6-gauge-wrap">
-        <div class="p6-gauge"><div class="p6-gauge-fill" id="p6-gauge-fill"></div></div>
-        <span class="p6-gauge-label" id="p6-gauge-label">활성도 0%</span>
-      </div>
-      <div class="feedback" id="p6-warn"></div>
+
+      <div class="feedback" id="p6-observe"></div>
       <div class="osmo-run-row">
-        <button class="btn ghost" id="p6-confirm-btn" onclick="checkP6()" disabled>확정</button>
+        <button class="btn ghost" id="p6-run-btn" onclick="runP6()">실행</button>
         <div class="feedback" id="p6-feedback"></div>
       </div>
+
+      <div class="p6-react" id="p6-react" aria-hidden="true">
+        <svg class="p6-react-svg" viewBox="0 0 300 96">
+          <ellipse class="p6-glow" cx="150" cy="56" rx="32" ry="15"/>
+          <path class="p6-enz" d="M122 40 C 104 40 94 51 94 64 C 94 79 118 88 150 88 C 182 88 206 79 206 64 C 206 51 196 40 178 40 L172 54 L167 62.66 L157 62.66 L152 54 L150 48 L148 54 L143 62.66 L133 62.66 L128 54 Z"/>
+          <g class="p6-sub">
+            <rect class="p6-bond" x="147.5" y="52.5" width="5" height="3" rx="1.2"/>
+            <polygon class="p6-hex" transform="translate(138 54)" points="10,0 5,8.66 -5,8.66 -10,0 -5,-8.66 5,-8.66"/>
+            <polygon class="p6-hex" transform="translate(162 54)" points="10,0 5,8.66 -5,8.66 -10,0 -5,-8.66 5,-8.66"/>
+          </g>
+          <g class="p6-prod">
+            <g class="p6-prod-l"><polygon transform="translate(138 54)" points="8.5,0 4.25,7.36 -4.25,7.36 -8.5,0 -4.25,-7.36 4.25,-7.36"/></g>
+            <g class="p6-prod-r"><polygon transform="translate(162 54)" points="0,-9 8.56,-2.78 5.29,7.28 -5.29,7.28 -8.56,-2.78"/></g>
+          </g>
+        </svg>
+        <div class="p6-react-cap">효소–기질 복합체 형성 → 생성물 방출</div>
+      </div>
+    </div></div>
+
+    <div class="modal-overlay" id="modal-7"><div class="modal">
+      <button class="modal-close" onclick="closeModal(7)">✕</button>
+      <h3>세포호흡 컨베이어</h3><div class="modal-sub">PUZZLE 7 · 세포호흡의 단계와 ATP 생산</div>
+      <img class="puzzle-ref-img" src="assets/sprites/puzzles/respiration-diagram.webp" alt="">
+      <div class="stage-trail" id="p7-trail">1단 · 공정 배열</div>
+
+      <div class="stage-block" id="p7-stage-1">
+        <div class="clue-box">카드를 순서대로 슬롯에 배치하라(슬롯 순서=반응 순서).<br>각 슬롯 아래 장소 칩(세포질/바탕질/내막)도 함께 지정해야 한다.<br>4개 다 채워야 확정 가능.</div>
+        <div class="card-tray" id="p7-tray"></div>
+        <div class="slot-row" id="p7-slots"></div>
+        <div class="osmo-run-row">
+          <button class="btn ghost" onclick="checkP7Stage1()">배열 확정</button>
+          <div class="feedback" id="p7-feedback-1"></div>
+        </div>
+      </div>
+
+      <div class="stage-block" id="p7-stage-2">
+        <div class="clue-box">포도당 1분자 완전 분해 기준으로 NADH·FADH₂·CO₂·기질수준 인산화 ATP 총량을 스테퍼로 맞춰라.<br>여기서 ATP는 기질수준 인산화 순생산량만(산화적 인산화 몫은 3단에서 계산).<br>4항목 모두 일치해야 확정 가능.</div>
+        <div id="p7-steppers-2"></div>
+        <div class="osmo-run-row">
+          <button class="btn ghost" onclick="checkP7Stage2()">집계 확정</button>
+          <div class="feedback" id="p7-feedback-2"></div>
+        </div>
+      </div>
+
+      <div class="stage-block" id="p7-stage-3">
+        <div class="clue-box">환산율 — NADH×2.5, FADH₂×1.5(ATP).<br>2단 집계값에 환산율을 적용해 총 ATP(정수)를 스테퍼로 입력 후 '코어 가동'.<br>조작 중엔 그래프가 반응하지 않는다 — 버튼을 눌러야 판정.</div>
+        <div class="p4-row">
+          <span class="p4-row-label">예상 ATP</span>
+          <button class="p4-step" onclick="stepP7Atp(-1)">−</button>
+          <span class="p4-ea-readout" id="p7-atp-readout">0</span>
+          <button class="p4-step" onclick="stepP7Atp(1)">+</button>
+        </div>
+        <div class="osmo-run-row">
+          <button class="btn ghost" onclick="runP7Core()">코어 가동</button>
+          <div class="feedback" id="p7-observe-3"></div>
+        </div>
+        <div class="feedback" id="p7-feedback-3"></div>
+      </div>
+
+      <div class="puzzle-hint-row">
+        <button class="btn ghost" id="phint-btn-7" style="padding:6px 14px;font-size:11px;" onclick="openPuzzleHint(7)" disabled>힌트 보기</button>
+        <span class="puzzle-hint-idx" id="phint-idx-7"></span>
+      </div>
+      <div class="clue-box puzzle-hint-box" id="phint-7" style="display:none;"></div>
+    </div></div>
+
+    <div class="modal-overlay" id="modal-8"><div class="modal">
+      <button class="modal-close" onclick="closeModal(8)">✕</button>
+      <h3>발효 밸브</h3><div class="modal-sub">PUZZLE 8 · 발효와 무산소 호흡</div>
+      <img class="puzzle-ref-img" src="assets/sprites/puzzles/fermentation-diagram.webp" alt="">
+      <div class="stage-trail" id="p8-trail">1단 · 경로 배관</div>
+
+      <div class="stage-block" id="p8-stage-1">
+        <div class="clue-box">근육세포·효모 두 라인의 빈 슬롯을 물질 카드로 채워라(첫 단계 '포도당→피루브산'은 이미 채워짐).<br>빈 슬롯 클릭→카드 선택. 두 라인 다 채워야 확정 가능.</div>
+        <div id="p8-lines-1"></div>
+        <div class="card-tray" id="p8-tray-1" style="display:none;"></div>
+        <div class="osmo-run-row">
+          <button class="btn ghost" onclick="checkP8Stage1()">배관 확정</button>
+          <div class="feedback" id="p8-feedback-1"></div>
+        </div>
+      </div>
+
+      <div class="stage-block" id="p8-stage-2">
+        <div class="clue-box">각 라인의 CO₂ 배출 밸브(닫힘/열림)를 선택하고,<br>NADH가 산화되어 NAD⁺가 재생되는 반응을 화살표 중 하나씩 지정하라.<br>두 라인 모두 마쳐야 확정 가능.</div>
+        <div id="p8-vent-2"></div>
+        <div id="p8-regen-2"></div>
+        <div class="osmo-run-row">
+          <button class="btn ghost" onclick="checkP8Stage2()">회로 확정</button>
+          <div class="feedback" id="p8-feedback-2"></div>
+        </div>
+      </div>
+
+      <div class="stage-block" id="p8-stage-3">
+        <div class="clue-box">포도당 1분자당 ATP 순생산량(정수)을 스테퍼로 맞춘 뒤 '밸브 개방'을 눌러라.<br>발효 반응(젖산·에탄올 생성) 자체는 ATP를 만들지 않는다.</div>
+        <div class="p4-row">
+          <span class="p4-row-label">순생산 ATP</span>
+          <button class="p4-step" onclick="stepP8Atp(-1)">−</button>
+          <span class="p4-ea-readout" id="p8-atp-readout">0</span>
+          <button class="p4-step" onclick="stepP8Atp(1)">+</button>
+        </div>
+        <div class="osmo-run-row">
+          <button class="btn ghost" onclick="runP8Valve()">밸브 개방</button>
+          <div class="feedback" id="p8-observe-3"></div>
+        </div>
+        <div class="feedback" id="p8-feedback-3"></div>
+      </div>
+
+      <div class="puzzle-hint-row">
+        <button class="btn ghost" id="phint-btn-8" style="padding:6px 14px;font-size:11px;" onclick="openPuzzleHint(8)" disabled>힌트 보기</button>
+        <span class="puzzle-hint-idx" id="phint-idx-8"></span>
+      </div>
+      <div class="clue-box puzzle-hint-box" id="phint-8" style="display:none;"></div>
+    </div></div>
+
+    <div class="modal-overlay" id="modal-9"><div class="modal">
+      <button class="modal-close" onclick="closeModal(9)">✕</button>
+      <h3>광합성 콘솔</h3><div class="modal-sub">PUZZLE 9 · 광합성의 장소와 산출</div>
+      <img class="puzzle-ref-img" src="assets/sprites/puzzles/photosynthesis-diagram.webp" alt="">
+      <div class="stage-trail" id="p9-trail">1단 · 엽록체 좌표 교정</div>
+
+      <div class="stage-block" id="p9-stage-1">
+        <div class="clue-box">라벨을 클릭한 뒤 아래 단면도에서 구획을 클릭해 배치하라<br>(바깥=스트로마, 사각 테두리=타이라코이드 막, 그 안쪽=내부).<br>재배치 가능. 라벨 4개 다 배치해야 확정 가능.</div>
+        <div class="card-tray" id="p9-tray-1"></div>
+        <svg class="p6-graph" viewBox="0 0 300 180" style="height:180px;" aria-hidden="false">
+          <rect id="p9-zone-stroma" class="p9-zone" x="4" y="4" width="292" height="172" rx="10" onclick="onP9ZoneClick('stroma')"/>
+          <rect id="p9-zone-thylakoid-membrane" class="p9-zone" x="95" y="35" width="110" height="110" rx="14" onclick="onP9ZoneClick('thylakoid-membrane')"/>
+          <rect id="p9-zone-thylakoid-lumen" class="p9-zone" x="118" y="58" width="64" height="64" rx="10" onclick="onP9ZoneClick('thylakoid-lumen')"/>
+          <text class="p9-zone-label" x="30" y="18">스트로마</text>
+          <text class="p9-zone-label" x="150" y="28" text-anchor="middle">타이라코이드 막</text>
+          <text class="p9-zone-label" x="150" y="93" text-anchor="middle">내부</text>
+        </svg>
+        <div class="osmo-run-row">
+          <button class="btn ghost" onclick="checkP9Stage1()">좌표 확정</button>
+          <div class="feedback" id="p9-feedback-1"></div>
+        </div>
+      </div>
+
+      <div class="stage-block" id="p9-stage-2">
+        <div class="clue-box">카드(물질)를 슬롯 3개(탄소 고정 직후/환원 산물/재생 산물)에 배치하라.<br>아래 그래프는 CO₂ 차단 후(점선 오른쪽) 두 물질의 변화이다.<br>곡선 X/Z가 RuBP/3PG 중 무엇인지, 차단 구간(㉠/㉡)과 그 근거를 각각 선택하라.<br> 넷 다 채워야 확정 가능.</div>
+        <div class="card-tray" id="p9-cycle-tray"></div>
+        <div class="slot-row" id="p9-cycle-slots"></div>
+        <svg class="p6-graph" viewBox="0 0 300 140" aria-hidden="true">
+          <line x1="10" y1="8" x2="10" y2="120" stroke="var(--line)"/>
+          <line x1="10" y1="120" x2="292" y2="120" stroke="var(--line)"/>
+          <line x1="150" y1="8" x2="150" y2="120" stroke="var(--line)" stroke-dasharray="3 3" opacity="0.5"/>
+          <text class="p6-tick-label" x="150" y="133" text-anchor="middle">공급 조건 변경 시점</text>
+          <text class="p6-tick-label" x="55" y="15" text-anchor="middle">㉠</text>
+          <text class="p6-tick-label" x="245" y="15" text-anchor="middle">㉡</text>
+          <path d="M10 32 L150 32 L170 92 L292 92" fill="none" stroke="var(--amber)" stroke-width="2"/>
+          <path d="M10 95 L150 95 L162 20 L180 55 L292 55" fill="none" stroke="var(--cyan)" stroke-width="2"/>
+          <text class="p6-axis-label" x="14" y="26" fill="var(--amber)">X</text>
+          <text class="p6-axis-label" x="14" y="90" fill="var(--cyan)">Z</text>
+        </svg>
+        <div id="p9-curve-assign"></div>
+        <div id="p9-section-reason"></div>
+        <div class="osmo-run-row">
+          <button class="btn ghost" onclick="checkP9Stage2()">회로 확정</button>
+          <div class="feedback" id="p9-feedback-2"></div>
+        </div>
+      </div>
+
+      <div class="stage-block" id="p9-stage-3">
+        <div class="clue-box">그래프의 두 곡선(총광합성량/호흡량) 눈금을 읽어라.<br>순광합성량 = 총광합성량 − 호흡량.<br>그 값이 최대인 온도와 그때의 순광합성량을 스테퍼로 맞춘 뒤<br> '코어 가동' 버튼을 눌러야 판정된다.</div>
+        <svg class="p6-graph" viewBox="0 0 300 145" aria-hidden="true">
+          <g id="p9-grid"></g>
+          <line x1="10" y1="8" x2="10" y2="120" stroke="var(--line)"/>
+          <line x1="10" y1="120" x2="292" y2="120" stroke="var(--line)"/>
+          <text class="p6-axis-label" x="14" y="16">상댓값</text>
+          <text class="p6-axis-label" x="250" y="134">온도(℃)</text>
+          <text class="p6-axis-label" x="60" y="30" fill="var(--amber)">총광합성량</text>
+          <text class="p6-axis-label" x="200" y="112" fill="var(--cyan)">호흡량</text>
+          <path id="p9-gross-curve" fill="none" stroke="var(--amber)" stroke-width="2"/>
+          <path id="p9-resp-curve" fill="none" stroke="var(--cyan)" stroke-width="2"/>
+          <line id="p9-guide-line" x1="-10" y1="8" x2="-10" y2="120" stroke="var(--text-dim)" stroke-dasharray="3 3" opacity="0"/>
+          <circle id="p9-gross-marker" r="4" cx="-10" cy="-10" fill="var(--amber)"/>
+          <circle id="p9-resp-marker" r="4" cx="-10" cy="-10" fill="var(--cyan)"/>
+        </svg>
+        <div class="p4-row">
+          <span class="p4-row-label">온도</span>
+          <button class="p4-step" onclick="stepP9Temp(-1)">−</button>
+          <span class="p4-ea-readout" id="p9-temp-readout">5℃</span>
+          <button class="p4-step" onclick="stepP9Temp(1)">+</button>
+        </div>
+        <div class="p4-row">
+          <span class="p4-row-label">순광합성량</span>
+          <button class="p4-step" onclick="stepP9Net(-1)">−</button>
+          <span class="p4-ea-readout" id="p9-net-readout">0</span>
+          <button class="p4-step" onclick="stepP9Net(1)">+</button>
+        </div>
+        <div class="osmo-run-row">
+          <button class="btn ghost" onclick="runP9Core()">코어 가동</button>
+          <div class="feedback" id="p9-observe-3"></div>
+        </div>
+        <div class="feedback" id="p9-feedback-3"></div>
+      </div>
+
+      <div class="puzzle-hint-row">
+        <button class="btn ghost" id="phint-btn-9" style="padding:6px 14px;font-size:11px;" onclick="openPuzzleHint(9)" disabled>힌트 보기</button>
+        <span class="puzzle-hint-idx" id="phint-idx-9"></span>
+      </div>
+      <div class="clue-box puzzle-hint-box" id="phint-9" style="display:none;"></div>
     </div></div>
 
     <div class="modal-overlay" id="modal-decor-quiz"><div class="modal" style="max-width:440px;">
@@ -596,6 +924,11 @@
 </div>
 
 <script>
+/* ============ dev-only gating ============ */
+// 좌표 에디터(P/G/F키)는 개발용 도구라 일반 플레이어에게 노출되면 안 됨.
+// ?dev=1 쿼리가 있을 때만 진입 가능하게 P키 리스너에서 막는다.
+const DEV_MODE = new URLSearchParams(location.search).get('dev') === '1';
+
 /* ============ save / load ============ */
 const SAVE_KEY = 'cellEscapeSave_v1';
 function saveState(){
@@ -639,9 +972,9 @@ function goToFaded(id){
   }
 }
 const ACT_INTRO = {
-  1: { eyebrow:'ACT 1 · 항상성 붕괴', title:'세포 내부 진입', sub:'구성물질, 소기관의 경로, 물질 이동의 원리를 증명하라.', art:'assets/backgrounds/act1-intro.png' },
-  2: { eyebrow:'ACT 2 · 대사 제어 구역', title:'물질대사가 멈춘 곳', sub:'반응 속도, 효소의 특이성, 최적 조건을 되살려라.', art:'assets/backgrounds/act2-intro.png' },
-  3: { eyebrow:'ACT 3 · 에너지 코어', title:'에너지 대사의 재개', sub:'ATP 생산 라인을 복구하고 세포 생명력을 되살려라.', art:'assets/backgrounds/act3-intro.png' }
+  1: { eyebrow:'ACT 1 · 항상성 붕괴', title:'세포 내부 진입', sub:'구성물질, 소기관의 경로, 물질 이동의 원리를 증명하라.', art:'assets/backgrounds/act1-intro.webp' },
+  2: { eyebrow:'ACT 2 · 대사 제어 구역', title:'물질대사가 멈춘 곳', sub:'반응 속도, 효소의 특이성, 최적 조건을 되살려라.', art:'assets/backgrounds/act2-intro.webp' },
+  3: { eyebrow:'ACT 3 · 에너지 코어', title:'에너지 대사의 재개', sub:'ATP 생산 라인을 복구하고 세포 생명력을 되살려라.', art:'assets/backgrounds/act3-intro.webp' }
 };
 let actIntroCallback = null;
 function showActIntro(n, onContinue){
@@ -671,7 +1004,14 @@ const narrationLinesAct2 = [
   "정상화할 장치는 셋. 반응 속도, 효소의 특이성, 그리고 온도와 pH.",
   "증명해라. 대사가 되살아나면, 다음 통로가 열린다."
 ];
-const NARRATION_MAP = { 1: narrationLinesAct1, 2: narrationLinesAct2 };
+const narrationLinesAct3 = [
+  "…ATP 생산 라인 정지. 세포호흡, 발효, 광합성 경로 전부 응답 없음. 에너지 코어 출력 0%.",
+  "여기는 에너지 코어다. 세포가 살아 움직이려면 이 구역부터 다시 돌아가야 한다.",
+  "정상화할 장치는 셋. 세포호흡의 산화적 인산화, 무산소 발효, 그리고 광합성.",
+  "세포호흡에서 나온 CO₂는 버려지지 않는다 — 광합성 코어가 그것을 다시 원료로 받아들인다.",
+  "증명해라. 에너지 순환이 되살아나면, 마지막 통로가 열린다."
+];
+const NARRATION_MAP = { 1: narrationLinesAct1, 2: narrationLinesAct2, 3: narrationLinesAct3 };
 let currentNarration = narrationLinesAct1;
 let pendingActSwitch = null;
 let narrIdx=0;
@@ -779,10 +1119,16 @@ function setChar(c){
 let codeDigits=[null,null,null];
 let visitedSet = new Set();
 let actIcons = new Set();
-const ACT1_ICONS = {
-  cytosol:  {label:'생물체 구성물질', img:'assets/sprites/decor/cytosol-fluid-tank.png'},
-  ribosome: {label:'리보솜 생성물', img:'assets/sprites/decor/ribosome-terminal.png'},
-  membrane: {label:'세포막 성분', img:'assets/sprites/decor/cell-membrane-sensor.png'}
+const ICON_REGISTRY = {
+  cytosol:  {label:'생물체 구성물질', img:'assets/sprites/decor/cytosol-fluid-tank.webp'},
+  ribosome: {label:'리보솜 생성물', img:'assets/sprites/decor/ribosome-terminal.webp'},
+  membrane: {label:'세포막 성분', img:'assets/sprites/decor/cell-membrane-sensor.webp'},
+  enzymeCore: {label:'효소의 주성분', img:'assets/sprites/decor/enzyme-tank1.webp'},
+  catalyst:   {label:'촉매작용 원리', img:'assets/sprites/decor/plasma-centrifuge1.webp'},
+  thermoph:   {label:'효소의 변성', img:'assets/sprites/decor/specimen-pod1.webp'},
+  electronChain: {label:'최종 전자 수용체', img:'assets/sprites/decor/nadh-battery.webp'},
+  fermentation:  {label:'발효의 종류', img:'assets/sprites/decor/fermentation-tank.webp'},
+  photoOrigin:   {label:'광합성 산소의 기원', img:'assets/sprites/decor/chloroplast-chamber.webp'}
 };
 const DECOR_QUIZZES = {
   'decor-cytosol-fluid-tank': {
@@ -805,9 +1151,52 @@ const DECOR_QUIZZES = {
     options:['인지질','콜레스테롤','포도당','아미노산'],
     answer:'인지질',
     resultText:'센서가 막 이중층 신호를 포착했다.'
+  },
+  'decor-enzyme-tank1': {
+    icon:'enzymeCore', title:'효소 배양조 재가동', sub:'QUIZ · 효소의 특성',
+    question:'효소의 주성분은 무엇인가?',
+    options:['단백질','탄수화물','지질','핵산'],
+    answer:'단백질',
+    resultText:'효소는 단백질로 이루어진 생체촉매다. 배양액 순환이 재개된다.'
+  },
+  'decor-plasma-centrifuge1': {
+    icon:'catalyst', title:'혈장 원심분리기 진단', sub:'QUIZ · 촉매작용의 원리',
+    question:'촉매가 반응 속도를 높이는 원리로 옳은 것은?',
+    options:['활성화에너지를 낮춘다','반응물의 양을 늘린다','반응열을 크게 만든다','기질을 소모해 없앤다'],
+    answer:'활성화에너지를 낮춘다',
+    resultText:'촉매는 활성화에너지 장벽을 낮춰 반응이 더 쉽게 일어나게 한다. 분리 공정이 재개된다.'
+  },
+  'decor-specimen-pod1': {
+    icon:'thermoph', title:'표본 보존 포드 로그', sub:'QUIZ · 효소의 변성',
+    question:'효소(단백질)의 구조가 고온이나 강한 산·염기에 의해 변형되어 원래의 기능을 잃는 현상을 무엇이라 하는가?',
+    options:['변성','분해','촉매작용','확산'],
+    answer:'변성',
+    resultText:'변성된 효소는 활성부위 구조가 무너져 기질과 결합하지 못한다. 포드가 극단적 조건으로부터 표본을 보호하고 있었다.'
+  },
+  'decor-nadh-battery': {
+    icon:'electronChain', title:'전자전달 배터리 랙 진단', sub:'QUIZ · 세포호흡과 전자전달계',
+    question:'세포호흡의 전자전달계에서 최종 전자 수용체는 무엇인가?',
+    options:['산소','이산화탄소','물','포도당'],
+    answer:'산소',
+    resultText:'산소가 전자전달계에서 넘어온 전자(e⁻)와 H⁺을 받아 물(H₂O)이 된다. 배터리 랙 전압이 정상화된다.'
+  },
+  'decor-fermentation-tank': {
+    icon:'fermentation', title:'무산소 발효 탱크 진단', sub:'QUIZ · 발효의 종류',
+    question:'산소가 부족할 때 근육세포에서 일어나는 발효는?',
+    options:['젖산 발효','알코올 발효','아세트산 발효','구연산 발효'],
+    answer:'젖산 발효',
+    resultText:'산소가 부족하면 근육세포는 젖산 발효로 젖산을, 효모는 알코올 발효로 에탄올과 이산화탄소를 만든다. 탱크 압력이 정상화된다.'
+  },
+  'decor-chloroplast-chamber': {
+    icon:'photoOrigin', title:'엽록체 바이오 챔버 진단', sub:'QUIZ · 광합성 산소의 기원',
+    question:'광합성 명반응에서 발생하는 산소(O₂)는 어떤 물질이 분해되어 나온 것인가?',
+    options:['물(H₂O)','이산화탄소(CO₂)','포도당','ATP'],
+    answer:'물(H₂O)',
+    resultText:'광계Ⅱ에서 물이 분해되며(H₂O → 2H⁺ + 2e⁻ + ½O₂) 산소가 방출된다. 이산화탄소는 캘빈회로에서 포도당을 합성하는 원료로 쓰일 뿐 산소의 기원이 아니다. 챔버 배양액이 안정된다.'
   }
 };
-const DEVICE_REQUIRES = {1:'cytosol', 2:'ribosome', 3:'membrane'};
+const DEVICE_REQUIRES = {1:'cytosol', 2:'ribosome', 3:'membrane', 4:'catalyst', 5:'enzymeCore', 6:'thermoph', 7:'electronChain', 8:'fermentation', 9:'photoOrigin'};
+const ACT_PUZZLE_ORDER = {1:[1,2,3], 2:[4,5,6], 3:[7,8,9]};
 const PUZZLE_HINTS = {
   1: ["단위체가 무엇인지부터 떠올려라 — 포도당은 탄수화물, 아미노산은 단백질의 단위체다.",
       "지질은 소수성이라 물에 잘 안 섞이고, 핵산은 유전정보 저장과 관련 있다.",
@@ -817,38 +1206,91 @@ const PUZZLE_HINTS = {
       "분비 경로는 5단계다 — 유전정보가 있는 곳에서 시작해 번역 → 초기 가공 → 추가 가공 → 최종 포장 순으로 이어진다. 라이소좀과 손상된 소기관은 분해 경로이니 순서에서 제외하라."],
   3: ["막 수송에는 에너지가 필요 없는 방식과 필요한 방식이 있다.",
       "단순확산·촉진확산은 농도 기울기를 따라가는 수동적 이동이라 ATP가 필요 없다.",
-      "넷 중 이동 방향이 '농도 기울기를 거스르는' 것 단 하나만 에너지가 필요하다. 나머지는 전부 고농도에서 저농도로 흘러가는 자연스러운 흐름이다."]
+      "넷 중 이동 방향이 '농도 기울기를 거스르는' 것 단 하나만 에너지가 필요하다. 나머지는 전부 고농도에서 저농도로 흘러가는 자연스러운 흐름이다."],
+  7: {
+    1: ["세포호흡은 포도당이 세포질에서 쪼개지는 것으로 시작해, 마이토콘드리아 안에서 마무리된다. 네 단계 중 둘은 같은 구획(마이토콘드리아 바탕질)에서 일어난다.",
+        "해당 과정은 세포질에서 포도당을 피루브산으로 쪼갠다. 피루브산은 마이토콘드리아로 들어가 산화된 뒤 TCA 회로를 도는데, 이 둘은 같은 바탕질에서 일어난다. 마지막으로 지금까지 만들어진 전자운반체가 마이토콘드리아 내막에서 전자를 넘긴다.",
+        "순서는 '포도당을 쪼갠다 → 쪼개진 조각을 산화시킨다 → 회로를 돈다 → 전자를 넘긴다' 네 단계이고, 장소는 세포질 1개·바탕질 2개·내막 1개로 나뉜다. 이 조합대로 슬롯 4개를 채워라."],
+    2: ["포도당 1분자는 피루브산 2분자로 쪼개진다. 그래서 피루브산의 산화와 TCA 회로는 각각 2번씩 반복된다 — 해당 과정 이후 모든 수치는 2배로 세어야 한다.",
+        "TCA 회로 1회전(피루브산 1분자 기준)의 산물은 CO₂ 2, NADH 3, FADH₂ 1, ATP(기질수준 인산화) 1이다. 여기에 해당 과정과 피루브산의 산화에서 나오는 몫까지 더해야 포도당 1분자 전체 집계가 된다.",
+        "해당 과정: NADH 2, ATP 순생산 2(총생산 4 − 투자 2). 피루브산의 산화(2회): NADH 2, CO₂ 2. TCA 회로(2회전): NADH 6, FADH₂ 2, CO₂ 4, ATP 2. 넷을 항목별로 다 더해서 스테퍼에 입력하라."],
+    3: ["지금 집계한 NADH·FADH₂는 그 자체로 ATP가 아니다. 전자전달계를 거쳐야 ATP로 환산된다.",
+        "브리핑에 적힌 환산율(NADH 1분자→ATP 2.5, FADH₂ 1분자→ATP 1.5)을 앞 단계에서 집계한 개수에 각각 곱해라. 기질수준 인산화로 이미 만든 ATP는 환산 없이 그대로 더한다.",
+        "기질수준 인산화 ATP + (NADH 개수 × 2.5) + (FADH₂ 개수 × 1.5) — 세 값을 각각 계산해서 합산한 정수를 스테퍼로 입력하라."]
+  },
+  8: {
+    1: ["산소가 없으면 피루브산은 마이토콘드리아로 들어가지 못한다. 두 발효 모두 해당 과정에서 피루브산이 만들어지는 것까지는 똑같고, 그다음이 갈린다.",
+        "근육세포는 피루브산을 젖산으로 곧장 바꾼다(중간 단계 없음). 효모는 피루브산에서 CO₂를 먼저 떼어 아세트알데하이드를 만들고, 그다음 이걸 에탄올로 바꾼다.",
+        "근육세포 라인은 슬롯 2개(피루브산 → 젖산), 효모 라인은 슬롯 3개(피루브산 → 아세트알데하이드 → 에탄올) — 카드 목록에서 순서대로 골라 채워라."],
+    2: ["두 발효의 최종 산물 중 하나는 기체를 내놓고, 하나는 기체 없이 액체 산물만 남긴다.",
+        "젖산은 탄소 골격이 그대로 남는 반응이라 CO₂가 나오지 않는다. 에탄올이 만들어지는 과정에서는 피루브산에서 CO₂ 하나가 먼저 떨어져 나간다.",
+        "밸브: 근육세포 라인은 닫힘, 효모 라인은 열림. NAD⁺ 재생 반응은 각 라인의 '마지막 단계'(젖산 생성 반응 / 에탄올 생성 반응)에서 일어난다 — 그 단계에서 NADH가 산화되며 NAD⁺로 돌아간다."],
+    3: ["무산소 상태에서는 마이토콘드리아 단계(피루브산의 산화, TCA 회로, 산화적 인산화)가 전부 멈춘다. ATP를 만드는 반응이 어디 남아있는지부터 생각하라.",
+        "발효 자체(젖산 생성, 에탄올 생성 반응)는 ATP를 만들지 않는다 — NADH를 NAD⁺로 되돌리기만 한다. ATP는 오직 해당 과정에서만 나온다.",
+        "해당 과정은 ATP 4를 총생산하지만 시작할 때 2를 투자한다. 포도당 1분자당 순생산량을 스테퍼에 입력하라."]
+  },
+  9: {
+    1: ["엽록체는 이중막 안에 스트로마라는 액상 공간이 있고, 그 안에 타이라코이드라는 편평한 막 주머니가 쌓여 있다. 명반응은 막에서, 탄소 고정 반응은 액상 공간에서 일어난다.",
+        "광계와 전자전달계는 타이라코이드 '막' 위에 박혀 있다. 물이 분해되며 나온 O₂와 H⁺는 막이 아니라 막으로 둘러싸인 '내부' 공간에 쌓인다.",
+        "라벨 4개를 순서대로: 명반응의 전자전달계→막, 산소가 나오는 곳→내부, H⁺ 농도가 가장 높은 곳→내부(같은 공간), 탄소 고정 반응(캘빈 회로)→스트로마. 라벨을 클릭한 뒤 해당 구획을 클릭해 배치하라."],
+    2: ["캘빈 회로는 CO₂를 받아들이는 물질(RuBP)이 CO₂와 결합해 새로운 물질(3PG)이 되고, 이게 환원되어 PGAL이 된 뒤, 다시 RuBP로 재생되며 순환한다.",
+        "그래프에서 CO₂ 공급이 끊기면(공급 조건 변경 시점 이후) RuBP는 더 이상 소비되지 않아 쌓이며 늘어나고, 3PG는 계속 환원돼 줄어든다 — 두 곡선 중 어느 게 오르고 어느 게 내리는지로 X와 Z를 구분하라.",
+        "카드 슬롯: 탄소 고정 직후=3PG(C₃), 환원 산물=PGAL(C₃), 재생 산물(CO₂ 수용체)=RuBP(C₅). 그래프에서 CO₂가 끊기는 구간(㉡)을 지목하고, 이유는 'CO₂가 없어 RuBP가 소비되지 않기 때문'이다."],
+    3: ["총광합성량과 호흡량은 온도가 오를수록 각각 다른 방식으로 변한다. 이 코어가 원하는 건 총광합성량이 아니라 '순광합성량'이 최대인 지점이다.",
+        "순광합성량 = 총광합성량 − 호흡량이다. 그래프 눈금에서 5℃ 간격마다 두 곡선의 값을 각각 읽어 차를 계산하라.",
+        "총광합성량이 가장 큰 온도와 순광합성량(차이)이 가장 큰 온도는 서로 다르다 — 8개 온도점 전부에서 차이를 구해 비교한 뒤, 그 온도와 그때의 차잇값을 각각 스테퍼로 입력하라."]
+  }
 };
-let puzzleHintIdx = {1:0, 2:0, 3:0};
-let puzzleWrong = {1:false, 2:false, 3:false};
+let puzzleHintIdx = {1:0, 2:0, 3:0, 7:0, 8:0, 9:0};
+let puzzleWrong = {1:false, 2:false, 3:false, 7:false, 8:false, 9:false};
 function markPuzzleWrong(id){
   puzzleWrong[id] = true;
   const btn = document.getElementById('phint-btn-'+id);
   if(btn) btn.disabled = false;
 }
+const PUZZLE_STAGE_VAR = {7:()=>p7Phase, 8:()=>p8Phase, 9:()=>p9Phase};
 function openPuzzleHint(id){
   if(!puzzleWrong[id]) return;
   const box = document.getElementById('phint-'+id);
   box.style.display = 'block';
+  const hints = Array.isArray(PUZZLE_HINTS[id]) ? PUZZLE_HINTS[id] : PUZZLE_HINTS[id][PUZZLE_STAGE_VAR[id]()];
   const stage = puzzleHintIdx[id]||0;
-  box.textContent = PUZZLE_HINTS[id][stage];
-  document.getElementById('phint-idx-'+id).textContent = (stage+1)+'/'+PUZZLE_HINTS[id].length;
-  puzzleHintIdx[id] = (stage+1) % PUZZLE_HINTS[id].length;
+  box.textContent = hints[stage];
+  document.getElementById('phint-idx-'+id).textContent = (stage+1)+'/'+hints.length;
+  puzzleHintIdx[id] = (stage+1) % hints.length;
+}
+// 3막(7/8/9)은 퍼즐 하나가 3단 구조라 힌트도 단별로 따로 관리한다 --
+// 단이 바뀌면 이전 단에서 쌓인 "오답 냈음" 상태와 힌트 진행도를 초기화해서,
+// 각 단마다 오답을 한 번 내야 그 단의 힌트 버튼이 다시 열리게 한다.
+function resetPuzzleHint(id){
+  puzzleWrong[id] = false;
+  puzzleHintIdx[id] = 0;
+  const btn = document.getElementById('phint-btn-'+id);
+  if(btn) btn.disabled = true;
+  const box = document.getElementById('phint-'+id);
+  if(box){ box.style.display='none'; box.textContent=''; }
+  const idx = document.getElementById('phint-idx-'+id);
+  if(idx) idx.textContent='';
 }
 function deviceLocked(id){
-  return false; // ponytail: dev-stage — decor-quiz icon gating disabled, icons still collectible as reward
+  const reqIcon = DEVICE_REQUIRES[id];
+  if(reqIcon && !actIcons.has(reqIcon)) return 'icon';
+  const order = ACT_PUZZLE_ORDER[currentAct] || [];
+  const idx = order.indexOf(id);
+  if(idx > 0 && !solvedSet.has(order[idx-1])) return 'order';
+  return false;
 }
 (function selfCheckDeviceIconMap(){
   const keys = Object.values(DEVICE_REQUIRES);
   console.assert(new Set(keys).size===keys.length, 'DEVICE_REQUIRES 아이콘 매핑에 중복 있음');
-  console.assert(keys.every(k=>ACT1_ICONS[k]), 'DEVICE_REQUIRES가 참조하는 아이콘이 ACT1_ICONS에 없음');
+  console.assert(keys.every(k=>ICON_REGISTRY[k]), 'DEVICE_REQUIRES가 참조하는 아이콘이 ICON_REGISTRY에 없음');
 })();
 function renderIconTray(){
   const tray=document.getElementById('icon-tray');
   if(!tray) return;
   tray.innerHTML='';
   actIcons.forEach(key=>{
-    const meta = ACT1_ICONS[key];
+    const meta = ICON_REGISTRY[key];
     if(!meta) return;
     const img=document.createElement('img');
     img.className='icon-slot'; img.src=meta.img; img.title=meta.label; img.alt=meta.label;
@@ -858,7 +1300,7 @@ function renderIconTray(){
 function appendIconToTray(key){
   const tray=document.getElementById('icon-tray');
   if(!tray) return;
-  const meta = ACT1_ICONS[key];
+  const meta = ICON_REGISTRY[key];
   if(!meta) return;
   const img=document.createElement('img');
   img.className='icon-slot icon-new'; img.src=meta.img; img.title=meta.label; img.alt=meta.label;
@@ -923,15 +1365,15 @@ const p1Data=[
 ];
 const p1Options=["탄수화물","지질","단백질","핵산"];
 const p1Icons={
-  "탄수화물":"assets/sprites/icons/mol-carb.png",
-  "지질":"assets/sprites/icons/mol-lipid.png",
-  "단백질":"assets/sprites/icons/mol-protein.png",
-  "핵산":"assets/sprites/icons/mol-nucleic.png"
+  "탄수화물":"assets/sprites/icons/mol-carb.webp",
+  "지질":"assets/sprites/icons/mol-lipid.webp",
+  "단백질":"assets/sprites/icons/mol-protein.webp",
+  "핵산":"assets/sprites/icons/mol-nucleic.webp"
 };
 let p1Selected=null, p1MatchedCount=0, p1MatchedClue=[false,false,false,false];
 function openPuzzle(id){
   openModalBase(id);
-  if(id>=1 && id<=3){
+  if([1,2,3,7,8,9].includes(id)){
     puzzleHintIdx[id] = 0;
     puzzleWrong[id] = false;
     const hb = document.getElementById('phint-'+id);
@@ -945,6 +1387,9 @@ function openPuzzle(id){
   if(id===4){ renderP4(); }
   if(id===5){ renderP5(); }
   if(id===6){ renderP6(); }
+  if(id===7){ renderP7(); }
+  if(id===8){ renderP8(); }
+  if(id===9){ renderP9(); }
 }
 function renderP1(){
   const cluesWrap=document.getElementById('p1-clues'); cluesWrap.innerHTML="";
@@ -999,7 +1444,7 @@ function renderP1(){
 
 /* ============ puzzle 2 ============ */
 const p2Correct=["핵","리보솜","소포체","골지체","분비소낭"];
-// x/y/w/h는 organelle-path-diagram.png 위에서 %로 잡은 클릭존.
+// x/y/w/h는 organelle-path-diagram.webp 위에서 %로 잡은 클릭존.
 // 브라우저로 실제 렌더링을 보며 확정한 최종 좌표(전체 다이어그램 폭 대비 %).
 const p2Nodes=[
   {id:'핵',       x:0,  y:0,  w:19, h:44, labelDx:-15, labelDy:-75},
@@ -1032,7 +1477,7 @@ function renderP2Diagram(){
   const wrap=document.getElementById('p2-diagram-wrap');
   wrap.innerHTML="";
   const img=document.createElement('img');
-  img.src='assets/sprites/puzzles/organelle-path-diagram.png';
+  img.src='assets/sprites/puzzles/organelle-path-diagram.webp';
   img.alt='';
   wrap.appendChild(img);
   p2Nodes.forEach(n=>{
@@ -1397,38 +1842,54 @@ function checkP3(){
 /* ============ puzzle 4 ============ */
 const P4_CATALYSTS = [
   {id:'none', label:'무촉매'},
-  {id:'wrong', label:'무기 촉매 · Pt 미립자'},
-  {id:'correct', label:'대사 효소 · 카탈레이스'}
+  {id:'wrong', label:'무기 촉매'},
+  {id:'correct', label:'유기 촉매(효소)'}
 ];
-const P4_E0=80, P4_WRONG_EA=68, P4_TARGET_EA=36, P4_TOLERANCE=1;
+const P4_E0=80, P4_WRONG_EA=68, P4_TARGET_EA=36, P4_TOLERANCE=0;
 const P4_HEAT=-30, P4_EA_MIN=0, P4_EA_MAX=90, P4_EA_START=50;
 const P4_BASE_Y=95, P4_SCALE=0.75;
-let p4Catalyst=null, p4Ea=P4_EA_START, p4Solved=false, p4Running=false;
+const P4_ROLL_MS=1400, P4_FAIL_UP_MS=850, P4_FAIL_DOWN_MS=650, P4_FAIL_T=0.34;
+let p4Catalyst=null, p4Ea=P4_EA_START, p4Solved=false, p4Running=false, p4RunGen=0, p4RafId=null;
 function p4CurvePath(ea){
   const yProd = P4_BASE_Y - P4_HEAT*P4_SCALE;
   const peakY = P4_BASE_Y - ea*P4_SCALE;
   const cy = 2*peakY - 0.5*(P4_BASE_Y + yProd);
   return `M10 ${P4_BASE_Y} H90 Q150 ${cy} 210 ${yProd} H290`;
 }
+function p4ShownEa(){
+  if(p4Catalyst==='correct') return p4Ea;
+  if(p4Catalyst==='wrong') return P4_WRONG_EA;
+  return P4_E0;
+}
+function drawP4Curve(){
+  const curve=document.getElementById('p4-curve');
+  curve.setAttribute('d', p4CurvePath(p4ShownEa()));
+  curve.setAttribute('stroke', p4Solved ? 'var(--green)' : 'var(--amber)');
+  curve.style.opacity = p4Catalyst ? '1' : '0';
+  if(!p4Running) placeP4Particle(0);
+}
+function placeP4Particle(t){
+  const curve=document.getElementById('p4-curve');
+  const pt=curve.getPointAtLength(t*curve.getTotalLength());
+  const dot=document.getElementById('p4-particle');
+  dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+}
 function renderP4(){
-  p4Catalyst=null; p4Ea=P4_EA_START; p4Solved=false; p4Running=false;
+  p4Catalyst=null; p4Ea=P4_EA_START; p4Solved=false; p4Running=false; p4RunGen++;
+  if(p4RafId){ cancelAnimationFrame(p4RafId); p4RafId=null; }
   document.getElementById('p4-feedback').textContent='';
   document.getElementById('p4-observe').textContent='';
   document.getElementById('p4-ref-curve').setAttribute('d', p4CurvePath(P4_E0));
-  const curve=document.getElementById('p4-curve');
-  curve.setAttribute('d', p4CurvePath(P4_E0));
-  curve.style.opacity='0';
   const grid=document.getElementById('p4-catalyst-grid'); grid.innerHTML='';
   P4_CATALYSTS.forEach(c=>{
     const b=document.createElement('button');
-    b.className='choice-btn'; b.textContent=c.label;
-    b.onclick=()=>{ p4Catalyst=c.id; renderP4CatalystUI(); };
+    b.className='choice-btn'; b.innerHTML=c.label;
+    b.onclick=()=>{ if(p4Running || p4Solved) return; p4Catalyst=c.id; renderP4CatalystUI(); drawP4Curve(); };
     grid.appendChild(b);
   });
-  const particle=document.getElementById('p4-particle');
-  particle.className='p4-particle'; particle.style.left='12%';
   document.getElementById('p4-run-btn').disabled=false;
   renderP4CatalystUI();
+  drawP4Curve();
 }
 function renderP4CatalystUI(){
   document.querySelectorAll('#p4-catalyst-grid .choice-btn').forEach((b,i)=>{
@@ -1444,6 +1905,29 @@ function stepP4Ea(delta){
   if(p4Catalyst!=='correct' || p4Solved || p4Running) return;
   p4Ea = Math.min(P4_EA_MAX, Math.max(P4_EA_MIN, p4Ea+delta));
   document.getElementById('p4-ea-readout').textContent = p4Ea+' kJ/mol';
+  drawP4Curve();
+}
+function animP4Roll(success, done){
+  const myGen = ++p4RunGen;
+  const start = performance.now();
+  const total = success ? P4_ROLL_MS : P4_FAIL_UP_MS + P4_FAIL_DOWN_MS;
+  function frame(now){
+    if(myGen !== p4RunGen) return;
+    if(!document.getElementById('modal-4').classList.contains('active')){ p4RafId=null; return; }
+    const e = Math.min(1, (now-start)/total);
+    let t;
+    if(success){
+      t = e + 0.7*Math.sin(2*Math.PI*e)/(2*Math.PI);
+    } else {
+      const up = P4_FAIL_UP_MS/total;
+      const k = e<up ? 1-Math.pow(1-e/up,2) : 1-Math.pow((e-up)/(1-up),2);
+      t = P4_FAIL_T*k;
+    }
+    placeP4Particle(Math.max(0, Math.min(1, t)));
+    if(e<1){ p4RafId = requestAnimationFrame(frame); }
+    else { p4RafId=null; done(); }
+  }
+  p4RafId = requestAnimationFrame(frame);
 }
 function runP4(){
   if(p4Running || p4Solved) return;
@@ -1456,157 +1940,909 @@ function runP4(){
   document.getElementById('p4-observe').textContent='';
   document.getElementById('p4-feedback').textContent='';
   const success = p4Catalyst==='correct' && Math.abs(p4Ea-P4_TARGET_EA)<=P4_TOLERANCE;
-  const ea = p4Catalyst==='correct' ? p4Ea : (p4Catalyst==='wrong' ? P4_WRONG_EA : P4_E0);
-  const curve=document.getElementById('p4-curve');
-  curve.setAttribute('d', p4CurvePath(ea));
-  curve.setAttribute('stroke', success ? 'var(--green)' : 'var(--amber)');
-  curve.style.opacity='1';
-  const particle=document.getElementById('p4-particle');
-  particle.classList.add('moving');
-  particle.style.left = success ? '84%' : '45%';
-  setTimeout(()=>{
-    particle.classList.remove('moving');
+  drawP4Curve();
+  animP4Roll(success, ()=>{
     p4Running=false;
     if(success){
       p4Solved=true;
+      document.getElementById('p4-curve').setAttribute('stroke','var(--green)');
       document.getElementById('p4-observe').innerHTML='<span style="color:var(--green)">반응물이 활성화 에너지 장벽을 넘었다.</span>';
       document.getElementById('p4-feedback').innerHTML='<span style="color:var(--green)">✓ 촉매작용 정상화. 코드 B 첫째 자리 확보: 3</span>';
       setDigit(0,"3"); solvedSet.add(4); checkAllSolved(); saveState(); refreshHotspots();
       document.getElementById('p4-run-btn').disabled=true;
       renderP4CatalystUI();
     } else {
-      document.getElementById('p4-observe').innerHTML = p4Catalyst==='correct'
-        ? '<span style="color:var(--red)">곡선은 거짓말하지 않는다 — 활성화에너지 값을 다시 계산하라.</span>'
-        : '<span style="color:var(--red)">이 촉매로는 반응물이 장벽을 넘지 못한다.</span>';
-      particle.classList.add('moving');
-      particle.style.left='12%';
-      setTimeout(()=>particle.classList.remove('moving'), 500);
+      document.getElementById('p4-observe').innerHTML = p4Catalyst!=='correct'
+        ? '<span style="color:var(--red)">이 촉매로는 반응물이 장벽을 넘지 못한다.</span>'
+        : p4Ea > P4_TARGET_EA
+          ? '<span style="color:var(--red)">활성화에너지가 아직 너무 높다 — 반응물이 장벽을 넘지 못했다.</span>'
+          : '<span style="color:var(--red)">촉매는 활성화에너지를 그렇게까지 낮추지 않는다 — 값을 다시 계산하라.</span>';
       document.getElementById('p4-run-btn').disabled=false;
     }
-  }, 1400);
+  });
 }
 
 /* ============ puzzle 5 ============ */
-const p5Sites=[
-  {id:'site-a', shape:'tri'},
-  {id:'site-b', shape:'notch'},
-  {id:'site-c', shape:'hex'}
+const P5_REACTIONS=[
+  {id:'amylase', enz:'아밀레이스', sub:'녹말', prod:'엿당', cat:'carb'},
+  {id:'pepsin',  enz:'펩신',      sub:'단백질', prod:'펩톤', cat:'protein'},
+  {id:'lipase',  enz:'라이페이스', sub:'지방',   prod:'지방산', cat:'lipid'}
 ];
-const p5Substrates=[
-  {id:'sub-1', shape:'tri'},
-  {id:'sub-2', shape:'notch'},
-  {id:'sub-3', shape:'hex'},
-  {id:'sub-4', shape:'tri-mirror'},
-  {id:'sub-5', shape:'square'}
-];
-const P5_SHAPE_CLIP={
-  tri:'polygon(50% 0%,100% 100%,0% 100%)',
-  'tri-mirror':'polygon(50% 100%,100% 0%,0% 0%)',
-  notch:'polygon(0% 0%,100% 0%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0% 60%)',
-  hex:'polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%)',
-  square:'polygon(0% 0%,100% 0%,100% 100%,0% 100%)'
-};
-let p5Selected=null, p5Matched={};
+const P5_TOKENS=[];
+P5_REACTIONS.forEach(r=>{
+  P5_TOKENS.push({id:'enz-'+r.id,  kind:'enzyme',   label:r.enz,  cat:r.cat, reaction:r.id});
+  P5_TOKENS.push({id:'sub-'+r.id,  kind:'molecule', label:r.sub,  cat:r.cat, reaction:r.id, role:'substrate'});
+  P5_TOKENS.push({id:'prod-'+r.id, kind:'molecule', label:r.prod, cat:r.cat, reaction:r.id, role:'product'});
+});
+// Structural glyphs: each category's substrate/product is drawn as a chain of
+// the same repeating unit, just shorter for the product -- a polysaccharide
+// (3 hex units) breaks into a disaccharide (2), a protein (6 beads) breaks
+// into a shorter peptide (3), a triglyceride (3 tails) breaks into one fatty
+// acid (1 tail). The enzyme token shows a dashed "ghost" outline of its own
+// substrate's shape, echoing the active-site notch in the textbook figures --
+// so matching still requires knowing which molecule belongs to which enzyme,
+// not just eyeballing which piece looks vaguely similar.
+function p5HexPoints(cx,cy,r){
+  const pts=[];
+  for(let i=0;i<6;i++){
+    const a=Math.PI/180*(60*i-30);
+    pts.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1));
+  }
+  return pts.join(' ');
+}
+function p5HexChainGlyph(n, cls){
+  const size=60, cy=30, r=8, dx=13;
+  const startX=size/2-(dx*(n-1))/2;
+  let hexes='';
+  for(let i=0;i<n;i++){
+    const cx=startX+i*dx, yOff=(i%2===0)?4:-4;
+    hexes+=`<polygon points="${p5HexPoints(cx,cy+yOff,r)}"/>`;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" class="${cls}">${hexes}</svg>`;
+}
+function p5BeadChainGlyph(n, cls){
+  const size=60, cy=30;
+  const dx = n>1 ? 44/(n-1) : 0;
+  const startX = size/2 - (dx*(n-1))/2;
+  const pts=[]; let beads='';
+  for(let i=0;i<n;i++){
+    const cx=startX+i*dx, yOff=(i%2===0)?-6:6;
+    pts.push(cx+','+(cy+yOff));
+    beads+=`<circle cx="${cx}" cy="${cy+yOff}" r="4.5"/>`;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" class="${cls}"><polyline points="${pts.join(' ')}" class="p5-glyph-line"/>${beads}</svg>`;
+}
+function p5LipidGlyph(isSub, cls){
+  if(!isSub){
+    return `<svg viewBox="0 0 60 60" class="${cls}"><line x1="30" y1="46" x2="30" y2="16" class="p5-glyph-line"/><circle cx="30" cy="12" r="6"/></svg>`;
+  }
+  const tails=[[14,16],[30,8],[46,16]];
+  const tailsSvg=tails.map(([tx,ty])=>`<line x1="30" y1="42" x2="${tx}" y2="${ty}" class="p5-glyph-line"/><circle cx="${tx}" cy="${ty}" r="5"/>`).join('');
+  return `<svg viewBox="0 0 60 60" class="${cls}"><circle cx="30" cy="48" r="7"/>${tailsSvg}</svg>`;
+}
+function p5MoleculeGlyph(cat, role, ghost){
+  const cls='p5-glyph'+(ghost?' p5-glyph-ghost':'');
+  const isSub = role==='substrate';
+  if(cat==='carb') return p5HexChainGlyph(isSub?3:2, cls);
+  if(cat==='protein') return p5BeadChainGlyph(isSub?6:3, cls);
+  if(cat==='lipid') return p5LipidGlyph(isSub, cls);
+  return '';
+}
+function p5EnzymeGlyph(reactionId){
+  const r=P5_REACTIONS.find(x=>x.id===reactionId);
+  return p5MoleculeGlyph(r.cat, 'substrate', true);
+}
+const P5_EMPTY_LANES=()=>[{enzyme:null,substrate:null,product:null,solved:false},
+                           {enzyme:null,substrate:null,product:null,solved:false},
+                           {enzyme:null,substrate:null,product:null,solved:false}];
+let p5Lanes=P5_EMPTY_LANES();
+let p5Drag=null;
+
 function renderP5(){
-  p5Selected=null; p5Matched={};
+  p5Lanes=P5_EMPTY_LANES();
   document.getElementById('p5-feedback').textContent='';
-  renderP5Sites(); renderP5Substrates();
-  document.getElementById('p5-progress').textContent='0 / '+p5Sites.length;
+  document.getElementById('p5-progress').textContent='0 / 3';
+  renderP5Lanes();
+  renderP5Tray();
 }
-function renderP5Sites(){
-  const wrap=document.getElementById('p5-sites'); wrap.innerHTML='';
-  p5Sites.forEach(s=>{
-    const matched = p5Matched[s.id];
-    const b=document.createElement('button');
-    b.className='match-card'+(matched?' matched':'')+(p5Selected===s.id?' selected':'');
-    b.disabled=!!matched;
-    b.innerHTML=`<span class="p5-shape p5-shape-outline" style="clip-path:${P5_SHAPE_CLIP[s.shape]}"></span>`;
-    b.onclick=()=>{ p5Selected=s.id; renderP5Sites(); };
-    wrap.appendChild(b);
+function p5TokenPlacedLane(tokenId){
+  for(let i=0;i<p5Lanes.length;i++){
+    const l=p5Lanes[i];
+    if(l.enzyme===tokenId||l.substrate===tokenId||l.product===tokenId) return i;
+  }
+  return null;
+}
+function makeP5TokenEl(t){
+  const el=document.createElement('div');
+  el.className='p5-token '+(t.kind==='enzyme'?'enzyme-token':'mol-'+t.cat);
+  const glyph = t.kind==='enzyme' ? p5EnzymeGlyph(t.reaction) : p5MoleculeGlyph(t.cat, t.role, false);
+  el.innerHTML = glyph+'<span class="p5-token-label">'+t.label+'</span>';
+  el.dataset.token=t.id;
+  el.addEventListener('pointerdown', p5OnPointerDown);
+  return el;
+}
+function renderP5Lanes(){
+  const wrap=document.getElementById('p5-lanes'); wrap.innerHTML='';
+  const roleCap={enzyme:'효소',substrate:'기질',product:'생성물'};
+  p5Lanes.forEach((lane,i)=>{
+    const laneEl=document.createElement('div');
+    laneEl.className='p5-lane'+(lane.solved?' solved':'');
+    laneEl.dataset.lane=i;
+    ['enzyme','substrate','product'].forEach(role=>{
+      const slot=document.createElement('div');
+      slot.className='p5-slot'+(lane[role]?' filled':'');
+      slot.dataset.lane=i; slot.dataset.role=role;
+      const cap=document.createElement('span');
+      cap.className='p5-slot-cap'; cap.textContent=roleCap[role];
+      slot.appendChild(cap);
+      if(lane[role]){
+        const t=P5_TOKENS.find(x=>x.id===lane[role]);
+        const tEl=makeP5TokenEl(t);
+        if(lane.solved) tEl.classList.add('locked');
+        slot.appendChild(tEl);
+      }
+      laneEl.appendChild(slot);
+      if(role!=='product'){
+        const arrow=document.createElement('span');
+        arrow.className='p5-arrow';
+        arrow.textContent = role==='enzyme'?'+':'→';
+        laneEl.appendChild(arrow);
+      }
+    });
+    wrap.appendChild(laneEl);
   });
 }
-function renderP5Substrates(){
-  const wrap=document.getElementById('p5-substrates'); wrap.innerHTML='';
-  const usedSubs = new Set(Object.values(p5Matched));
-  p5Substrates.forEach(sub=>{
-    const b=document.createElement('button');
-    b.className='match-chip'+(usedSubs.has(sub.id)?' used':'');
-    b.disabled=usedSubs.has(sub.id);
-    b.innerHTML=`<span class="p5-shape" style="clip-path:${P5_SHAPE_CLIP[sub.shape]}"></span>`;
-    b.onclick=()=>{
-      if(!p5Selected){
-        document.getElementById('p5-feedback').innerHTML='<span style="color:var(--text-dim)">먼저 활성부위를 선택하라.</span>';
-        return;
-      }
-      const site=p5Sites.find(s=>s.id===p5Selected);
-      if(sub.shape===site.shape){
-        p5Matched[p5Selected]=sub.id;
-        p5Selected=null;
-        document.getElementById('p5-feedback').innerHTML='<span style="color:var(--green)">결합 성공.</span>';
-        renderP5Sites(); renderP5Substrates();
-        document.getElementById('p5-progress').textContent=Object.keys(p5Matched).length+' / '+p5Sites.length;
-        if(Object.keys(p5Matched).length===p5Sites.length){
-          document.getElementById('p5-feedback').innerHTML='<span style="color:var(--green)">✓ 효소-기질 특이성 증명. 코드 B 둘째 자리 확보: 5</span>';
-          setDigit(1,"5"); solvedSet.add(5); checkAllSolved(); saveState(); refreshHotspots();
-        }
-      } else {
-        b.classList.add('wrong-flash');
-        document.getElementById('p5-feedback').innerHTML='<span style="color:var(--red)">모양이 맞지 않는다.</span>';
-        setTimeout(()=>b.classList.remove('wrong-flash'), 400);
-      }
-    };
-    wrap.appendChild(b);
+function renderP5Tray(){
+  const tray=document.getElementById('p5-tray'); tray.innerHTML='';
+  P5_TOKENS.forEach(t=>{
+    if(p5TokenPlacedLane(t.id)!==null) return;
+    tray.appendChild(makeP5TokenEl(t));
   });
+}
+function p5PositionDragEl(x,y){
+  const el=p5Drag.el;
+  el.style.left=(x-p5Drag.offsetX)+'px';
+  el.style.top=(y-p5Drag.offsetY)+'px';
+}
+function p5OnPointerDown(e){
+  const el=e.currentTarget;
+  if(el.classList.contains('locked')) return;
+  e.preventDefault();
+  const rect=el.getBoundingClientRect();
+  const homeSlot = el.parentElement.classList.contains('p5-slot') ? el.parentElement : null;
+  let fromLane=null, fromRole=null, trayGhost=null;
+  if(homeSlot){
+    fromLane=+homeSlot.dataset.lane; fromRole=homeSlot.dataset.role;
+    p5Lanes[fromLane][fromRole]=null;
+    homeSlot.classList.remove('filled');
+  } else {
+    // Picked up from the tray: leave a same-size invisible placeholder so the
+    // tray doesn't reflow (and re-center the modal) out from under the pointer.
+    trayGhost=document.createElement('div');
+    trayGhost.className='p5-token';
+    trayGhost.style.visibility='hidden';
+    el.parentElement.insertBefore(trayGhost, el);
+  }
+  p5Drag={tokenId:el.dataset.token, el, offsetX:e.clientX-rect.left, offsetY:e.clientY-rect.top,
+    width:rect.width, height:rect.height, fromLane, fromRole, trayGhost};
+  document.body.appendChild(el);
+  el.classList.add('dragging');
+  el.style.width=p5Drag.width+'px'; el.style.height=p5Drag.height+'px';
+  p5PositionDragEl(e.clientX, e.clientY);
+  document.addEventListener('pointermove', p5OnPointerMove);
+  document.addEventListener('pointerup', p5OnPointerUp);
+  document.addEventListener('pointercancel', p5OnPointerUp);
+}
+function p5OnPointerMove(e){
+  if(!p5Drag) return;
+  p5PositionDragEl(e.clientX, e.clientY);
+}
+function p5OnPointerUp(e){
+  if(!p5Drag) return;
+  document.removeEventListener('pointermove', p5OnPointerMove);
+  document.removeEventListener('pointerup', p5OnPointerUp);
+  document.removeEventListener('pointercancel', p5OnPointerUp);
+  const el=p5Drag.el;
+  el.style.pointerEvents='none';
+  const dropTarget=document.elementFromPoint(e.clientX, e.clientY);
+  el.style.pointerEvents='';
+  const slotEl = dropTarget && dropTarget.closest && dropTarget.closest('.p5-slot');
+  const token = P5_TOKENS.find(t=>t.id===p5Drag.tokenId);
+  let placedLane=null;
+  if(slotEl){
+    const laneIdx=+slotEl.dataset.lane, role=slotEl.dataset.role;
+    const roleMatches=(role==='enzyme'&&token.kind==='enzyme')||(role!=='enzyme'&&token.kind==='molecule'&&token.role===role);
+    const laneSlotEmpty=!p5Lanes[laneIdx][role];
+    if(roleMatches && laneSlotEmpty && !p5Lanes[laneIdx].solved){
+      p5Lanes[laneIdx][role]=token.id;
+      placedLane=laneIdx;
+    }
+  }
+  if(placedLane===null && p5Drag.fromLane!==null){
+    p5Lanes[p5Drag.fromLane][p5Drag.fromRole]=token.id;
+  }
+  el.remove();
+  renderP5Lanes();
+  renderP5Tray();
+  if(placedLane!==null){
+    const placedEl=document.querySelector('.p5-lane[data-lane="'+placedLane+'"] .p5-token[data-token="'+token.id+'"]');
+    if(placedEl) placedEl.classList.add('just-snap');
+    p5CheckLane(placedLane);
+  }
+  p5Drag=null;
+}
+function p5CheckLane(i){
+  const lane=p5Lanes[i];
+  if(!(lane.enzyme && lane.substrate && lane.product)) return;
+  const enzT=P5_TOKENS.find(t=>t.id===lane.enzyme);
+  const subT=P5_TOKENS.find(t=>t.id===lane.substrate);
+  const prodT=P5_TOKENS.find(t=>t.id===lane.product);
+  const correct = enzT.reaction===subT.reaction && subT.reaction===prodT.reaction;
+  if(correct){
+    lane.solved=true;
+    renderP5Lanes();
+    const solvedCount=p5Lanes.filter(l=>l.solved).length;
+    document.getElementById('p5-progress').textContent=solvedCount+' / 3';
+    if(solvedCount===3){
+      document.getElementById('p5-feedback').innerHTML='<span style="color:var(--green)">✓ 효소-기질 특이성 증명. 코드 B 둘째 자리 확보: 5</span>';
+      setDigit(1,"5"); solvedSet.add(5); checkAllSolved(); saveState(); refreshHotspots();
+    } else {
+      document.getElementById('p5-feedback').innerHTML='<span style="color:var(--green)">결합 성공 — 효소-기질 복합체 형성, 생성물 방출.</span>';
+    }
+  } else {
+    const laneEl=document.querySelector('.p5-lane[data-lane="'+i+'"]');
+    if(laneEl) laneEl.classList.add('lane-error');
+    document.getElementById('p5-feedback').innerHTML='<span style="color:var(--red)">오답 조합이다 — 같은 반응의 효소·기질·생성물이 아니다. 조각이 전부 처음으로 되돌아간다.</span>';
+    setTimeout(()=>{
+      p5Lanes=P5_EMPTY_LANES();
+      renderP5Lanes();
+      renderP5Tray();
+    }, 700);
+  }
 }
 
 /* ============ puzzle 6 ============ */
-const P6_OPT_TEMP=37, P6_TEMP_TOL=8;
-const P6_OPT_PH=7.4, P6_PH_TOL=1.2;
-const P6_THRESHOLD=90;
-let p6Temp=20, p6Ph=7.0, p6Solved=false;
-function bellCurve(value, optimal, tolerance){ const d=(value-optimal)/tolerance; return Math.exp(-(d*d)); }
-function p6Activity(){ return bellCurve(p6Temp,P6_OPT_TEMP,P6_TEMP_TOL)*bellCurve(p6Ph,P6_OPT_PH,P6_PH_TOL)*100; }
-function renderP6(){
-  p6Temp=20; p6Ph=7.0; p6Solved=false;
-  document.getElementById('p6-temp-slider').value=20;
-  document.getElementById('p6-ph-slider').value=70;
-  document.getElementById('p6-temp-slider').disabled=false;
-  document.getElementById('p6-ph-slider').disabled=false;
-  document.getElementById('p6-temp-readout').textContent='20';
-  document.getElementById('p6-ph-readout').textContent='7.0';
-  document.getElementById('p6-feedback').textContent='';
-  document.getElementById('p6-confirm-btn').disabled=true;
-  document.getElementById('p6-temp-slider').oninput=(e)=>{
-    p6Temp=+e.target.value;
-    document.getElementById('p6-temp-readout').textContent=p6Temp;
-    updateP6Gauge();
-  };
-  document.getElementById('p6-ph-slider').oninput=(e)=>{
-    p6Ph=(+e.target.value)/10;
-    document.getElementById('p6-ph-readout').textContent=p6Ph.toFixed(1);
-    updateP6Gauge();
-  };
-  updateP6Gauge();
+const P6_OPT_TEMP=37, P6_OPT_PH=7.4, P6_TEMP_TOL=2, P6_PH_TOL=0.3;
+const P6_TEMP_MIN=0, P6_TEMP_MAX=50, P6_TEMP_START=20;
+const P6_PH_MIN=0, P6_PH_MAX=14, P6_PH_START=7.0, P6_PH_STEP=0.1;
+const P6_TEMP_DOM=[0,50], P6_PH_DOM=[0,14];
+const P6_GX0=10, P6_GX1=292, P6_GY_TOP=14, P6_GY_BASE=100;
+let p6Temp=P6_TEMP_START, p6Ph=P6_PH_START, p6Solved=false, p6Running=false;
+function p6TempAct(t){
+  if(t<=P6_OPT_TEMP) return Math.pow(Math.max(0,t)/P6_OPT_TEMP, 1.3);
+  const over=t-P6_OPT_TEMP;
+  return Math.max(0, 1-Math.pow(over/9,2.3));
 }
-function updateP6Gauge(){
-  const act = p6Activity();
-  document.getElementById('p6-gauge-fill').style.width = Math.min(100,act)+'%';
-  document.getElementById('p6-gauge-label').textContent = '활성도 '+Math.round(act)+'%';
-  const extreme = p6Temp>=90 || p6Ph<=1 || p6Ph>=13;
-  document.getElementById('p6-warn').innerHTML = extreme ? '<span style="color:var(--red)">경고: 극단적 조건 — 효소 변성.</span>' : '';
-  document.getElementById('p6-confirm-btn').disabled = !(act>=P6_THRESHOLD) || p6Solved;
+function p6PhAct(p){
+  const d=(p-P6_OPT_PH)/1.6;
+  return Math.exp(-(d*d));
 }
-function checkP6(){
-  if(p6Solved) return;
-  const act=p6Activity();
-  if(act>=P6_THRESHOLD){
-    p6Solved=true;
-    document.getElementById('p6-feedback').innerHTML='<span style="color:var(--green)">✓ 최적 온도·pH 도달. 코드 B 셋째 자리 확보: 8</span>';
-    setDigit(2,"8"); solvedSet.add(6); checkAllSolved(); saveState(); refreshHotspots();
-    document.getElementById('p6-confirm-btn').disabled=true;
-    document.getElementById('p6-temp-slider').disabled=true;
-    document.getElementById('p6-ph-slider').disabled=true;
+function p6CurvePath(fn, xMin, xMax, n){
+  let d='';
+  for(let i=0;i<=n;i++){
+    const x=xMin+(xMax-xMin)*i/n;
+    const v=Math.max(0,Math.min(1,fn(x)));
+    const px=P6_GX0+(P6_GX1-P6_GX0)*(x-xMin)/(xMax-xMin);
+    const py=P6_GY_BASE-(P6_GY_BASE-P6_GY_TOP)*v;
+    d+=(i===0?'M':'L')+px.toFixed(1)+' '+py.toFixed(1)+' ';
   }
+  return d.trim();
+}
+function p6PointFor(fn, xMin, xMax, x){
+  const cx=Math.max(xMin,Math.min(xMax,x));
+  const v=Math.max(0,Math.min(1,fn(cx)));
+  const px=P6_GX0+(P6_GX1-P6_GX0)*(cx-xMin)/(xMax-xMin);
+  const py=P6_GY_BASE-(P6_GY_BASE-P6_GY_TOP)*v;
+  return {px,py};
+}
+function p6MoveMarker(id, fn, xMin, xMax, x){
+  const pt=p6PointFor(fn, xMin, xMax, x);
+  const m=document.getElementById(id);
+  m.setAttribute('cx',pt.px); m.setAttribute('cy',pt.py);
+  m.setAttribute('class','p6-marker');
+}
+function renderP6(){
+  p6Temp=P6_TEMP_START; p6Ph=P6_PH_START; p6Solved=false; p6Running=false;
+  document.getElementById('p6-temp-curve').setAttribute('d', p6CurvePath(p6TempAct, P6_TEMP_DOM[0], P6_TEMP_DOM[1], 50));
+  document.getElementById('p6-ph-curve').setAttribute('d', p6CurvePath(p6PhAct, P6_PH_DOM[0], P6_PH_DOM[1], 70));
+  p6MoveMarker('p6-temp-marker', p6TempAct, P6_TEMP_DOM[0], P6_TEMP_DOM[1], p6Temp);
+  p6MoveMarker('p6-ph-marker', p6PhAct, P6_PH_DOM[0], P6_PH_DOM[1], p6Ph);
+  document.getElementById('p6-temp-readout').textContent=p6Temp+'℃';
+  document.getElementById('p6-ph-readout').textContent=p6Ph.toFixed(1);
+  document.getElementById('p6-observe').textContent='';
+  document.getElementById('p6-feedback').textContent='';
+  document.getElementById('p6-run-btn').disabled=false;
+  document.getElementById('p6-react').classList.remove('playing');
+}
+function playP6Catalysis(){
+  const panel=document.getElementById('p6-react');
+  panel.classList.remove('playing');
+  void panel.offsetWidth;
+  panel.classList.add('playing');
+  const modal=panel.closest('.modal');
+  if(modal) modal.scrollTo({top:modal.scrollHeight, behavior:'smooth'});
+}
+function stepP6Temp(delta){
+  if(p6Running||p6Solved) return;
+  p6Temp=Math.min(P6_TEMP_MAX, Math.max(P6_TEMP_MIN, p6Temp+delta));
+  document.getElementById('p6-temp-readout').textContent=p6Temp+'℃';
+  p6MoveMarker('p6-temp-marker', p6TempAct, P6_TEMP_DOM[0], P6_TEMP_DOM[1], p6Temp);
+}
+function stepP6Ph(delta){
+  if(p6Running||p6Solved) return;
+  p6Ph=Math.round(Math.min(P6_PH_MAX, Math.max(P6_PH_MIN, p6Ph+delta*P6_PH_STEP))*10)/10;
+  document.getElementById('p6-ph-readout').textContent=p6Ph.toFixed(1);
+  p6MoveMarker('p6-ph-marker', p6PhAct, P6_PH_DOM[0], P6_PH_DOM[1], p6Ph);
+}
+function runP6(){
+  if(p6Running||p6Solved) return;
+  p6Running=true;
+  document.getElementById('p6-run-btn').disabled=true;
+  document.getElementById('p6-observe').textContent='';
+  document.getElementById('p6-feedback').textContent='';
+  const tempOk = Math.abs(p6Temp-P6_OPT_TEMP)<=P6_TEMP_TOL;
+  const phOk = Math.abs(p6Ph-P6_OPT_PH)<=P6_PH_TOL;
+  const success = tempOk && phOk;
+  const tp=p6PointFor(p6TempAct, P6_TEMP_DOM[0], P6_TEMP_DOM[1], p6Temp);
+  const pp=p6PointFor(p6PhAct, P6_PH_DOM[0], P6_PH_DOM[1], p6Ph);
+  const tMark=document.getElementById('p6-temp-marker');
+  const pMark=document.getElementById('p6-ph-marker');
+  tMark.setAttribute('cx',tp.px); tMark.setAttribute('cy',tp.py);
+  pMark.setAttribute('cx',pp.px); pMark.setAttribute('cy',pp.py);
+  tMark.setAttribute('class','p6-marker '+(tempOk?'success':'fail'));
+  pMark.setAttribute('class','p6-marker '+(phOk?'success':'fail'));
+  setTimeout(()=>{
+    p6Running=false;
+    if(success){
+      p6Solved=true;
+      playP6Catalysis();
+      document.getElementById('p6-observe').innerHTML='<span style="color:var(--green)">두 그래프 모두 정점에서 반응이 일어났다.</span>';
+      document.getElementById('p6-feedback').innerHTML='<span style="color:var(--green)">✓ 최적 온도·pH 도달. 코드 B 셋째 자리 확보: 8</span>';
+      setDigit(2,"8"); solvedSet.add(6); checkAllSolved(); saveState(); refreshHotspots();
+      document.getElementById('p6-run-btn').disabled=true;
+    } else {
+      const msgs=[];
+      if(!tempOk){
+        msgs.push(p6Temp>P6_OPT_TEMP
+          ? '온도가 너무 높다 — 효소가 변성되고 있다.'
+          : '온도가 너무 낮다 — 효소 활성이 충분히 오르지 않는다.');
+      }
+      if(!phOk){
+        msgs.push(p6Ph>P6_OPT_PH
+          ? 'pH가 너무 높다(염기성 과다) — 구조가 무너지고 있다.'
+          : 'pH가 너무 낮다(산성 과다) — 구조가 무너지고 있다.');
+      }
+      document.getElementById('p6-observe').innerHTML = '<span style="color:var(--red)">'+msgs.join(' ')+'</span>';
+      document.getElementById('p6-run-btn').disabled=false;
+    }
+  }, 500);
+}
+
+/* ============ puzzle 7 (act3) ============ */
+const P7_STAGES = [
+  {id:'glycolysis', label:'해당 과정',        site:'cytosol'},
+  {id:'pyr-ox',     label:'피루브산의 산화',  site:'matrix'},
+  {id:'tca',        label:'TCA 회로',         site:'matrix'},
+  {id:'oxphos',     label:'산화적 인산화',    site:'inner-membrane'},
+];
+const P7_SITES = [
+  {key:'cytosol', label:'세포질'},
+  {key:'matrix', label:'마이토콘드리아 바탕질'},
+  {key:'inner-membrane', label:'마이토콘드리아 내막'}
+];
+const P7_YIELD = { nadh:10, fadh2:2, co2:6, slpAtp:4 };
+const P7_COUNT_LABEL = { nadh:'NADH', fadh2:'FADH₂', co2:'CO₂', slpAtp:'기질수준 인산화 ATP(순생산량)' };
+const P7_ATP_PER_NADH = 2.5, P7_ATP_PER_FADH2 = 1.5;
+const P7_TOTAL_ATP = P7_YIELD.slpAtp + P7_YIELD.nadh*P7_ATP_PER_NADH + P7_YIELD.fadh2*P7_ATP_PER_FADH2; // 32
+
+let p7Order, p7SiteSel, p7Picked, p7Phase, p7Count, p7AtpInput;
+
+function renderP7(){
+  p7Order = [null,null,null,null];
+  p7SiteSel = [null,null,null,null];
+  p7Picked = null;
+  p7Count = {nadh:0, fadh2:0, co2:0, slpAtp:0};
+  p7AtpInput = 0;
+  document.getElementById('p7-feedback-1').textContent='';
+  document.getElementById('p7-feedback-2').textContent='';
+  document.getElementById('p7-feedback-3').textContent='';
+  document.getElementById('p7-observe-3').textContent='';
+  renderP7Stage1();
+  renderP7Stage2();
+  document.getElementById('p7-atp-readout').textContent = p7AtpInput;
+  setP7Phase(1);
+}
+function setP7Phase(n){
+  p7Phase = n;
+  [1,2,3].forEach(i=>{ document.getElementById('p7-stage-'+i).classList.toggle('active', i===n); });
+  const trailLabels = ['1단 · 공정 배열','2단 · 산물 집계','3단 · 코어 출력 산정'];
+  document.getElementById('p7-trail').textContent = trailLabels[n-1];
+  resetPuzzleHint(7);
+}
+function renderP7Stage1(){
+  const tray = document.getElementById('p7-tray'); tray.innerHTML='';
+  P7_STAGES.forEach(s=>{
+    if(p7Order.includes(s.id)) return;
+    const b=document.createElement('button');
+    b.className='choice-btn'+(p7Picked===s.id?' selected':'');
+    b.textContent=s.label;
+    b.onclick=()=>{ p7Picked = (p7Picked===s.id)?null:s.id; renderP7Stage1(); };
+    tray.appendChild(b);
+  });
+  const slots = document.getElementById('p7-slots'); slots.innerHTML='';
+  for(let i=0;i<4;i++){
+    const box=document.createElement('div');
+    const stage = p7Order[i] ? P7_STAGES.find(s=>s.id===p7Order[i]) : null;
+    box.className='slot-box'+(stage?' filled':'');
+    const cap=document.createElement('span'); cap.className='slot-cap'; cap.textContent=(i+1)+'번 슬롯';
+    box.appendChild(cap);
+    const body=document.createElement('span'); body.textContent = stage ? stage.label : (p7Picked ? '여기에 놓기' : '—');
+    box.appendChild(body);
+    const siteRow=document.createElement('div'); siteRow.className='site-row';
+    P7_SITES.forEach(site=>{
+      const chip=document.createElement('button');
+      chip.className='site-chip'+(p7SiteSel[i]===site.key?' selected':'');
+      chip.textContent=site.label;
+      chip.disabled = !stage;
+      chip.onclick=(e)=>{ e.stopPropagation(); if(!stage) return; p7SiteSel[i]=site.key; renderP7Stage1(); };
+      siteRow.appendChild(chip);
+    });
+    box.appendChild(siteRow);
+    box.onclick=()=>{
+      if(stage){ p7Order[i]=null; p7SiteSel[i]=null; renderP7Stage1(); return; }
+      if(p7Picked){ p7Order[i]=p7Picked; p7Picked=null; renderP7Stage1(); }
+    };
+    slots.appendChild(box);
+  }
+}
+function checkP7Stage1(){
+  const fb = document.getElementById('p7-feedback-1');
+  if(p7Order.some(v=>!v) || p7SiteSel.some(v=>!v)){
+    fb.innerHTML='<span style="color:var(--text-dim)">모든 슬롯에 공정과 장소를 지정해야 벨트를 돌릴 수 있다.</span>';
+    return;
+  }
+  const orderOk = p7Order.every((id,i)=> id === P7_STAGES[i].id);
+  const siteOk  = p7Order.every((id,i)=> p7SiteSel[i] === P7_STAGES.find(s=>s.id===id).site);
+  if(orderOk && siteOk){
+    fb.innerHTML='<span style="color:var(--green)">✓ 공정 라인 정렬 완료. 산물 집계 패널이 열렸다.</span>';
+    setP7Phase(2);
+  } else {
+    markPuzzleWrong(7);
+    if(!orderOk && !siteOk) fb.innerHTML='<span style="color:var(--red)">벨트가 역류한다. 순서와 구획이 모두 어긋나 있다.</span>';
+    else if(!orderOk) fb.innerHTML='<span style="color:var(--red)">공정 순서가 어긋났다 — 포도당이 어디서 처음 쪼개지는지부터 다시 짚어라.</span>';
+    else fb.innerHTML='<span style="color:var(--red)">공정 하나 이상이 엉뚱한 구획에 배치돼 있다. 마이토콘드리아 안팎을 구분하라.</span>';
+  }
+}
+function renderP7Stage2(){
+  const wrap=document.getElementById('p7-steppers-2'); wrap.innerHTML='';
+  Object.keys(P7_YIELD).forEach(key=>{
+    const row=document.createElement('div'); row.className='p4-row';
+    const label=document.createElement('span'); label.className='p4-row-label'; label.style.width='150px'; label.textContent=P7_COUNT_LABEL[key];
+    const minus=document.createElement('button'); minus.className='p4-step'; minus.textContent='−';
+    const readout=document.createElement('span'); readout.className='p4-ea-readout'; readout.id='p7-count-'+key; readout.textContent=p7Count[key];
+    const plus=document.createElement('button'); plus.className='p4-step'; plus.textContent='+';
+    minus.onclick=()=>{ p7Count[key]=Math.max(0,p7Count[key]-1); readout.textContent=p7Count[key]; };
+    plus.onclick=()=>{ p7Count[key]=Math.min(12,p7Count[key]+1); readout.textContent=p7Count[key]; };
+    row.appendChild(label); row.appendChild(minus); row.appendChild(readout); row.appendChild(plus);
+    wrap.appendChild(row);
+  });
+}
+function checkP7Stage2(){
+  const wrong = Object.keys(P7_YIELD).filter(k=>p7Count[k]!==P7_YIELD[k]);
+  const fb = document.getElementById('p7-feedback-2');
+  if(wrong.length===0){
+    fb.innerHTML='<span style="color:var(--green)">✓ 산물 집계 일치. 코어 출력 산정 패널이 열렸다.</span>';
+    setP7Phase(3);
+  } else {
+    markPuzzleWrong(7);
+    fb.innerHTML = wrong.length===1
+      ? '<span style="color:var(--red)">집계표 중 한 항목이 실측과 맞지 않는다. 단계별 산물을 처음부터 다시 더해라.</span>'
+      : '<span style="color:var(--red)">집계표 여러 항목이 실측과 맞지 않는다. 4단계를 하나씩 나눠 세어라.</span>';
+  }
+}
+function stepP7Atp(delta){
+  p7AtpInput = Math.max(0, Math.min(40, p7AtpInput+delta));
+  document.getElementById('p7-atp-readout').textContent = p7AtpInput;
+}
+function runP7Core(){
+  const fb = document.getElementById('p7-feedback-3');
+  const ob = document.getElementById('p7-observe-3');
+  if(p7AtpInput !== P7_TOTAL_ATP){
+    markPuzzleWrong(7);
+    ob.innerHTML='<span style="color:var(--red)">출력값이 코어 실측과 다르다 — 환산표를 다시 적용해 계산하라.</span>';
+    return;
+  }
+  ob.innerHTML='<span style="color:var(--green)">반응 라인 전체가 돌아간다. 총 출력 32 ATP.</span>';
+  fb.innerHTML='<span style="color:var(--green)">✓ 세포호흡 라인 정상화. 코드 C 첫째 자리 확보: 3</span>';
+  setDigit(0,"3"); solvedSet.add(7); checkAllSolved(); saveState(); refreshHotspots();
+}
+
+/* ============ puzzle 8 (act3) ============ */
+const P8_LINES = {
+  muscle: { label:'근육세포 라인', slots:['피루브산','젖산'],
+    arrows:['포도당 → 피루브산','피루브산 → 젖산'] },
+  yeast: { label:'효모 라인', slots:['피루브산','아세트알데하이드','에탄올'],
+    arrows:['포도당 → 피루브산','피루브산 → 아세트알데하이드','아세트알데하이드 → 에탄올'] }
+};
+const P8_CARDS = ['피루브산','젖산','아세트알데하이드','에탄올','아세틸조효소 A','시트르산','옥살아세트산','산소'];
+const P8_VENT_ANS = { muscle:false, yeast:true };
+const P8_REGEN_ANS = { muscle:1, yeast:2 };
+const P8_NET_ATP = 2;
+
+let p8Fill, p8OpenSlot, p8Vent, p8Regen, p8Phase, p8AtpInput;
+
+function renderP8(){
+  p8Fill = { muscle:[null,null], yeast:[null,null,null] };
+  p8OpenSlot = null;
+  p8Vent = { muscle:false, yeast:false };
+  p8Regen = { muscle:null, yeast:null };
+  p8AtpInput = 0;
+  document.getElementById('p8-feedback-1').textContent='';
+  document.getElementById('p8-feedback-2').textContent='';
+  document.getElementById('p8-feedback-3').textContent='';
+  document.getElementById('p8-observe-3').textContent='';
+  renderP8Stage1();
+  renderP8Stage2();
+  document.getElementById('p8-atp-readout').textContent = p8AtpInput;
+  setP8Phase(1);
+}
+function setP8Phase(n){
+  p8Phase = n;
+  [1,2,3].forEach(i=> document.getElementById('p8-stage-'+i).classList.toggle('active', i===n));
+  const trailLabels = ['1단 · 경로 배관','2단 · 기체·조효소 회수 회로','3단 · 출력 확정'];
+  document.getElementById('p8-trail').textContent = trailLabels[n-1];
+  resetPuzzleHint(8);
+}
+function renderP8Stage1(){
+  const wrap = document.getElementById('p8-lines-1'); wrap.innerHTML='';
+  Object.keys(P8_LINES).forEach(lineKey=>{
+    const line = P8_LINES[lineKey];
+    const box = document.createElement('div'); box.className='pipe-line';
+    const label = document.createElement('div'); label.className='pipe-line-label'; label.textContent=line.label;
+    box.appendChild(label);
+    const row = document.createElement('div'); row.className='pipe-row';
+    const start=document.createElement('span'); start.className='p5-arrow'; start.textContent='포도당 →[해당 과정]→'; row.appendChild(start);
+    line.slots.forEach((_,i)=>{
+      const val = p8Fill[lineKey][i];
+      const slot=document.createElement('div');
+      slot.className='slot-box'+(val?' filled':'')+((p8OpenSlot&&p8OpenSlot.line===lineKey&&p8OpenSlot.idx===i)?' picked':'');
+      slot.textContent = val || '?';
+      slot.onclick=()=>{ p8OpenSlot = (p8OpenSlot&&p8OpenSlot.line===lineKey&&p8OpenSlot.idx===i) ? null : {line:lineKey, idx:i}; renderP8Stage1(); };
+      row.appendChild(slot);
+      if(i<line.slots.length-1){ const ar=document.createElement('span'); ar.className='p5-arrow'; ar.textContent='→'; row.appendChild(ar); }
+    });
+    box.appendChild(row);
+    wrap.appendChild(box);
+  });
+  const trayWrap = document.getElementById('p8-tray-1');
+  if(p8OpenSlot){
+    trayWrap.style.display='';
+    trayWrap.innerHTML='';
+    P8_CARDS.forEach(card=>{
+      const b=document.createElement('button'); b.className='choice-btn'; b.textContent=card;
+      b.onclick=()=>{ p8Fill[p8OpenSlot.line][p8OpenSlot.idx]=card; p8OpenSlot=null; renderP8Stage1(); };
+      trayWrap.appendChild(b);
+    });
+  } else {
+    trayWrap.style.display='none'; trayWrap.innerHTML='';
+  }
+}
+function checkP8Stage1(){
+  const lineOk = k => P8_LINES[k].slots.every((_,i)=> p8Fill[k][i]===P8_LINES[k].slots[i]);
+  const m=lineOk('muscle'), y=lineOk('yeast');
+  const fb=document.getElementById('p8-feedback-1');
+  if(m && y){
+    fb.innerHTML='<span style="color:var(--green)">✓ 배관 연결. 기체·조효소 회수 회로가 열렸다.</span>';
+    setP8Phase(2);
+  } else {
+    markPuzzleWrong(8);
+    if(!m && !y) fb.innerHTML='<span style="color:var(--red)">양쪽 라인 모두 역류한다. 두 발효는 해당 과정까지는 같은 길을 쓴다.</span>';
+    else if(!m) fb.innerHTML='<span style="color:var(--red)">근육세포 라인이 막혔다 — 산소가 없는데 마이토콘드리아 경로 물질이 섞여 있지는 않은가.</span>';
+    else fb.innerHTML='<span style="color:var(--red)">효모 라인이 막혔다 — 최종 생성물에 이르기 전 중간 산물 하나가 더 있다.</span>';
+  }
+}
+function renderP8Stage2(){
+  const ventWrap = document.getElementById('p8-vent-2'); ventWrap.innerHTML='';
+  const regenWrap = document.getElementById('p8-regen-2'); regenWrap.innerHTML='';
+  Object.keys(P8_LINES).forEach(lineKey=>{
+    const line=P8_LINES[lineKey];
+    const ventRow=document.createElement('div'); ventRow.className='toggle-row';
+    const lbl=document.createElement('span'); lbl.className='p4-row-label'; lbl.style.width='120px'; lbl.textContent=line.label+' CO₂ 밸브';
+    const grid=document.createElement('div'); grid.className='choice-grid';
+    ['닫힘','열림'].forEach((opt,i)=>{
+      const b=document.createElement('button'); b.className='choice-btn'+(p8Vent[lineKey]===(i===1)?' selected':''); b.textContent=opt;
+      b.onclick=()=>{ p8Vent[lineKey]=(i===1); renderP8Stage2(); };
+      grid.appendChild(b);
+    });
+    ventRow.appendChild(lbl); ventRow.appendChild(grid);
+    ventWrap.appendChild(ventRow);
+
+    const regenRow=document.createElement('div');
+    const rl=document.createElement('div'); rl.className='pipe-line-label'; rl.textContent=line.label+' — NADH가 산화되는 반응';
+    regenRow.appendChild(rl);
+    const rGrid=document.createElement('div'); rGrid.className='choice-grid'; rGrid.style.gridTemplateColumns='1fr';
+    line.arrows.forEach((arrLabel,i)=>{
+      const b=document.createElement('button'); b.className='choice-btn'+(p8Regen[lineKey]===i?' selected':''); b.textContent=arrLabel;
+      b.onclick=()=>{ p8Regen[lineKey]=i; renderP8Stage2(); };
+      rGrid.appendChild(b);
+    });
+    regenRow.appendChild(rGrid);
+    regenWrap.appendChild(regenRow);
+  });
+}
+function checkP8Stage2(){
+  const ventOk = p8Vent.muscle===P8_VENT_ANS.muscle && p8Vent.yeast===P8_VENT_ANS.yeast;
+  const regenOk = p8Regen.muscle===P8_REGEN_ANS.muscle && p8Regen.yeast===P8_REGEN_ANS.yeast;
+  const fb=document.getElementById('p8-feedback-2');
+  if(ventOk && regenOk){
+    fb.innerHTML='<span style="color:var(--green)">✓ NAD⁺ 재생 회로 연결. 해당 과정이 멈추지 않는다.</span>';
+    setP8Phase(3);
+  } else {
+    markPuzzleWrong(8);
+    if(!ventOk && !regenOk) fb.innerHTML='<span style="color:var(--red)">회수 회로 전체가 어긋났다. 각 라인의 마지막 반응이 무슨 일을 하는지 다시 보라.</span>';
+    else if(!ventOk) fb.innerHTML='<span style="color:var(--red)">배기 압력이 맞지 않는다 — 두 발효 중 기체가 나오는 쪽은 한쪽뿐이다.</span>';
+    else fb.innerHTML='<span style="color:var(--red)">NAD⁺가 고갈된다. 조효소를 되돌려 주는 반응 단계를 잘못 지목했다.</span>';
+  }
+}
+function stepP8Atp(delta){
+  p8AtpInput = Math.max(0, Math.min(10, p8AtpInput+delta));
+  document.getElementById('p8-atp-readout').textContent = p8AtpInput;
+}
+function runP8Valve(){
+  const fb=document.getElementById('p8-feedback-3');
+  const ob=document.getElementById('p8-observe-3');
+  if(p8AtpInput !== P8_NET_ATP){
+    markPuzzleWrong(8);
+    ob.innerHTML='<span style="color:var(--red)">출력 수치가 맞지 않는다 — 산소가 없을 때 ATP를 만들 수 있는 단계는 몇 개인지부터 세어라.</span>';
+    return;
+  }
+  ob.innerHTML='<span style="color:var(--green)">밸브가 열리고 무산소 라인이 가동된다. 포도당 1분자당 ATP 2.</span>';
+  fb.innerHTML='<span style="color:var(--green)">✓ 발효 라인 정상화. 코드 C 둘째 자리 확보: 2</span>';
+  setDigit(1,"2"); solvedSet.add(8); checkAllSolved(); saveState(); refreshHotspots();
+}
+
+/* ============ puzzle 9 (act3) ============ */
+const P9_ZONES = ['thylakoid-membrane','thylakoid-lumen','stroma'];
+const P9_ZONE_LABEL = {
+  'thylakoid-membrane':'타이라코이드 막',
+  'thylakoid-lumen':'타이라코이드 내부',
+  'stroma':'스트로마'
+};
+const P9_MARKERS = [
+  {id:'etc',   label:'명반응의 전자전달계',              zone:'thylakoid-membrane'},
+  {id:'o2',    label:'물의 광분해로 O₂가 방출되는 공간', zone:'thylakoid-lumen'},
+  {id:'hplus', label:'H⁺ 농도가 가장 높아지는 공간',     zone:'thylakoid-lumen'},
+  {id:'fix',   label:'탄소 고정 반응(캘빈 회로)',        zone:'stroma'},
+];
+const P9_CYCLE_SLOTS = [
+  {id:'slot-fix',    caption:'탄소 고정 직후',        answer:'3PG(C₃)'},
+  {id:'slot-reduce', caption:'환원 산물',             answer:'PGAL(C₃)'},
+  {id:'slot-regen',  caption:'재생 산물(CO₂ 수용체)', answer:'RuBP(C₅)'},
+];
+const P9_CYCLE_CARDS = ['RuBP(C₅)','3PG(C₃)','PGAL(C₃)','옥살아세트산(C₄)','아세틸조효소 A(C₂)'];
+const P9_G1_ANS = { X:'3PG(C₃)', Z:'RuBP(C₅)', section:'㉡', reason:'A' };
+const P9_REASONS = [['A','CO₂가 없어 RuBP가 소비되지 않기 때문'],['B','CO₂가 없어 RuBP 재생이 멈추기 때문'],['C','빛이 없어 ATP·NADPH 공급이 끊기기 때문']];
+const P9_CURVE_DATA = {
+  temps: [5,10,15,20,25,30,35,40],
+  gross: [2,4,6,8,9,8,6,3],
+  resp:  [1,1,2,2,4,6,8,10],
+};
+const P9_ANSWER_TEMP = 20, P9_ANSWER_NET = 6;
+const P9_GX0=10, P9_GX1=292, P9_GY_TOP=8, P9_GY_BASE=120, P9_TDOM=[0,40], P9_VDOM=[0,10];
+
+let p9Place, p9Picked, p9Phase;
+let p9Cycle, p9CyclePicked, p9Curve, p9Sect, p9Reason;
+let p9TempInput, p9NetInput;
+
+function renderP9(){
+  p9Place = {}; p9Picked = null;
+  p9Cycle = {}; p9CyclePicked = null;
+  p9Curve = {X:null, Z:null}; p9Sect = null; p9Reason = null;
+  p9TempInput = 5; p9NetInput = 0;
+  document.getElementById('p9-feedback-1').textContent='';
+  document.getElementById('p9-feedback-2').textContent='';
+  document.getElementById('p9-feedback-3').textContent='';
+  document.getElementById('p9-observe-3').textContent='';
+  renderP9Stage1();
+  renderP9Stage2();
+  buildP9Grid();
+  drawP9Graph2Curves();
+  document.getElementById('p9-temp-readout').textContent = p9TempInput+'℃';
+  document.getElementById('p9-net-readout').textContent = p9NetInput;
+  hideP9Guide();
+  setP9Phase(1);
+}
+function setP9Phase(n){
+  p9Phase = n;
+  [1,2,3].forEach(i=> document.getElementById('p9-stage-'+i).classList.toggle('active', i===n));
+  const trailLabels = ['1단 · 엽록체 좌표 교정','2단 · 캘빈 회로 추적','3단 · 광합성 출력 최적화'];
+  document.getElementById('p9-trail').textContent = trailLabels[n-1];
+  resetPuzzleHint(9);
+}
+function renderP9Stage1(){
+  const tray=document.getElementById('p9-tray-1'); tray.innerHTML='';
+  P9_MARKERS.forEach(m=>{
+    const b=document.createElement('button');
+    b.className='choice-btn'+(p9Picked===m.id?' selected':'');
+    b.textContent=m.label+(p9Place[m.id]?' · '+P9_ZONE_LABEL[p9Place[m.id]]:'');
+    b.onclick=()=>{ p9Picked=(p9Picked===m.id)?null:m.id; renderP9Stage1(); };
+    tray.appendChild(b);
+  });
+  P9_ZONES.forEach(z=>{
+    const el=document.getElementById('p9-zone-'+z);
+    if(el) el.classList.toggle('picked', Object.values(p9Place).includes(z));
+  });
+}
+function onP9ZoneClick(zone){
+  if(!p9Picked) return;
+  p9Place[p9Picked]=zone;
+  p9Picked=null;
+  renderP9Stage1();
+}
+function checkP9Stage1(){
+  const fb=document.getElementById('p9-feedback-1');
+  if(P9_MARKERS.some(m=>!p9Place[m.id])){
+    fb.innerHTML='<span style="color:var(--text-dim)">네 항목 모두 구획을 지정해야 한다.</span>';
+    return;
+  }
+  const wrong = P9_MARKERS.filter(m=>p9Place[m.id]!==m.zone);
+  if(wrong.length===0){
+    fb.innerHTML='<span style="color:var(--green)">✓ 구획 좌표 교정 완료. 캘빈 회로 추적기가 열렸다.</span>';
+    setP9Phase(2);
+  } else {
+    markPuzzleWrong(9);
+    fb.innerHTML = wrong.length===1
+      ? '<span style="color:var(--red)">좌표 하나가 어긋났다. 막 위에서 일어나는 일과 막이 감싼 공간에서 일어나는 일은 다르다.</span>'
+      : '<span style="color:var(--red)">좌표계가 흐트러졌다. 엽록체는 막·내부 공간·바탕 세 구획으로 나뉜다.</span>';
+  }
+}
+function renderP9Stage2(){
+  const tray=document.getElementById('p9-cycle-tray'); tray.innerHTML='';
+  P9_CYCLE_CARDS.forEach(card=>{
+    if(Object.values(p9Cycle).includes(card)) return;
+    const b=document.createElement('button');
+    b.className='choice-btn'+(p9CyclePicked===card?' selected':'');
+    b.textContent=card;
+    b.onclick=()=>{ p9CyclePicked=(p9CyclePicked===card)?null:card; renderP9Stage2(); };
+    tray.appendChild(b);
+  });
+  const slots=document.getElementById('p9-cycle-slots'); slots.innerHTML='';
+  P9_CYCLE_SLOTS.forEach(s=>{
+    const box=document.createElement('div');
+    box.className='slot-box'+(p9Cycle[s.id]?' filled':'');
+    const cap=document.createElement('span'); cap.className='slot-cap'; cap.textContent=s.caption;
+    box.appendChild(cap);
+    const body=document.createElement('span'); body.textContent = p9Cycle[s.id] || (p9CyclePicked?'여기에 놓기':'—');
+    box.appendChild(body);
+    box.onclick=()=>{
+      if(p9Cycle[s.id]){ p9Cycle[s.id]=null; renderP9Stage2(); return; }
+      if(p9CyclePicked){ p9Cycle[s.id]=p9CyclePicked; p9CyclePicked=null; renderP9Stage2(); }
+    };
+    slots.appendChild(box);
+  });
+  const curveWrap=document.getElementById('p9-curve-assign'); curveWrap.innerHTML='';
+  ['X','Z'].forEach(k=>{
+    const row=document.createElement('div'); row.className='toggle-row';
+    const lbl=document.createElement('span'); lbl.className='p4-row-label'; lbl.style.width='110px';
+    lbl.textContent = '곡선 '+k+(k==='X'?'(앰버)':'(시안)');
+    const grid=document.createElement('div'); grid.className='choice-grid';
+    ['RuBP(C₅)','3PG(C₃)'].forEach(val=>{
+      const b=document.createElement('button'); b.className='choice-btn'+(p9Curve[k]===val?' selected':''); b.textContent=val;
+      b.onclick=()=>{ p9Curve[k]=val; renderP9Stage2(); };
+      grid.appendChild(b);
+    });
+    row.appendChild(lbl); row.appendChild(grid);
+    curveWrap.appendChild(row);
+  });
+  const srWrap=document.getElementById('p9-section-reason'); srWrap.innerHTML='';
+  const sectRow=document.createElement('div'); sectRow.className='toggle-row';
+  const sectLbl=document.createElement('span'); sectLbl.className='p4-row-label'; sectLbl.style.width='110px'; sectLbl.textContent='공급 차단 구간';
+  const sectGrid=document.createElement('div'); sectGrid.className='choice-grid';
+  ['㉠','㉡'].forEach(val=>{
+    const b=document.createElement('button'); b.className='choice-btn'+(p9Sect===val?' selected':''); b.textContent=val;
+    b.onclick=()=>{ p9Sect=val; renderP9Stage2(); };
+    sectGrid.appendChild(b);
+  });
+  sectRow.appendChild(sectLbl); sectRow.appendChild(sectGrid);
+  srWrap.appendChild(sectRow);
+  const reasonBox=document.createElement('div'); reasonBox.className='clue-box'; reasonBox.style.marginTop='8px'; reasonBox.textContent='판단 근거를 골라라:';
+  srWrap.appendChild(reasonBox);
+  const reasonGrid=document.createElement('div'); reasonGrid.className='choice-grid'; reasonGrid.style.gridTemplateColumns='1fr';
+  P9_REASONS.forEach(([key,text])=>{
+    const b=document.createElement('button'); b.className='choice-btn'+(p9Reason===key?' selected':''); b.textContent=text;
+    b.onclick=()=>{ p9Reason=key; renderP9Stage2(); };
+    reasonGrid.appendChild(b);
+  });
+  srWrap.appendChild(reasonGrid);
+}
+function checkP9Stage2(){
+  const cycleOk = P9_CYCLE_SLOTS.every(s=>p9Cycle[s.id]===s.answer);
+  const curveOk = p9Curve.X===P9_G1_ANS.X && p9Curve.Z===P9_G1_ANS.Z;
+  const sectionOk = p9Sect===P9_G1_ANS.section;
+  const reasonOk = p9Reason===P9_G1_ANS.reason;
+  const fb=document.getElementById('p9-feedback-2');
+  if(cycleOk && curveOk && sectionOk && reasonOk){
+    fb.innerHTML='<span style="color:var(--green)">✓ 캘빈 회로 추적 완료. 출력 최적화 패널이 열렸다.</span>';
+    setP9Phase(3);
+    return;
+  }
+  markPuzzleWrong(9);
+  const msgs=[];
+  if(!cycleOk) msgs.push('회로 물질 배치가 어긋났다 — 탄소 수(C₅→C₃)를 따라가라.');
+  if(!curveOk) msgs.push('곡선 정체(X/Z) 지정이 뒤바뀌었다 — 공급이 끊긴 뒤 계속 쌓이는 쪽과 계속 줄어드는 쪽을 구분하라.');
+  if(!sectionOk) msgs.push('공급 차단 구간(㉠/㉡) 선택이 틀렸다 — 그래프의 점선(공급 조건 변경 시점) 기준으로 앞쪽인지 뒤쪽인지 다시 보라.');
+  if(!reasonOk) msgs.push('근거 선택이 틀렸다 — 이 실험에서 실제로 끊긴 게 빛인지 기체(CO₂)인지 다시 생각하라.');
+  fb.innerHTML = '<span style="color:var(--red)">'+msgs.map(m=>'· '+m).join('<br>')+'</span>';
+}
+function stepP9Temp(delta){
+  p9TempInput = Math.max(5, Math.min(40, p9TempInput+delta*5));
+  document.getElementById('p9-temp-readout').textContent = p9TempInput+'℃';
+}
+function stepP9Net(delta){
+  p9NetInput = Math.max(0, Math.min(10, p9NetInput+delta));
+  document.getElementById('p9-net-readout').textContent = p9NetInput;
+}
+function p9X(temp){ return P9_GX0+(P9_GX1-P9_GX0)*(temp-P9_TDOM[0])/(P9_TDOM[1]-P9_TDOM[0]); }
+function p9Y(val){ return P9_GY_BASE-(P9_GY_BASE-P9_GY_TOP)*(val-P9_VDOM[0])/(P9_VDOM[1]-P9_VDOM[0]); }
+function p9LinePath(values){
+  let d='';
+  P9_CURVE_DATA.temps.forEach((t,i)=>{
+    const x=p9X(t), y=p9Y(values[i]);
+    d += (i===0?'M':'L')+x.toFixed(1)+' '+y.toFixed(1)+' ';
+  });
+  return d.trim();
+}
+function buildP9Grid(){
+  const g=document.getElementById('p9-grid'); if(!g) return;
+  let html='';
+  for(let t=0;t<=40;t+=5){
+    const x=p9X(t);
+    html += `<line x1="${x.toFixed(1)}" y1="8" x2="${x.toFixed(1)}" y2="120" stroke="var(--line)" opacity="0.25"/>`;
+    html += `<text class="p6-tick-label" x="${x.toFixed(1)}" y="132" text-anchor="middle">${t}</text>`;
+  }
+  for(let v=0;v<=10;v+=2){
+    const y=p9Y(v);
+    html += `<line x1="10" y1="${y.toFixed(1)}" x2="292" y2="${y.toFixed(1)}" stroke="var(--line)" opacity="0.25"/>`;
+    html += `<text class="p6-tick-label" x="4" y="${(y+3).toFixed(1)}" text-anchor="end">${v}</text>`;
+  }
+  g.innerHTML = html;
+}
+function drawP9Graph2Curves(){
+  document.getElementById('p9-gross-curve').setAttribute('d', p9LinePath(P9_CURVE_DATA.gross));
+  document.getElementById('p9-resp-curve').setAttribute('d', p9LinePath(P9_CURVE_DATA.resp));
+}
+function hideP9Guide(){
+  document.getElementById('p9-guide-line').setAttribute('opacity','0');
+  document.getElementById('p9-gross-marker').setAttribute('cx',-10);
+  document.getElementById('p9-resp-marker').setAttribute('cx',-10);
+}
+function drawP9Guide(temp){
+  const i = P9_CURVE_DATA.temps.indexOf(temp);
+  if(i<0){ hideP9Guide(); return; }
+  const x = p9X(temp);
+  const line = document.getElementById('p9-guide-line');
+  line.setAttribute('x1',x); line.setAttribute('x2',x);
+  line.setAttribute('opacity','1');
+  const gm=document.getElementById('p9-gross-marker'), rm=document.getElementById('p9-resp-marker');
+  gm.setAttribute('cx',x); gm.setAttribute('cy', p9Y(P9_CURVE_DATA.gross[i]));
+  rm.setAttribute('cx',x); rm.setAttribute('cy', p9Y(P9_CURVE_DATA.resp[i]));
+}
+function runP9Core(){
+  const tempOk = p9TempInput===P9_ANSWER_TEMP;
+  const netOk  = p9NetInput===P9_ANSWER_NET;
+  drawP9Guide(p9TempInput);
+  const fb=document.getElementById('p9-feedback-3');
+  const ob=document.getElementById('p9-observe-3');
+  if(tempOk && netOk){
+    ob.innerHTML='<span style="color:var(--green)">엽록체 코어가 최대 출력에 도달했다. 순광합성량 6.</span>';
+    fb.innerHTML='<span style="color:var(--green)">✓ 광합성 라인 정상화. 코드 C 셋째 자리 확보: 6</span>';
+    setDigit(2,"6"); solvedSet.add(9); checkAllSolved(); saveState(); refreshHotspots();
+    return;
+  }
+  markPuzzleWrong(9);
+  if(!tempOk && !netOk) ob.innerHTML='<span style="color:var(--red)">출력 산정이 어긋났다. 순광합성량은 두 곡선의 차이다.</span>';
+  else if(!tempOk) ob.innerHTML='<span style="color:var(--red)">그 온도는 최대 출력점이 아니다 — 총광합성량 곡선만 보지 마라. 온도마다 두 곡선의 차이를 구해 비교하라.</span>';
+  else ob.innerHTML='<span style="color:var(--red)">온도는 맞다. 그 지점에서 두 곡선의 간격을 눈금으로 다시 읽어라.</span>';
 }
 
 /* ============ notes / hint / gate ============ */
@@ -1658,9 +2894,10 @@ function openDecorQuiz(h){
 const hintsAct2=[
   "반응 다이얼: 효소는 활성화에너지를 낮추되 촉매 종류마다 낮추는 정도가 다르다. 무촉매값 80 kJ/mol에 카탈레이스의 감소율 45%를 곱한 값을 입력하라.",
   "효소 매처: 활성부위 모양과 정확히 일치하는 기질만 결합된다. 비슷해 보이는 모양(거울상 등)은 함정이다.",
-  "온도-pH 콘솔: 효소 활성은 최적 온도·pH 근처에서만 높다. 극단값은 변성을 일으킨다. 게이지 90% 이상에서 확정하라."
+  "온도-pH 콘솔: 두 그래프에서 반응속도가 가장 높은 지점의 온도·pH를 눈금으로 읽어 입력하고 실행하라."
 ];
-function currentHints(){ return hintsAct2; }
+const ACT_HINTS = { 2: hintsAct2 };
+function currentHints(){ return ACT_HINTS[currentAct] || []; }
 let hintIdx=0;
 function openHint(){ hintIdx=0; document.getElementById('hint-total').textContent=currentHints().length; renderHint(); openModalBase('hint'); }
 function renderHint(){ document.getElementById('hint-idx').textContent=hintIdx+1; document.getElementById('hint-text').textContent=currentHints()[hintIdx]; }
@@ -1697,95 +2934,163 @@ let roomInited = false;
 const act1Hotspots = [
   {id:'decor-crate-stack1', type:'decor', naturalW:828, naturalH:1001,
     markerX:12.6, markerY:62.2,
-    img:'assets/sprites/decor/공통/crate-stack1.png', imgX:9.6, imgY:71.9, imgH:24.0,
+    img:'assets/sprites/decor/공통/crate-stack1.webp', imgX:9.6, imgY:71.9, imgH:24.0,
     noteTitle:'표본 보관함 LAB-CONT-03',
     noteText:'"배양액 잔량 12%. 세포 X-7 표본 추출 이력 다수 — 전부 \'항상성 붕괴\' 직전 시점에 채취됐다."'},
   {id:'decor-server-cabinet', type:'decor', naturalW:928, naturalH:994,
     markerX:46.8, markerY:36.7,
-    img:'assets/sprites/decor/공통/server-cabinet.png', imgX:45.9, imgY:39.8, imgH:25.8,
+    img:'assets/sprites/decor/공통/server-cabinet.webp', imgX:45.9, imgY:39.8, imgH:25.8,
     noteTitle:'환경 제어 서버',
     noteText:'"항상성 로그 스트림 중단. 마지막 출력: \'이건 침입이 아니다. 자가진단이다.\'"'},
   {id:'decor-crate-front1', type:'decor', naturalW:975, naturalH:877,
     markerX:23.6, markerY:77.7,
-    img:'assets/sprites/decor/공통/crate-front1.png', imgX:21.6, imgY:83.9, imgH:16.8, flipX:true,
+    img:'assets/sprites/decor/공통/crate-front1.webp', imgX:21.6, imgY:83.9, imgH:16.8, flipX:true,
     noteTitle:'물자 상자 · 완충용액',
     noteText:'"pH 완충용액 앰플 보관함. 봉인 훼손 — 급하게 뜯긴 흔적."'},
   {id:'decor-cable-bundle1', type:'decor', naturalW:1692, naturalH:1014,
     markerX:36.7, markerY:42.1,
-    img:'assets/sprites/decor/공통/cable-bundle1.png', imgX:36.2, imgY:42.1, imgH:7.2, solid:false,
+    img:'assets/sprites/decor/공통/cable-bundle1.webp', imgX:36.2, imgY:42.1, imgH:7.2, solid:false,
     noteTitle:'신호 케이블 다발',
     noteText:'"삼투압 게이트 제어반으로 이어진 신호선. 피복에 옅은 열손상 흔적."'},
   {id:'decor-crate-small1', type:'decor', naturalW:904, naturalH:983,
     markerX:54.8, markerY:37.8,
-    img:'assets/sprites/decor/공통/crate-small1.png', imgX:54.6, imgY:40.8, imgH:10.8,
+    img:'assets/sprites/decor/공통/crate-small1.webp', imgX:54.6, imgY:40.8, imgH:10.8,
     noteTitle:'소형 보관함',
     noteText:'"계기판이 불규칙하게 깜빡인다. 잠겨 있다 — 지금은 열 수단이 없다."'},
   {id:'decor-crate-front2', type:'decor', naturalW:975, naturalH:877,
     markerX:83.8, markerY:80.4,
-    img:'assets/sprites/decor/공통/crate-front1.png', imgX:85.3, imgY:88.9, imgH:16.8,
+    img:'assets/sprites/decor/공통/crate-front1.webp', imgX:85.3, imgY:88.9, imgH:16.8,
     noteTitle:'물자 상자 · 라벨 소실',
     noteText:'"내용물 라벨이 산으로 지워졌다. 무엇이 들어있었는지는 로그에도 남아있지 않다."'},
   {id:'decor-crate-front3', type:'decor', naturalW:975, naturalH:877,
     markerX:17.6, markerY:71.5,
-    img:'assets/sprites/decor/공통/crate-front1.png', imgX:15.6, imgY:78.6, imgH:16.8, flipX:true,
+    img:'assets/sprites/decor/공통/crate-front1.webp', imgX:15.6, imgY:78.6, imgH:16.8, flipX:true,
     noteTitle:'물자 상자 · 잠금',
     noteText:'"잠금장치가 반응하지 않는다. 이 구역 전력이 우선순위에서 밀려났다."'},
   {id:'decor-cytosol-fluid-tank', type:'decor', quiz:true, naturalW:621, naturalH:994,
     markerX:73.4, markerY:65.4,
-    img:'assets/sprites/decor/cytosol-fluid-tank.png', imgX:73.6, imgY:80.1, imgH:20.9},
+    img:'assets/sprites/decor/cytosol-fluid-tank.webp', imgX:73.6, imgY:80.1, imgH:20.9},
   {id:'decor-ribosome-terminal', type:'decor', quiz:true, naturalW:866, naturalH:923,
     markerX:48.0, markerY:82.2,
-    img:'assets/sprites/decor/ribosome-terminal.png', imgX:48.0, imgY:91.5, imgH:16.4, flipX:true},
+    img:'assets/sprites/decor/ribosome-terminal.webp', imgX:48.0, imgY:91.5, imgH:16.4, flipX:true},
   {id:'decor-cell-membrane-sensor', type:'decor', quiz:true, naturalW:914, naturalH:978,
     markerX:40.8, markerY:51.6,
-    img:'assets/sprites/decor/cell-membrane-sensor.png', imgX:40.9, imgY:58.1, imgH:16.0, flipX:true},
+    img:'assets/sprites/decor/cell-membrane-sensor.webp', imgX:40.9, imgY:58.1, imgH:16.0, flipX:true},
   {id:1,      type:'device', w:10, h:8, naturalW:310, naturalH:288,
     markerX:65.1, markerY:79.3,
-    label:'구성물질 분석기', img:'assets/sprites/devices/device1-analyzer.png', imgX:64.9, imgY:88.9, imgH:15.9},
+    label:'구성물질 분석기', img:'assets/sprites/devices/device1-analyzer.webp', imgX:64.9, imgY:88.9, imgH:15.9},
   {id:2,      type:'device', w:9,  h:8, naturalW:232, naturalH:352,
     markerX:39.1, markerY:71.0,
-    label:'소기관 경로 지도', img:'assets/sprites/devices/device2-terminal.png', imgX:39.0, imgY:83.5, imgH:19.2, flipX:true},
+    label:'소기관 경로 지도', img:'assets/sprites/devices/device2-terminal.webp', imgX:39.0, imgY:83.5, imgH:19.2, flipX:true},
   {id:3,      type:'device', w:8,  h:8, naturalW:196, naturalH:381,
     markerX:34.5, markerY:59.7,
-    label:'삼투압 게이트', img:'assets/sprites/devices/device3-gate.png', imgX:31.7, imgY:64.1, imgH:28.8, flipX:true},
+    label:'삼투압 게이트', img:'assets/sprites/devices/device3-gate.webp', imgX:31.7, imgY:64.1, imgH:28.8, flipX:true},
   {id:'gate', type:'gate',   w:20, h:14, naturalW:443, naturalH:542,
     markerX:90.7, markerY:66.4,
-    label:'탈출문', img:'assets/sprites/devices/exit-door.png', imgX:92.3, imgY:76.0, imgH:42, widthScale:0.9, skewDeg:-5,
+    label:'탈출문', img:'assets/sprites/devices/exit-door.webp', imgX:92.3, imgY:76.0, imgH:42, widthScale:0.9, skewDeg:-5,
     signX:91.0, signY:55.0}
 ];
 
 // 2막(효소·물질대사) 룸 hotspot 데이터. 좌표는 태스크 7에서 브라우저로 실측 조정됨.
 const act2Hotspots = [
   {id:'decor-atp-battery1', type:'decor', naturalW:874, naturalH:966,
-    img:'assets/sprites/decor/atp-battery1.png', imgX:19.0, imgY:78.0, imgH:18,
+    img:'assets/sprites/decor/atp-battery1.webp', imgX:9.7, imgY:69.3, imgH:18.0,
     noteTitle:'ATP 축전지',
     noteText:'"에너지 축전 지수 41%. 방출 밸브 일부 고착 — 대사 회로가 정상화돼야 재충전 가능하다."'},
-  {id:'decor-enzyme-tank1', type:'decor', naturalW:877, naturalH:968,
-    img:'assets/sprites/decor/enzyme-tank1.png', imgX:80.0, imgY:46.0, imgH:22,
-    noteTitle:'효소 배양조',
-    noteText:'"효소 배양액 순환 정지. 촉매 활성 로그: \'기질과 만나지 못한 채 침전 중.\'"'},
+  {id:'decor-enzyme-tank1', type:'decor', quiz:true, naturalW:877, naturalH:968,
+    img:'assets/sprites/decor/enzyme-tank1.webp', imgX:52.0, imgY:55.1, imgH:16.6,
+    markerX:51.6, markerY:46.0},
   {id:'decor-metabolic-pipes1', type:'decor', naturalW:902, naturalH:1007,
-    img:'assets/sprites/decor/metabolic-pipes1.png', imgX:62.0, imgY:45.0, imgH:12, solid:false,
+    img:'assets/sprites/decor/metabolic-pipes1.webp', imgX:45.9, imgY:33.6, imgH:18.0, flipX:true, solid:false,
+    markerX:45.9, markerY:20.1,
     noteTitle:'대사 배관',
     noteText:'"물질 이동 배관 압력 저하. 반응 부산물 역류 흔적."'},
-  {id:'decor-plasma-centrifuge1', type:'decor', naturalW:838, naturalH:990,
-    img:'assets/sprites/decor/plasma-centrifuge1.png', imgX:20.0, imgY:60.0, imgH:20,
-    noteTitle:'혈장 원심분리기',
-    noteText:'"분리 공정 87% 지점에서 정지. 촉매 없이는 나머지 13%가 진행되지 않는다."'},
-  {id:'decor-specimen-pod1', type:'decor', naturalW:874, naturalH:998,
-    img:'assets/sprites/decor/specimen-pod1.png', imgX:78.0, imgY:90.0, imgH:16,
-    noteTitle:'표본 보존 포드',
-    noteText:'"내부 온도 4℃ 고정 — 효소 활성 억제 목적. 정상 가동 시 자동 해제 예정."'},
+  {id:'decor-plasma-centrifuge1', type:'decor', quiz:true, naturalW:838, naturalH:990,
+    img:'assets/sprites/decor/plasma-centrifuge1.webp', imgX:27.0, imgY:63.5, imgH:18.5, flipX:true,
+    markerX:26.9, markerY:52.4},
+  {id:'decor-specimen-pod1', type:'decor', quiz:true, naturalW:874, naturalH:998,
+    img:'assets/sprites/decor/specimen-pod1.webp', imgX:67.4, imgY:86.8, imgH:16.0,
+    markerX:67.3, markerY:78.6},
+  {id:'decor-crate-small1', type:'decor', naturalW:904, naturalH:983,
+    img:'assets/sprites/decor/공통/crate-small1.webp', imgX:88.5, imgY:86.6, imgH:11.0,
+    markerX:88.4, markerY:82.1,
+    noteTitle:'보급 상자 · 시약',
+    noteText:'"시약 앰플 보관함. 라벨: \'카탈레이스 표준액 — 유통기한 경과.\'"'},
+  {id:'decor-cable-bundle1', type:'decor', naturalW:1692, naturalH:1014,
+    img:'assets/sprites/decor/공통/cable-bundle1.webp', imgX:40.1, imgY:39.0, imgH:7.0, solid:false,
+    markerX:39.3, markerY:38.1,
+    noteTitle:'신호 케이블 다발',
+    noteText:'"대사 제어반 각 장치로 이어지는 신호선 묶음. 온도-pH 콘솔 쪽 피복이 유난히 뜨겁다."'},
+  {id:'decor-crate-front1', type:'decor', naturalW:975, naturalH:877,
+    img:'assets/sprites/decor/공통/crate-front1.webp', imgX:80.3, imgY:94.1, imgH:16.8, skewDeg:-0.5,
+    markerX:79.9, markerY:82.7,
+    noteTitle:'물자 상자 · 완충 시약',
+    noteText:'"pH 완충용액 예비 앰플. 절반 이상 사용된 상태로 방치돼 있다."'},
   {id:4, type:'device', w:9, h:8, naturalW:898, naturalH:983,
-    label:'반응 다이얼', img:'assets/sprites/devices/device4-reaction-dial.png', imgX:45.0, imgY:55.0, imgH:20},
+    label:'반응 다이얼', img:'assets/sprites/devices/device4-reaction-dial.webp', imgX:36.5, imgY:55.8, imgH:17.4,
+    markerX:36.5, markerY:46.8},
   {id:5, type:'device', w:9, h:8, naturalW:969, naturalH:987,
-    label:'효소 매처', img:'assets/sprites/devices/device5-enzyme-matcher.png', imgX:70.0, imgY:68.0, imgH:24},
+    label:'효소 매처', img:'assets/sprites/devices/device5-enzyme-matcher.webp', imgX:61.1, imgY:63.5, imgH:17.4,
+    markerX:61.2, markerY:53.3},
   {id:6, type:'device', w:9, h:8, naturalW:871, naturalH:960,
-    label:'온도-pH 콘솔', img:'assets/sprites/devices/device6-thermo-ph-console.png', imgX:30.0, imgY:72.0, imgH:20},
-  {id:'hint', type:'hint', x:58.0, y:56.0, w:6, h:10, solidW:3, solidH:4, label:'', hideMarker:true},
+    label:'온도-pH 콘솔', img:'assets/sprites/devices/device6-thermo-ph-console.webp', imgX:56.2, imgY:93.3, imgH:17.6,
+    markerX:56.2, markerY:84.2},
+  {id:'hint', type:'hint', x:31.5, y:90.4, w:6, h:10, solidW:3, solidH:4, label:'', hideMarker:true},
   {id:'gate', type:'gate', w:20, h:14, naturalW:849, naturalH:1009,
-    label:'탈출문', img:'assets/sprites/devices/act2-exit-door.png', imgX:90.0, imgY:74.0, imgH:40, widthScale:0.9, skewDeg:-5,
-    signX:89.0, signY:54.0}
+    label:'탈출문', img:'assets/sprites/devices/act2-exit-door.webp', imgX:91.4, imgY:74.9, imgH:40.0, widthScale:0.9, skewDeg:-2.5,
+    markerX:89.8, markerY:64.9,
+    signX:90.3, signY:49.9}
+];
+
+// 3막(에너지 코어) 룸 hotspot 데이터. 좌표는 임시값 -- 브라우저 P키 에디터로 실측 조정 필요.
+const act3Hotspots = [
+  {id:'decor-cable-bundle1', type:'decor', naturalW:1692, naturalH:1014,
+    img:'assets/sprites/decor/공통/cable-bundle1.webp', imgX:88.8, imgY:76.0, imgH:7.0, solid:false,
+    markerX:88.8, markerY:75.2,
+    noteTitle:'에너지 코어 제어 케이블',
+    noteText:'"세포호흡·발효·광합성 세 장치로 갈라지는 신호선 다발. 피복 곳곳이 그을려 있다."'},
+  {id:'decor-crate-stack1', type:'decor', naturalW:828, naturalH:1001,
+    img:'assets/sprites/decor/공통/crate-stack1.webp', imgX:5.5, imgY:80.6, imgH:22.0, skewDeg:1.5,
+    markerX:5.6, markerY:66.4,
+    noteTitle:'예비 부품함',
+    noteText:'"산화적 인산화 모듈 예비 부품 상자. 재고가 절반 넘게 비어 있다."'},
+  {id:'decor-crate-small1', type:'decor', naturalW:904, naturalH:983,
+    img:'assets/sprites/decor/공통/crate-small1.webp', imgX:14.5, imgY:89.4, imgH:10.0,
+    markerX:14.7, markerY:87.0,
+    noteTitle:'시약 소형함',
+    noteText:'"발효 실험용 효모 배양 키트 보관함. 잠겨 있다 — 지금은 열 수단이 없다."'},
+  {id:'decor-crate-front1', type:'decor', naturalW:975, naturalH:877,
+    img:'assets/sprites/decor/공통/crate-front1.webp', imgX:76.1, imgY:88.1, imgH:16.8, skewDeg:-1,
+    markerX:76.1, markerY:78.5,
+    noteTitle:'물자 상자 · 촉매 앰플',
+    noteText:'"탄소 고정 반응 촉매 예비 앰플 상자. 봉인이 뜯겨 있다."'},
+  {id:'decor-vent-fan1', type:'decor', naturalW:887, naturalH:953,
+    img:'assets/sprites/decor/공통/vent-fan1.webp', imgX:94.5, imgY:69.3, imgH:14.0, solid:false,
+    markerX:94.3, markerY:61.7,
+    noteTitle:'배기 환풍구',
+    noteText:'"에너지 코어에서 나온 열기를 밖으로 내보내는 환풍구. 미세하게 진동한다."'},
+  {id:'decor-nadh-battery', type:'decor', quiz:true, naturalW:558, naturalH:1022,
+    img:'assets/sprites/decor/nadh-battery.webp', imgX:27.6, imgY:68.8, imgH:17.0,
+    markerX:27.5, markerY:58.2},
+  {id:'decor-fermentation-tank', type:'decor', quiz:true, naturalW:850, naturalH:966,
+    img:'assets/sprites/decor/fermentation-tank.webp', imgX:39.3, imgY:87.8, imgH:17.0, flipX:true,
+    markerX:39.4, markerY:77.8},
+  {id:'decor-chloroplast-chamber', type:'decor', quiz:true, naturalW:530, naturalH:1000,
+    img:'assets/sprites/decor/chloroplast-chamber.webp', imgX:58.6, imgY:59.4, imgH:16.0,
+    markerX:58.5, markerY:49.9},
+  {id:7, type:'device', w:9, h:8, naturalW:982, naturalH:648,
+    label:'세포호흡 컨베이어', img:'assets/sprites/devices/device7-respiration-conveyor.webp', imgX:39.0, imgY:60.4, imgH:14.0,
+    markerX:38.7, markerY:53.8},
+  {id:8, type:'device', w:9, h:8, naturalW:863, naturalH:919,
+    label:'발효 밸브', img:'assets/sprites/devices/device8-fermentation-valve.webp', imgX:52.3, imgY:95.3, imgH:17.0, flipX:true,
+    markerX:52.3, markerY:85.0},
+  {id:9, type:'device', w:9, h:8, naturalW:841, naturalH:971,
+    label:'광합성 콘솔', img:'assets/sprites/devices/device9-photosynthesis-console.webp', imgX:67.1, imgY:67.4, imgH:17.0,
+    markerX:67.3, markerY:57.6},
+  {id:'gate', type:'gate', w:20, h:14, naturalW:880, naturalH:1021,
+    label:'탈출문', img:'assets/sprites/devices/act3-exit-door.webp', imgX:68.2, imgY:44.5, imgH:40.0, widthScale:0.9, skewDeg:-3,
+    markerX:68.2, markerY:35.4,
+    signX:68.7, signY:24.5}
 ];
 
 let hotspots = act1Hotspots;
@@ -1830,38 +3135,11 @@ const player = {x:55, y:78, speed:18, dir:'down', moving:false, animT:0, stepFra
 const keysDown = {};
 let nearHotspot = null;
 
-function pointInPolygon(px, py, poly){
-  let inside = false;
-  for(let i=0, j=poly.length-1; i<poly.length; j=i++){
-    const xi=poly[i].x, yi=poly[i].y, xj=poly[j].x, yj=poly[j].y;
-    const intersect = ((yi>py)!==(yj>py)) && (px < (xj-xi)*(py-yi)/(yj-yi)+xi);
-    if(intersect) inside = !inside;
-  }
-  return inside;
-}
-
 // Movement is blocked/allowed by a hand-painted walkable-cell grid, not
-// per-sprite footprint boxes. These two polygons are only the ONE-TIME
-// bootstrap shape used to seed each act's grid with a reasonable starting
-// floor -- edit-mode grid painting (press G) is what actually shapes it now.
-const ACT1_FLOOR_POLY = [
-  {x:42.5, y:34.0}, {x:100.0, y:59.0}, {x:100.0, y:88.0}, {x:52.5, y:99.0}, {x:0.0, y:59.0}
-];
-const ACT2_FLOOR_POLY = [
-  {x:31.3, y:42.0}, {x:100.0, y:58.0}, {x:100.0, y:82.0}, {x:50.0, y:100.0}, {x:0.0, y:71.6}, {x:0.0, y:53.0}
-];
+// per-sprite footprint boxes -- edit-mode grid painting (press P then G)
+// is what shapes it (see gridToLines()/updateEditReadout()).
 const GRID_COLS = 46, GRID_ROWS = 26;
 function cellKey(col,row){ return col+','+row; }
-function buildGridFromPolygon(poly){
-  const set = new Set();
-  for(let row=0; row<GRID_ROWS; row++){
-    for(let col=0; col<GRID_COLS; col++){
-      const cx = (col+0.5)*(100/GRID_COLS), cy = (row+0.5)*(100/GRID_ROWS);
-      if(pointInPolygon(cx, cy, poly)) set.add(cellKey(col,row));
-    }
-  }
-  return set;
-}
 function gridFromLines(lines){
   const set = new Set();
   lines.forEach((line,row)=>{
@@ -1900,7 +3178,64 @@ const ACT1_PAINTED_GRID = [
 "0000000000000000111111111111111111110000000000",
 "0000000000000000000000000000000000000000000000"
 ];
-const ACT_WALKABLE_GRID = { 1: gridFromLines(ACT1_PAINTED_GRID), 2: buildGridFromPolygon(ACT2_FLOOR_POLY) };
+const ACT2_PAINTED_GRID = [
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000011000000000000000000000000",
+"0000000000000000111111110000000000000000000000",
+"0000000000000011111111111100000000000000000000",
+"0000000000001111111111111111000000000000000000",
+"0000000000111111111111000111110000000000000000",
+"0000000011111110000111000111111100000000000000",
+"0011111111100010000111000100001111000000000000",
+"0011111111100011111111111100001111110000000000",
+"0010001111100011111111111110001111111100000000",
+"0000001111111111111111111111111111111111000000",
+"0000111111111111111111111111111111111111110000",
+"0000001111111111111111111111111111111111111100",
+"0000000011111111111111111111100011111111111100",
+"0000000000111111111111111111100011000000000000",
+"0000000000001111111111110000100011000000000000",
+"0000000000000011111111110000111111000000000000",
+"0000000000000000111111110000111111000000000000",
+"0000000000000000001111111111111111000000000000"
+];
+// 브라우저 에디터(P키→G키)로 사용자가 직접 그린 걸어다닐 영역.
+const ACT3_PAINTED_GRID = [
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000000000000000000000",
+"0000000000000000000000000000110000000000000000",
+"0000000000000000000000011111100000000000000000",
+"0000000000000000000001111111111000000000000000",
+"0000000000000000000111111111111110000000000000",
+"0000000000000000011111111111111111100000000000",
+"0000000000000001111001111111111111111000000000",
+"0000000000000111100111111100111111111110000000",
+"0000000000011110011111111100100001111111100000",
+"0000000001110011111111111111100001111111110000",
+"0001111111110011111111111111100001111111110000",
+"0000011111111111111111111111111111111111111000",
+"0000011111111111111111111111111111111111100000",
+"0000011111111111000011111111111110000110000000",
+"0000111111111111000011111111111110000000000000",
+"0000000011111111000011000011111110000000000000",
+"0000000001111111111111000011110000000000000000",
+"0000000000011111111111000011110000000000000000",
+"0000000000000111111111111111000000000000000000"
+];
+const ACT_WALKABLE_GRID = { 1: gridFromLines(ACT1_PAINTED_GRID), 2: gridFromLines(ACT2_PAINTED_GRID), 3: gridFromLines(ACT3_PAINTED_GRID) };
 let walkableGrid = ACT_WALKABLE_GRID[1];
 function isWalkable(px, py){
   if(px<0||px>=100||py<0||py>=100) return false;
@@ -1944,7 +3279,7 @@ function refreshHotspots(){
       if(sprite){ sprite.classList.toggle('gate-open', ready); }
     }
     marker.classList.toggle('solved', isSolved(h));
-    marker.classList.toggle('locked', h.type==='device' && deviceLocked(h.id));
+    marker.classList.toggle('locked', h.type==='device' && !!deviceLocked(h.id));
     marker.classList.toggle('gone', isGone(h));
   });
 }
@@ -1997,15 +3332,17 @@ function buildHotspots(){
 }
 
 const ACT_BG = {
-  1: 'assets/backgrounds/act1-clean-plate.png',
-  2: 'assets/backgrounds/act2-clean-plate.png'
+  1: 'assets/backgrounds/act1-clean-plate.webp',
+  2: 'assets/backgrounds/act2-clean-plate.webp',
+  3: 'assets/backgrounds/act3-clean-plate.webp'
 };
 const ACT_SPAWN = {
   1: {x:55, y:78},
-  2: {x:50, y:80} // 태스크 7에서 실제 걸어보고 조정
+  2: {x:50, y:80}, // 태스크 7에서 실제 걸어보고 조정
+  3: {x:50, y:80}  // 임시값 -- ACT3_PAINTED_GRID를 실제로 그린 뒤 걸어보고 조정 필요
 };
-const ACT_HOTSPOTS_MAP = { 1: act1Hotspots, 2: act2Hotspots };
-const ACT_CODE_LABEL = { 1: '코드 A', 2: '코드 B' };
+const ACT_HOTSPOTS_MAP = { 1: act1Hotspots, 2: act2Hotspots, 3: act3Hotspots };
+const ACT_CODE_LABEL = { 1: '코드 A', 2: '코드 B', 3: '코드 C' };
 
 function switchToAct(n){
   currentAct = n;
@@ -2085,9 +3422,14 @@ function showToast(msg){
 function tryInteract(){
   if(!nearHotspot) return;
   if(nearHotspot.type==='device'){
-    if(deviceLocked(nearHotspot.id)){
-      const req = ACT1_ICONS[DEVICE_REQUIRES[nearHotspot.id]];
+    const lock = deviceLocked(nearHotspot.id);
+    if(lock==='icon'){
+      const req = ICON_REGISTRY[DEVICE_REQUIRES[nearHotspot.id]];
       showToast('먼저 ' + (req ? req.label : '관련 단서') + '를(을) 확보하라.');
+      return;
+    }
+    if(lock==='order'){
+      showToast('이전 장치를 먼저 정상화해야 한다.');
       return;
     }
     openPuzzle(nearHotspot.id);
@@ -2104,9 +3446,9 @@ function tryInteract(){
 const PLAYER_FRAMES = {down:[], up:[], side:[]};
 function rebuildPlayerFrames(){
   const dir = selectedChar==='male' ? 'assets/sprites/frames_male/' : 'assets/sprites/frames/';
-  PLAYER_FRAMES.down = [dir+'down_idle.png', dir+'down_walk1.png', dir+'down_walk2.png'];
-  PLAYER_FRAMES.up   = [dir+'up_walk1.png',  dir+'up_walk1.png',   dir+'up_walk2.png'];
-  PLAYER_FRAMES.side = [dir+'right_point.png', dir+'down_walk1.png', dir+'down_walk2.png'];
+  PLAYER_FRAMES.down = [dir+'down_idle.webp', dir+'down_walk1.webp', dir+'down_walk2.webp'];
+  PLAYER_FRAMES.up   = [dir+'up_walk1.webp',  dir+'up_walk1.webp',   dir+'up_walk2.webp'];
+  PLAYER_FRAMES.side = [dir+'right_point.webp', dir+'down_walk1.webp', dir+'down_walk2.webp'];
   if(roomInited) updatePlayerSprite();
 }
 rebuildPlayerFrames();
@@ -2262,7 +3604,7 @@ function toggleEditMode(){
   box.style.display = editMode ? 'block' : 'none';
   if(editMode) updateEditReadout();
 }
-document.addEventListener('keydown', e=>{ if(e.key==='p'||e.key==='P') toggleEditMode(); });
+document.addEventListener('keydown', e=>{ if(!DEV_MODE) return; if(e.key==='p'||e.key==='P') toggleEditMode(); });
 document.addEventListener('keydown', e=>{
   if(!editMode) return;
   if(e.key!=='g' && e.key!=='G') return;
