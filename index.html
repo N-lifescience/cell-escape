@@ -60,6 +60,12 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
   .controls-hint{font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-top:20px;letter-spacing:0.05em;}
   .controls-hint-mobile{display:none;font-family:var(--mono);font-size:10.5px;color:var(--amber);margin-top:8px;letter-spacing:0.03em;}
   html.touch .controls-hint-mobile{display:block;}
+  .site-footer{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .footer-credit{font-family:var(--mono);font-size:10px;color:var(--text-dim);opacity:0.55;letter-spacing:0.05em;}
+  .footer-links{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
+  .footer-link{font-family:var(--mono);font-size:11px;color:var(--blue-dim);text-decoration:none;
+    background:none;border:none;padding:0;cursor:pointer;letter-spacing:0.02em;}
+  .footer-link:hover{color:var(--blue);text-decoration:underline;}
   .char-select{display:flex;gap:14px;margin-bottom:18px;}
   .char-option{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 16px;
     border:1px solid var(--line);border-radius:6px;cursor:pointer;background:rgba(20,26,43,0.5);transition:all .15s ease;}
@@ -79,6 +85,7 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
     .title-actions{gap:6px;}
     .controls-hint{margin-top:10px;}
     .controls-hint-mobile{margin-top:4px;}
+    .site-footer{margin-top:12px;}
   }
 
   #screen-narration{justify-content:flex-end;
@@ -252,6 +259,14 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
   @keyframes chipShake{0%,100%{transform:translateX(0);}25%{transform:translateX(-4px);}75%{transform:translateX(4px);}}
   @keyframes matchPop{0%{transform:scale(1);}40%{transform:scale(1.18);box-shadow:0 0 16px rgba(87,230,168,0.7);}100%{transform:scale(1);}}
   .match-card.just-matched{animation:matchPop .45s ease;}
+
+  .contact-options{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+  .contact-opt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);cursor:pointer;}
+  .contact-opt input{accent-color:var(--blue);width:16px;height:16px;cursor:pointer;flex:none;}
+  .contact-textarea{width:100%;min-height:90px;resize:vertical;background:#101728;border:1px solid var(--line);
+    border-radius:4px;color:var(--text);font-family:var(--sans);font-size:13px;padding:10px 12px;box-sizing:border-box;}
+  .contact-textarea:focus{outline:none;border-color:var(--blue);}
+  .contact-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px;}
 
   .osmo-diagram{position:relative;height:150px;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:14px;background:#0c1120;}
   #osmo-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
@@ -483,6 +498,14 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
       </div>
       <div class="controls-hint"><span class="key">방향키/WASD</span>이동 · <span class="key">E</span> 또는 <span class="key">Space</span> 상호작용</div>
       <div class="controls-hint-mobile">📱 스마트폰·태블릿은 가로모드 권장 · 화면 하단 조이스틱으로 이동, <span class="key">E</span> 버튼으로 상호작용</div>
+      <div class="site-footer">
+        <div class="footer-credit">made by N의 생명과학</div>
+        <div class="footer-links">
+          <a class="footer-link" href="https://dorms.school/arcade" target="_blank" rel="noopener">더 많은 게임 보러가기</a>
+          <button class="footer-link" onclick="openContactModal()">문의하기</button>
+          <a class="footer-link" href="https://www.instagram.com/n_life_science" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
     </div>
 
     <div id="screen-hub" class="screen">
@@ -958,6 +981,23 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
       <h3>막 통로 활성화</h3><div class="modal-sub">CODE ASSEMBLY</div>
       <div class="clue-box" style="font-family:var(--mono);font-size:18px;letter-spacing:0.4em;text-align:center;" id="gate-code"></div>
       <button class="btn" onclick="confirmGate()">게이트 해제</button>
+    </div></div>
+
+    <div class="modal-overlay" id="modal-contact"><div class="modal" style="max-width:420px;">
+      <button class="modal-close" onclick="closeContactModal()">✕</button>
+      <h3>문의하기</h3><div class="modal-sub">CONTACT</div>
+      <div class="contact-options">
+        <label class="contact-opt"><input type="radio" name="contact-type" value="idea">새로운 방 아이디어 제안</label>
+        <label class="contact-opt"><input type="radio" name="contact-type" value="bug" checked>버그 제보</label>
+        <label class="contact-opt"><input type="radio" name="contact-type" value="question">생명과학 개념 질문</label>
+        <label class="contact-opt"><input type="radio" name="contact-type" value="etc">기타 의견</label>
+      </div>
+      <textarea class="contact-textarea" id="contact-text" placeholder="내용을 적어 주세요. 버그라면 어느 막·어느 장치에서 무슨 일이 있었는지 알려 주시면 큰 도움이 됩니다."></textarea>
+      <div class="feedback" id="contact-feedback"></div>
+      <div class="contact-actions">
+        <button class="btn ghost" onclick="closeContactModal()">닫기</button>
+        <button class="btn" onclick="submitContact()">제출</button>
+      </div>
     </div></div>
 
   </div>
@@ -2938,6 +2978,36 @@ function confirmGate(){
   goToFaded('screen-hub');
 }
 function restart(){ clearState(); location.reload(); }
+
+function openContactModal(){
+  document.getElementById('contact-feedback').textContent='';
+  document.getElementById('modal-contact').classList.add('active');
+}
+function closeContactModal(){
+  document.getElementById('modal-contact').classList.remove('active');
+}
+// No backend to send this to -- copy the composed message to the clipboard
+// and open the Instagram profile so the user can paste it into a DM.
+function submitContact(){
+  const typeInput = document.querySelector('input[name="contact-type"]:checked');
+  const typeLabel = typeInput ? typeInput.parentElement.textContent.trim() : '기타 의견';
+  const text = document.getElementById('contact-text').value.trim();
+  const fb = document.getElementById('contact-feedback');
+  if(!text){
+    fb.innerHTML = '<span style="color:var(--text-dim)">내용을 입력해 주세요.</span>';
+    return;
+  }
+  const message = '[세포 이스케이프 문의] ' + typeLabel + '\n' + text;
+  const afterCopy = ()=>{
+    fb.innerHTML = '<span style="color:var(--green)">✓ 내용이 복사되었습니다. 인스타그램(@n_life_science) DM에 붙여넣어 보내주세요!</span>';
+    window.open('https://www.instagram.com/n_life_science', '_blank', 'noopener');
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(message).then(afterCopy).catch(afterCopy);
+  } else {
+    afterCopy();
+  }
+}
 
 /* ============ room: background-image + hotspot overlay engine ============ */
 let roomInited = false;
