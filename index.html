@@ -61,7 +61,9 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
   .controls-hint-mobile{display:none;font-family:var(--mono);font-size:10.5px;color:var(--amber);margin-top:8px;letter-spacing:0.03em;}
   html.touch .controls-hint-mobile{display:block;}
   .site-footer{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:6px;}
-  .footer-credit{font-family:var(--mono);font-size:10px;color:var(--text-dim);opacity:0.55;letter-spacing:0.05em;}
+  .footer-credit{font-family:var(--mono);font-size:10px;color:var(--text-dim);opacity:0.55;letter-spacing:0.05em;
+    text-decoration:none;}
+  .footer-credit:hover{opacity:0.9;text-decoration:underline;}
   .footer-links{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
   .footer-link{font-family:var(--mono);font-size:11px;color:var(--blue-dim);text-decoration:none;
     background:none;border:none;padding:0;cursor:pointer;letter-spacing:0.02em;}
@@ -499,11 +501,10 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
       <div class="controls-hint"><span class="key">방향키/WASD</span>이동 · <span class="key">E</span> 또는 <span class="key">Space</span> 상호작용</div>
       <div class="controls-hint-mobile">📱 스마트폰·태블릿은 가로모드 권장 · 화면 하단 조이스틱으로 이동, <span class="key">E</span> 버튼으로 상호작용</div>
       <div class="site-footer">
-        <div class="footer-credit">made by N의 생명과학</div>
+        <a class="footer-credit" href="https://www.instagram.com/n_life_science" target="_blank" rel="noopener">made by N의 생명과학</a>
         <div class="footer-links">
           <a class="footer-link" href="https://dorms.school/arcade" target="_blank" rel="noopener">더 많은 게임 보러가기</a>
           <button class="footer-link" onclick="openContactModal()">문의하기</button>
-          <a class="footer-link" href="https://www.instagram.com/n_life_science" target="_blank" rel="noopener">Instagram</a>
         </div>
       </div>
     </div>
