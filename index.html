@@ -48,6 +48,8 @@
   .btn.ghost:hover{background:rgba(111,168,255,0.08);box-shadow:none;}
   .title-actions{display:flex;flex-direction:column;gap:10px;align-items:center;}
   .controls-hint{font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-top:20px;letter-spacing:0.05em;}
+  .controls-hint-mobile{display:none;font-family:var(--mono);font-size:10.5px;color:var(--amber);margin-top:8px;letter-spacing:0.03em;}
+  @media (hover:none) and (pointer:coarse){.controls-hint-mobile{display:block;}}
   .char-select{display:flex;gap:14px;margin-bottom:18px;}
   .char-option{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 16px;
     border:1px solid var(--line);border-radius:6px;cursor:pointer;background:rgba(20,26,43,0.5);transition:all .15s ease;}
@@ -105,13 +107,13 @@
     image-rendering:pixelated;}
 
   .hotspot{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:9000;}
-  .marker{position:absolute;left:50%;top:0;transform:translate(-50%,-170%) scale(1);width:min(30px,8cqw);height:min(30px,8cqw);
+  .marker{position:absolute;left:50%;top:0;transform:translate(-50%,-170%) scale(1);width:min(30px,2.73cqw);height:min(30px,2.73cqw);
     display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 10px currentColor);
     animation:markerFloat 1.6s ease-in-out infinite;opacity:0.98;}
   @keyframes markerFloat{0%,100%{transform:translate(-50%,-170%) scale(1);}50%{transform:translate(-50%,-200%) scale(1.12);}}
   .marker{color:var(--amber);}
   .marker.gate.active{color:var(--green);}
-  .marker::before{content:"";display:block;width:min(20px,5.3cqw);height:min(20px,5.3cqw);background:currentColor;
+  .marker::before{content:"";display:block;width:min(20px,1.82cqw);height:min(20px,1.82cqw);background:currentColor;
     clip-path:polygon(50% 0%,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0% 50%,37% 37%);}
   .marker.solved{color:var(--green);}
   .marker.gone{display:none;}
@@ -149,9 +151,9 @@
     image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.5));}
   .player.facing-left{transform:translate(-50%,-88%) scaleX(-1);}
 
-  .interact-hint{position:absolute;transform:translate(-50%, calc(-100% - 60px));background:rgba(5,6,10,0.85);
-    border:1.5px solid var(--amber);color:var(--amber);font-family:var(--mono);font-weight:700;font-size:min(10px,2.6cqw);
-    border-radius:3px;padding:min(3px,0.8cqw) min(7px,1.8cqw);z-index:9000;pointer-events:none;}
+  .interact-hint{position:absolute;transform:translate(-50%, calc(-100% - min(60px,5.45cqw)));background:rgba(5,6,10,0.85);
+    border:1.5px solid var(--amber);color:var(--amber);font-family:var(--mono);font-weight:700;font-size:min(10px,0.91cqw);
+    border-radius:3px;padding:min(3px,0.27cqw) min(7px,0.64cqw);z-index:9000;pointer-events:none;}
 
   .toast{position:absolute;left:50%;bottom:64px;transform:translate(-50%,8px);background:rgba(8,10,18,0.94);
     border:1px solid var(--amber);color:var(--amber);font-family:var(--sans);font-size:12.5px;font-weight:600;
@@ -162,20 +164,19 @@
   .mobile-controls{position:absolute;bottom:10px;left:10px;right:10px;display:none;justify-content:space-between;
     align-items:flex-end;pointer-events:none;z-index:10;}
   .mobile-controls.open{display:flex;}
-  .dpad{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);gap:2px;pointer-events:auto;}
-  .dpad button{background:rgba(20,26,43,0.75);border:1px solid var(--blue-dim);color:var(--blue);border-radius:4px;
-    font-size:14px;touch-action:none;}
-  .dpad button:active{background:rgba(111,168,255,0.3);}
-  #btn-up{grid-column:2;grid-row:1;} #btn-left{grid-column:1;grid-row:2;}
-  #btn-right{grid-column:3;grid-row:2;} #btn-down{grid-column:2;grid-row:3;}
+  .joystick{position:relative;width:104px;height:104px;border-radius:50%;pointer-events:auto;touch-action:none;
+    background:rgba(20,26,43,0.55);border:1px solid var(--blue-dim);}
+  .joystick-knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;
+    border-radius:50%;background:rgba(111,168,255,0.35);border:1px solid var(--blue);pointer-events:none;}
+  .joystick.active .joystick-knob{background:rgba(111,168,255,0.55);}
   .interact-btn{pointer-events:auto;width:58px;height:58px;border-radius:50%;background:rgba(255,191,92,0.15);
     border:1px solid var(--amber);color:var(--amber);font-family:var(--mono);font-size:12px;touch-action:none;}
   .interact-btn:active{background:rgba(255,191,92,0.35);}
-  @media (min-width:780px){.mobile-controls.open{display:none;}}
+  @media (hover:hover) and (pointer:fine){.mobile-controls.open{display:none;}}
   .mobile-toggle-btn{display:none;width:30px;height:30px;border-radius:50%;background:rgba(10,14,28,0.6);
     border:1px solid var(--line);color:var(--text-dim);align-items:center;justify-content:center;
     font-size:14px;cursor:pointer;}
-  @media (max-width:779px){.mobile-toggle-btn{display:flex;}}
+  @media (hover:none) and (pointer:coarse){.mobile-toggle-btn{display:flex;}}
 
   .modal-overlay{position:absolute;inset:0;background:rgba(4,5,10,0.72);display:none;align-items:center;justify-content:center;
     z-index:20;padding:26px;}
@@ -186,6 +187,13 @@
   .modal .modal-sub{font-family:var(--mono);font-size:10.5px;color:var(--cyan);letter-spacing:0.2em;margin-bottom:14px;}
   .modal .modal-close{position:absolute;top:14px;right:16px;cursor:pointer;color:var(--text-dim);font-size:16px;background:none;border:none;}
   .modal .modal-close:hover{color:var(--text);}
+  .modal button{touch-action:manipulation;}
+  @container (max-width:480px){
+    .modal-overlay{padding:10px;}
+    .modal{padding:14px 14px 16px;max-height:94%;}
+    .modal h3{font-size:14px;}
+    .modal .modal-sub{font-size:9px;margin-bottom:8px;}
+  }
   .clue-box{background:var(--panel-alt);border:1px solid var(--blue-dim);border-left:3px solid var(--cyan);border-radius:4px;padding:12px 14px;font-size:13.5px;
     line-height:1.6;margin-bottom:14px;color:var(--text);}
   .choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
@@ -210,6 +218,16 @@
   .match-chip:hover:not(:disabled){background:rgba(111,168,255,0.12);}
   .match-chip.used{opacity:0.2;pointer-events:none;}
   .match-chip.wrong-flash{border-color:var(--red);background:rgba(255,111,111,0.15);color:var(--red);animation:chipShake .35s ease;}
+  @container (max-width:480px){
+    .clue-box{padding:9px 10px;font-size:12.5px;line-height:1.45;margin-bottom:9px;}
+    .choice-grid{gap:6px;margin-bottom:8px;}
+    .choice-btn{padding:8px 10px;font-size:12px;}
+    .match-clues{gap:6px;margin-bottom:8px;}
+    .match-card{padding:8px 9px;font-size:11px;}
+    .match-answers{gap:6px;margin-bottom:8px;}
+    .match-chip{padding:5px 12px 5px 6px;font-size:12px;}
+    .match-chip img{width:22px;height:22px;}
+  }
   @keyframes chipShake{0%,100%{transform:translateX(0);}25%{transform:translateX(-4px);}75%{transform:translateX(4px);}}
   @keyframes matchPop{0%{transform:scale(1);}40%{transform:scale(1.18);box-shadow:0 0 16px rgba(87,230,168,0.7);}100%{transform:scale(1);}}
   .match-card.just-matched{animation:matchPop .45s ease;}
@@ -285,21 +303,22 @@
   .p5-slot{width:66px;height:66px;flex:none;border:2px dashed var(--blue-dim);border-radius:10px;
     display:flex;align-items:center;justify-content:center;position:relative;background:rgba(111,168,255,0.04);}
   .p5-slot.filled{border-style:solid;}
+  .p5-slot.slot-shake{animation:laneShake .3s ease;}
   .p5-slot-cap{position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--text-dim);
     font-family:var(--mono);white-space:nowrap;letter-spacing:0.03em;}
   .p5-arrow{color:var(--text-dim);font-size:15px;flex:none;}
   .p5-tray{display:flex;flex-wrap:wrap;gap:10px;padding:12px;background:var(--panel-alt);border:1px solid var(--line);
     border-radius:8px;min-height:82px;margin-bottom:12px;}
-  .p5-token{cursor:grab;user-select:none;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  .p5-token{cursor:pointer;user-select:none;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;
     font-family:var(--sans);font-weight:600;text-align:center;color:var(--text);padding:3px;gap:1px;
     background:#182036;border:1.5px solid var(--blue-dim);border-radius:10px;width:66px;height:66px;box-sizing:border-box;}
+  .p5-token.selected{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset;}
   .p5-token-label{font-size:8.5px;line-height:1.05;letter-spacing:-0.01em;}
   .p5-glyph{width:38px;height:38px;overflow:visible;flex:none;}
   .p5-glyph polygon,.p5-glyph circle{fill:currentColor;stroke:none;}
   .p5-glyph .p5-glyph-line{stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;}
   .p5-glyph-ghost polygon,.p5-glyph-ghost circle{fill:none;stroke:currentColor;stroke-width:1.3;stroke-dasharray:2 1.6;opacity:0.85;}
   .p5-glyph-ghost .p5-glyph-line{stroke-dasharray:2 1.6;opacity:0.85;}
-  .p5-token.dragging{position:fixed;z-index:999;pointer-events:none;box-shadow:0 10px 26px rgba(0,0,0,0.55);transform:scale(1.06);}
   .p5-token.enzyme-token{border-radius:50% 50% 46% 46%/62% 62% 38% 38%;border-color:var(--blue);color:var(--blue);
     background:rgba(111,168,255,0.08);}
   .p5-token.mol-carb{border-color:var(--amber);color:var(--amber);}
@@ -442,6 +461,7 @@
         <button class="btn ghost" id="btn-newgame" onclick="newGame()">처음부터</button>
       </div>
       <div class="controls-hint"><span class="key">방향키/WASD</span>이동 · <span class="key">E</span> 또는 <span class="key">Space</span> 상호작용</div>
+      <div class="controls-hint-mobile">📱 스마트폰·태블릿은 가로모드 권장 · 화면 하단 조이스틱으로 이동, <span class="key">E</span> 버튼으로 상호작용</div>
     </div>
 
     <div id="screen-hub" class="screen">
@@ -497,10 +517,7 @@
         </div>
         <div class="toast" id="toast"></div>
         <div class="mobile-controls" id="mobile-controls">
-          <div class="dpad">
-            <button id="btn-up">▲</button><button id="btn-left">◀</button>
-            <button id="btn-right">▶</button><button id="btn-down">▼</button>
-          </div>
+          <div class="joystick" id="joystick"><div class="joystick-knob" id="joystick-knob"></div></div>
           <button class="interact-btn" id="btn-interact">E</button>
         </div>
       </div>
@@ -623,7 +640,7 @@
     <div class="modal-overlay" id="modal-5"><div class="modal">
       <button class="modal-close" onclick="closeModal(5)">✕</button>
       <h3>효소 조립대</h3><div class="modal-sub">PUZZLE 5 · 효소-기질 특이성</div>
-      <div class="clue-box">아래 조각을 끌어다 반응 레인에 놓아라.</br>효소·기질·생성물이 같은 반응에 속하는 것이어야 한다.</br> 하나라도 어긋나면 조각 전부가 트레이로 되돌아간다.</div>
+      <div class="clue-box">아래 조각을 선택한 뒤, 놓을 반응 레인의 칸을 눌러라.</br>효소·기질·생성물이 같은 반응에 속하는 것이어야 한다.</br> 하나라도 어긋나면 조각 전부가 트레이로 되돌아간다.</div>
       <div class="p5-lanes" id="p5-lanes"></div>
       <div class="p5-tray" id="p5-tray"></div>
       <div class="feedback" id="p5-feedback"></div>
@@ -996,7 +1013,7 @@ function actIntroContinue(){
 const narrationLinesAct1 = [
   "경고. 표본 세포 X-7 항상성 지수 임계치 이하로 하강.\n삼투압 불안정, 물질대사 속도 저하, ATP 생산량 부족.",
   "…나는 호메오. 이 세포의 관리 체계다.\n너는 초소형화 사고로 이 안에 들어왔다. 계획된 방문이 아니었겠지.",
-  "이동 방법은 방향키 또는 WASD. 장치 앞에 서면 상호작용 표시가 뜬다.\nE, 또는 Space. …이런 것까지 녹음해 둔 게 우습군. 그래도 해 두겠다.",
+  "조작법은 이미 화면에 띄워 두었다. 다시 읊는 것도 우습지만—장치 앞에 서면 상호작용 표시가 뜬다는 것만은 기억해 둬라.",
   "탈출로는 하나. 세포막의 통로뿐이다.\n하지만 그 전에, 이 구역의 세 장치를 정상화해야 한다.",
   "구성물질, 소기관의 경로, 그리고 물질의 이동 원리.\n네가 이 셋을 증명하면, 통로가 반응할 것이다."
 ];
@@ -2038,10 +2055,11 @@ const P5_EMPTY_LANES=()=>[{enzyme:null,substrate:null,product:null,solved:false}
                            {enzyme:null,substrate:null,product:null,solved:false},
                            {enzyme:null,substrate:null,product:null,solved:false}];
 let p5Lanes=P5_EMPTY_LANES();
-let p5Drag=null;
+let p5Selected=null;
 
 function renderP5(){
   p5Lanes=P5_EMPTY_LANES();
+  p5Selected=null;
   document.getElementById('p5-feedback').textContent='';
   document.getElementById('p5-progress').textContent='0 / 3';
   renderP5Lanes();
@@ -2054,14 +2072,54 @@ function p5TokenPlacedLane(tokenId){
   }
   return null;
 }
-function makeP5TokenEl(t){
+function makeP5TokenEl(t, inSlot){
   const el=document.createElement('div');
-  el.className='p5-token '+(t.kind==='enzyme'?'enzyme-token':'mol-'+t.cat);
+  el.className='p5-token '+(t.kind==='enzyme'?'enzyme-token':'mol-'+t.cat)+(p5Selected===t.id?' selected':'');
   const glyph = t.kind==='enzyme' ? p5EnzymeGlyph(t.reaction) : p5MoleculeGlyph(t.cat, t.role, false);
   el.innerHTML = glyph+'<span class="p5-token-label">'+t.label+'</span>';
   el.dataset.token=t.id;
-  el.addEventListener('pointerdown', p5OnPointerDown);
+  el.addEventListener('click', e=>{
+    e.stopPropagation();
+    p5OnTokenClick(t.id, inSlot);
+  });
   return el;
+}
+// Click-select-then-click-target: tap a token to select it (tray token, or
+// pick a placed one back up), then tap an empty slot to place it there.
+// (touchmove-based drag was unreliable on mobile browsers -- re-parenting the
+// dragged element mid-gesture drops the pointer capture on iOS/Safari.)
+function p5OnTokenClick(tokenId, wasInSlot){
+  if(wasInSlot){
+    const lane=p5TokenPlacedLane(tokenId);
+    if(lane===null || p5Lanes[lane].solved) return;
+    const role = p5Lanes[lane].enzyme===tokenId?'enzyme':p5Lanes[lane].substrate===tokenId?'substrate':'product';
+    p5Lanes[lane][role]=null;
+  }
+  p5Selected = (p5Selected===tokenId) ? null : tokenId;
+  renderP5Lanes();
+  renderP5Tray();
+}
+function p5OnSlotClick(i, role){
+  const lane=p5Lanes[i];
+  if(lane.solved || lane[role]) return;
+  if(!p5Selected){
+    document.getElementById('p5-feedback').innerHTML='<span style="color:var(--text-dim)">먼저 아래 조각을 선택하라.</span>';
+    return;
+  }
+  const token=P5_TOKENS.find(t=>t.id===p5Selected);
+  const roleMatches=(role==='enzyme'&&token.kind==='enzyme')||(role!=='enzyme'&&token.kind==='molecule'&&token.role===role);
+  if(!roleMatches){
+    const slotEl=document.querySelector('.p5-lane[data-lane="'+i+'"] .p5-slot[data-role="'+role+'"]');
+    if(slotEl){ slotEl.classList.add('slot-shake'); setTimeout(()=>slotEl.classList.remove('slot-shake'),350); }
+    return;
+  }
+  lane[role]=token.id;
+  p5Selected=null;
+  renderP5Lanes();
+  renderP5Tray();
+  const placedEl=document.querySelector('.p5-lane[data-lane="'+i+'"] .p5-token[data-token="'+token.id+'"]');
+  if(placedEl) placedEl.classList.add('just-snap');
+  p5CheckLane(i);
 }
 function renderP5Lanes(){
   const wrap=document.getElementById('p5-lanes'); wrap.innerHTML='';
@@ -2079,9 +2137,11 @@ function renderP5Lanes(){
       slot.appendChild(cap);
       if(lane[role]){
         const t=P5_TOKENS.find(x=>x.id===lane[role]);
-        const tEl=makeP5TokenEl(t);
+        const tEl=makeP5TokenEl(t, true);
         if(lane.solved) tEl.classList.add('locked');
         slot.appendChild(tEl);
+      } else {
+        slot.addEventListener('click', ()=>p5OnSlotClick(i, role));
       }
       laneEl.appendChild(slot);
       if(role!=='product'){
@@ -2098,80 +2158,8 @@ function renderP5Tray(){
   const tray=document.getElementById('p5-tray'); tray.innerHTML='';
   P5_TOKENS.forEach(t=>{
     if(p5TokenPlacedLane(t.id)!==null) return;
-    tray.appendChild(makeP5TokenEl(t));
+    tray.appendChild(makeP5TokenEl(t, false));
   });
-}
-function p5PositionDragEl(x,y){
-  const el=p5Drag.el;
-  el.style.left=(x-p5Drag.offsetX)+'px';
-  el.style.top=(y-p5Drag.offsetY)+'px';
-}
-function p5OnPointerDown(e){
-  const el=e.currentTarget;
-  if(el.classList.contains('locked')) return;
-  e.preventDefault();
-  const rect=el.getBoundingClientRect();
-  const homeSlot = el.parentElement.classList.contains('p5-slot') ? el.parentElement : null;
-  let fromLane=null, fromRole=null, trayGhost=null;
-  if(homeSlot){
-    fromLane=+homeSlot.dataset.lane; fromRole=homeSlot.dataset.role;
-    p5Lanes[fromLane][fromRole]=null;
-    homeSlot.classList.remove('filled');
-  } else {
-    // Picked up from the tray: leave a same-size invisible placeholder so the
-    // tray doesn't reflow (and re-center the modal) out from under the pointer.
-    trayGhost=document.createElement('div');
-    trayGhost.className='p5-token';
-    trayGhost.style.visibility='hidden';
-    el.parentElement.insertBefore(trayGhost, el);
-  }
-  p5Drag={tokenId:el.dataset.token, el, offsetX:e.clientX-rect.left, offsetY:e.clientY-rect.top,
-    width:rect.width, height:rect.height, fromLane, fromRole, trayGhost};
-  document.body.appendChild(el);
-  el.classList.add('dragging');
-  el.style.width=p5Drag.width+'px'; el.style.height=p5Drag.height+'px';
-  p5PositionDragEl(e.clientX, e.clientY);
-  document.addEventListener('pointermove', p5OnPointerMove);
-  document.addEventListener('pointerup', p5OnPointerUp);
-  document.addEventListener('pointercancel', p5OnPointerUp);
-}
-function p5OnPointerMove(e){
-  if(!p5Drag) return;
-  p5PositionDragEl(e.clientX, e.clientY);
-}
-function p5OnPointerUp(e){
-  if(!p5Drag) return;
-  document.removeEventListener('pointermove', p5OnPointerMove);
-  document.removeEventListener('pointerup', p5OnPointerUp);
-  document.removeEventListener('pointercancel', p5OnPointerUp);
-  const el=p5Drag.el;
-  el.style.pointerEvents='none';
-  const dropTarget=document.elementFromPoint(e.clientX, e.clientY);
-  el.style.pointerEvents='';
-  const slotEl = dropTarget && dropTarget.closest && dropTarget.closest('.p5-slot');
-  const token = P5_TOKENS.find(t=>t.id===p5Drag.tokenId);
-  let placedLane=null;
-  if(slotEl){
-    const laneIdx=+slotEl.dataset.lane, role=slotEl.dataset.role;
-    const roleMatches=(role==='enzyme'&&token.kind==='enzyme')||(role!=='enzyme'&&token.kind==='molecule'&&token.role===role);
-    const laneSlotEmpty=!p5Lanes[laneIdx][role];
-    if(roleMatches && laneSlotEmpty && !p5Lanes[laneIdx].solved){
-      p5Lanes[laneIdx][role]=token.id;
-      placedLane=laneIdx;
-    }
-  }
-  if(placedLane===null && p5Drag.fromLane!==null){
-    p5Lanes[p5Drag.fromLane][p5Drag.fromRole]=token.id;
-  }
-  el.remove();
-  renderP5Lanes();
-  renderP5Tray();
-  if(placedLane!==null){
-    const placedEl=document.querySelector('.p5-lane[data-lane="'+placedLane+'"] .p5-token[data-token="'+token.id+'"]');
-    if(placedEl) placedEl.classList.add('just-snap');
-    p5CheckLane(placedLane);
-  }
-  p5Drag=null;
 }
 function p5CheckLane(i){
   const lane=p5Lanes[i];
@@ -3478,15 +3466,36 @@ function initRoomOnce(){
   });
   window.addEventListener('keyup', e=>{ keysDown[e.key.toLowerCase()] = false; });
 
-  function bindHold(btnId,key){
-    const btn=document.getElementById(btnId);
-    const on=ev=>{ev.preventDefault();keysDown[key]=true;};
-    const off=ev=>{ev.preventDefault();keysDown[key]=false;};
-    btn.addEventListener('touchstart',on); btn.addEventListener('touchend',off);
-    btn.addEventListener('mousedown',on); btn.addEventListener('mouseup',off); btn.addEventListener('mouseleave',off);
-  }
-  bindHold('btn-up','arrowup'); bindHold('btn-down','arrowdown');
-  bindHold('btn-left','arrowleft'); bindHold('btn-right','arrowright');
+  const JOY_RADIUS=32;
+  let joyDx=0, joyDy=0, joyPointerId=null;
+  (function initJoystick(){
+    const base=document.getElementById('joystick');
+    const knob=document.getElementById('joystick-knob');
+    function setFromEvent(e){
+      const rect=base.getBoundingClientRect();
+      let dx=e.clientX-(rect.left+rect.width/2), dy=e.clientY-(rect.top+rect.height/2);
+      const dist=Math.hypot(dx,dy);
+      if(dist>JOY_RADIUS){ dx=dx/dist*JOY_RADIUS; dy=dy/dist*JOY_RADIUS; }
+      knob.style.transform=`translate(${dx}px,${dy}px)`;
+      joyDx=dx/JOY_RADIUS; joyDy=dy/JOY_RADIUS;
+    }
+    function reset(){
+      joyDx=0; joyDy=0; joyPointerId=null;
+      knob.style.transform='';
+      base.classList.remove('active');
+    }
+    base.addEventListener('pointerdown', e=>{
+      e.preventDefault();
+      joyPointerId=e.pointerId;
+      base.setPointerCapture(e.pointerId);
+      base.classList.add('active');
+      setFromEvent(e);
+    });
+    base.addEventListener('pointermove', e=>{ if(e.pointerId===joyPointerId) setFromEvent(e); });
+    base.addEventListener('pointerup', e=>{ if(e.pointerId===joyPointerId) reset(); });
+    base.addEventListener('pointercancel', e=>{ if(e.pointerId===joyPointerId) reset(); });
+    base.addEventListener('lostpointercapture', reset);
+  })();
   document.getElementById('btn-interact').addEventListener('click', ()=>{ if(!modalOpen) tryInteract(); });
   document.getElementById('btn-mobile-toggle').addEventListener('click', toggleMobileControls);
 
@@ -3497,9 +3506,12 @@ function initRoomOnce(){
     if(keysDown['arrowdown']||keysDown['s']) dy += 1;
     if(keysDown['arrowleft']||keysDown['a']) dx -= 1;
     if(keysDown['arrowright']||keysDown['d']) dx += 1;
+    const joyMag=Math.hypot(joyDx,joyDy);
+    const usingJoystick = dx===0 && dy===0 && joyMag>0.1;
+    if(usingJoystick){ dx=joyDx; dy=joyDy; }
     const moving = dx!==0 || dy!==0;
     if(moving){
-      const len=Math.hypot(dx,dy); dx/=len; dy/=len;
+      if(!usingJoystick){ const len=Math.hypot(dx,dy); dx/=len; dy/=len; }
       if(Math.abs(dx) > Math.abs(dy)) player.dir = dx>0 ? 'right':'left';
       else if(dy!==0) player.dir = dy>0 ? 'down':'up';
       const mx=dx*player.speed*dt, my=dy*player.speed*dt;
