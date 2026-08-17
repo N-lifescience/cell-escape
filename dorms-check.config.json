@@ -1,0 +1,17 @@
+{
+  "app": {
+    "name": "세포 이스케이프",
+    "url": "https://cell-escape.netlify.app/",
+    "stack": "정적 HTML"
+  },
+  "tracks": [
+    "security",
+    "edzip",
+    "protection"
+  ],
+  "edzipCase": null,
+  "teacher": {
+    "dormsHandle": ""
+  },
+  "ownershipConfirmed": true
+}
