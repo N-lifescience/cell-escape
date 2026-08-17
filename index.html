@@ -35,10 +35,11 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
   .brackets .bl::before{position:absolute;bottom:6px;left:6px;border-width:0 0 2px 2px;}
   .brackets .br::before{position:absolute;bottom:6px;right:6px;border-width:0 2px 2px 0;}
 
-  .screen{position:absolute;inset:0;display:none;flex-direction:column;}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;}
   .screen.active{display:flex;}
 
-  #screen-title{align-items:center;justify-content:center;text-align:center;
+  #screen-title{align-items:center;justify-content:center;text-align:center;padding:20px 16px;
     background:radial-gradient(circle at 50% 30%, rgba(87,230,168,0.06), transparent 40%),
     repeating-linear-gradient(0deg, rgba(111,168,255,0.03) 0px, rgba(111,168,255,0.03) 1px, transparent 1px, transparent 28px),
     linear-gradient(180deg,#0c1120 0%,#05060a 100%);}
@@ -68,6 +69,17 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
   .char-option.selected{border-color:var(--blue);box-shadow:0 0 10px rgba(111,168,255,0.35);}
   .char-option.selected span{color:var(--blue);}
   .key{display:inline-block;border:1px solid var(--line);border-radius:3px;padding:1px 6px;margin:0 2px;color:var(--text);}
+  @container (max-width:480px){
+    .eyebrow{margin-bottom:8px;}
+    .core-orb{width:40px;height:40px;margin-bottom:14px;}
+    .title-sub{margin-bottom:14px;}
+    .char-select{margin-bottom:10px;gap:8px;}
+    .char-option{padding:6px 10px;}
+    .char-option img{height:44px;}
+    .title-actions{gap:6px;}
+    .controls-hint{margin-top:10px;}
+    .controls-hint-mobile{margin-top:4px;}
+  }
 
   #screen-narration{justify-content:flex-end;
     background:radial-gradient(ellipse at 70% 20%, rgba(111,168,255,0.08), transparent 50%),
@@ -617,7 +629,7 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
       <h3>반응 다이얼</h3><div class="modal-sub">PUZZLE 4 · 활성화 에너지와 촉매작용</div>
       <div class="clue-box">기본 활성화에너지는 [80 kJ/mol]이다.<br>카탈레이스는 이를 45%로 낮춘다.<br>반응이 일어나도록 알맞은 촉매와 값을 입력하라.</div>
       <div class="p4-energy-wrap">
-        <svg class="p4-graph" viewBox="0 0 300 145" aria-hidden="true">
+        <svg class="p4-graph" id="p4-graph" viewBox="0 0 300 145" aria-hidden="true">
           <line x1="10" y1="8" x2="10" y2="124" stroke="var(--line)"/>
           <line x1="10" y1="124" x2="292" y2="124" stroke="var(--line)"/>
           <text class="p4-axis-label" x="14" y="15">에너지</text>
@@ -881,7 +893,7 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
 
       <div class="stage-block" id="p9-stage-3">
         <div class="clue-box">그래프의 두 곡선(총광합성량/호흡량) 눈금을 읽어라.<br>순광합성량 = 총광합성량 − 호흡량.<br>그 값이 최대인 온도와 그때의 순광합성량을 스테퍼로 맞춘 뒤<br> '코어 가동' 버튼을 눌러야 판정된다.</div>
-        <svg class="p6-graph" viewBox="0 0 300 145" aria-hidden="true">
+        <svg class="p6-graph" id="p9-graph-3" viewBox="0 0 300 145" aria-hidden="true">
           <g id="p9-grid"></g>
           <line x1="10" y1="8" x2="10" y2="120" stroke="var(--line)"/>
           <line x1="10" y1="120" x2="292" y2="120" stroke="var(--line)"/>
@@ -1377,6 +1389,13 @@ const solvedSet=new Set();
 function setDigit(i,val,skipSave){ codeDigits[i]=val; const el=document.getElementById('digit-'+i); el.textContent=val; el.classList.add('filled'); if(!skipSave) saveState(); }
 function checkAllSolved(){ if(codeDigits.every(d=>d!==null)){ solvedSet.add('gate-ready'); } }
 let modalOpen=false;
+// Scrolls a puzzle's simulation/graph/result area into view inside its
+// scrollable .modal when a "run" button starts it -- on phones the modal is
+// often taller than the frame, so the visual can start off-screen below the
+// button that triggered it.
+function scrollIntoModalView(el){
+  if(el) requestAnimationFrame(()=>el.scrollIntoView({behavior:'smooth', block:'nearest'}));
+}
 function closeModal(id){
   document.getElementById('modal-'+id).classList.remove('active');
   modalOpen=false;
@@ -1812,6 +1831,7 @@ function runOsmoSim(){
   const myGen = ++p3RunGen;
   const runBtn=document.getElementById('osmo-run-btn');
   runBtn.disabled=true; runBtn.textContent="시뮬레이션 실행 중…";
+  scrollIntoModalView(document.getElementById('osmo-canvas'));
   document.querySelectorAll('.channel-opt').forEach(b=>b.disabled=true);
   document.getElementById('p3-observe').textContent="";
   initOsmoParticles();
@@ -1967,6 +1987,7 @@ function runP4(){
   document.getElementById('p4-run-btn').disabled=true;
   document.getElementById('p4-observe').textContent='';
   document.getElementById('p4-feedback').textContent='';
+  scrollIntoModalView(document.getElementById('p4-graph'));
   const success = p4Catalyst==='correct' && Math.abs(p4Ea-P4_TARGET_EA)<=P4_TOLERANCE;
   drawP4Curve();
   animP4Roll(success, ()=>{
@@ -2446,6 +2467,7 @@ function stepP7Atp(delta){
 function runP7Core(){
   const fb = document.getElementById('p7-feedback-3');
   const ob = document.getElementById('p7-observe-3');
+  scrollIntoModalView(ob);
   if(p7AtpInput !== P7_TOTAL_ATP){
     markPuzzleWrong(7);
     ob.innerHTML='<span style="color:var(--red)">출력값이 코어 실측과 다르다 — 환산표를 다시 적용해 계산하라.</span>';
@@ -2590,6 +2612,7 @@ function stepP8Atp(delta){
 function runP8Valve(){
   const fb=document.getElementById('p8-feedback-3');
   const ob=document.getElementById('p8-observe-3');
+  scrollIntoModalView(ob);
   if(p8AtpInput !== P8_NET_ATP){
     markPuzzleWrong(8);
     ob.innerHTML='<span style="color:var(--red)">출력 수치가 맞지 않는다 — 산소가 없을 때 ATP를 만들 수 있는 단계는 몇 개인지부터 세어라.</span>';
@@ -2829,6 +2852,7 @@ function drawP9Guide(temp){
 function runP9Core(){
   const tempOk = p9TempInput===P9_ANSWER_TEMP;
   const netOk  = p9NetInput===P9_ANSWER_NET;
+  scrollIntoModalView(document.getElementById('p9-graph-3'));
   drawP9Guide(p9TempInput);
   const fb=document.getElementById('p9-feedback-3');
   const ob=document.getElementById('p9-observe-3');
