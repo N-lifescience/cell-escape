@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>세포 이스케이프: 항상성 붕괴</title>
+<script>
+// hover:none/pointer:coarse mis-detects touch on some tablets (e.g. iPadOS
+// Safari reports hover:hover/pointer:fine by default) -- checking actual
+// touch support directly is more reliable than the CSS media features.
+if('ontouchstart' in window || navigator.maxTouchPoints > 0){
+  document.documentElement.classList.add('touch');
+}
+</script>
 <style>
   :root{
     --bg:#0a0d16; --panel:#141a2b; --panel-alt:#1c2540; --line:#2c3a5e;
@@ -13,10 +21,11 @@
     --sans: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
   }
   *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;height:100%;height:100dvh;background:#05060a;font-family:var(--sans);color:var(--text);overflow:hidden;}
-  #stage{position:relative;width:100%;height:100vh;height:100dvh;display:flex;align-items:center;justify-content:center;
+  html,body{margin:0;padding:0;height:100%;height:100svh;background:#05060a;font-family:var(--sans);color:var(--text);overflow:hidden;
+    overscroll-behavior:none;}
+  #stage{position:relative;width:100%;height:100vh;height:100svh;display:flex;align-items:center;justify-content:center;
     background:radial-gradient(ellipse at 30% 20%, rgba(63,95,158,0.15), transparent 55%), var(--bg);}
-  #frame{position:relative;width:min(96vw,1100px);width:min(96vw,1100px,calc(96dvh * 1.6));aspect-ratio:16/10;background:var(--panel);
+  #frame{position:relative;width:min(96vw,1100px);width:min(96vw,1100px,calc(96svh * 1.6));aspect-ratio:16/10;background:var(--panel);
     border:1px solid var(--line);border-radius:4px;overflow:hidden;container-type:inline-size;
     box-shadow:0 0 0 1px rgba(111,168,255,0.05), 0 30px 80px rgba(0,0,0,0.6);}
   .brackets::before,.brackets::after,.brackets .bl::before,.brackets .br::before{
@@ -49,7 +58,7 @@
   .title-actions{display:flex;flex-direction:column;gap:10px;align-items:center;}
   .controls-hint{font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-top:20px;letter-spacing:0.05em;}
   .controls-hint-mobile{display:none;font-family:var(--mono);font-size:10.5px;color:var(--amber);margin-top:8px;letter-spacing:0.03em;}
-  @media (hover:none) and (pointer:coarse){.controls-hint-mobile{display:block;}}
+  html.touch .controls-hint-mobile{display:block;}
   .char-select{display:flex;gap:14px;margin-bottom:18px;}
   .char-option{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 16px;
     border:1px solid var(--line);border-radius:6px;cursor:pointer;background:rgba(20,26,43,0.5);transition:all .15s ease;}
@@ -172,11 +181,11 @@
   .interact-btn{pointer-events:auto;width:58px;height:58px;border-radius:50%;background:rgba(255,191,92,0.15);
     border:1px solid var(--amber);color:var(--amber);font-family:var(--mono);font-size:12px;touch-action:none;}
   .interact-btn:active{background:rgba(255,191,92,0.35);}
-  @media (hover:hover) and (pointer:fine){.mobile-controls.open{display:none;}}
+  html:not(.touch) .mobile-controls.open{display:none;}
   .mobile-toggle-btn{display:none;width:30px;height:30px;border-radius:50%;background:rgba(10,14,28,0.6);
     border:1px solid var(--line);color:var(--text-dim);align-items:center;justify-content:center;
     font-size:14px;cursor:pointer;}
-  @media (hover:none) and (pointer:coarse){.mobile-toggle-btn{display:flex;}}
+  html.touch .mobile-toggle-btn{display:flex;}
 
   .modal-overlay{position:absolute;inset:0;background:rgba(4,5,10,0.72);display:none;align-items:center;justify-content:center;
     z-index:20;padding:26px;}
