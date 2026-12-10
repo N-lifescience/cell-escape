@@ -4,3 +4,5 @@
 .claude/worktrees/
 dist/
 .dorms-check/
+docs/wireflow/*.html
+docs/wireflow/*.live.css
