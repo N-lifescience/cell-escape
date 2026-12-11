@@ -195,6 +195,7 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
   .interact-hint{position:absolute;transform:translate(-50%, calc(-100% - min(60px,5.45cqw)));background:rgba(5,6,10,0.85);
     border:1.5px solid var(--amber);color:var(--amber);font-family:var(--mono);font-weight:700;font-size:min(10px,0.91cqw);
     border-radius:3px;padding:min(3px,0.27cqw) min(7px,0.64cqw);z-index:9000;pointer-events:none;}
+  .interact-hint.over-player{transform:translate(-50%, calc(-100% - min(4px,0.36cqw)));}
 
   .toast{position:absolute;left:50%;bottom:64px;transform:translate(-50%,8px);background:rgba(8,10,18,0.94);
     border:1px solid var(--amber);color:var(--amber);font-family:var(--sans);font-size:12.5px;font-weight:600;
@@ -4031,6 +4032,16 @@ function initRoomOnce(){
       hintEl.style.display='block';
       hintEl.style.left = nearHotspot.x + '%';
       hintEl.style.top = nearHotspot.y + '%';
+      hintEl.classList.remove('over-player');
+      // 장치 위 「E」 자리가 캐릭터와 겹치면(바닥 힌트처럼 캐릭터가 그 위에 서는 곳) 얼굴을 가리지 않게
+      // 캐릭터 머리 위로 올린다. 캐릭터 그림 윗변 = player.y - 16.5% × 0.88 (.player 높이와 translate 값)
+      const hr = hintEl.getBoundingClientRect();
+      const pr = document.getElementById('player').getBoundingClientRect();
+      if(hr.left < pr.right && hr.right > pr.left && hr.top < pr.bottom && hr.bottom > pr.top){
+        hintEl.style.left = player.x + '%';
+        hintEl.style.top = (player.y - 16.5*0.88) + '%';
+        hintEl.classList.add('over-player');
+      }
     } else {
       hintEl.style.display='none';
     }
