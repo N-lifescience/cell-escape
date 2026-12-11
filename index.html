@@ -153,6 +153,9 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
   .marker.solved{color:var(--green);}
   .marker.gone{display:none;}
   .marker.locked{opacity:0.32;animation:none;}
+  .marker.hint-subtle{transform:translate(-50%,-100%);opacity:0.65;animation:none;filter:none;}
+  .marker.hint-subtle::before{width:6px;height:6px;
+    clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%);}
 
   .prop-sprite{position:absolute;left:50%;top:50%;transform:translate(-50%,-92%);
     image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));}
@@ -336,6 +339,8 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
   .p4-step{font-family:var(--mono);font-size:15px;line-height:1;width:32px;height:30px;flex:none;
     background:transparent;color:var(--blue);border:1px solid var(--blue-dim);border-radius:4px;cursor:pointer;}
   .p4-step:disabled{opacity:0.35;cursor:default;}
+  #modal-4 button{min-height:44px;}
+  #modal-4 [aria-busy="true"] button:disabled{opacity:0.35;cursor:default;pointer-events:none;}
   .p4-ea-readout{font-family:var(--mono);font-size:13px;color:var(--cyan);min-width:82px;text-align:center;}
   .choice-btn.selected{border-color:var(--blue);background:#141d33;box-shadow:0 0 0 1px var(--blue) inset;}
 
@@ -470,10 +475,10 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
   .act-intro-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;}
   .act-intro-content .core-orb{margin-bottom:22px;}
 
-  #screen-hub{align-items:center;justify-content:center;text-align:center;overflow:hidden;
+  #screen-hub{align-items:center;justify-content:safe center;text-align:center;padding:12px 8px;
     background:radial-gradient(circle at 50% 30%, rgba(87,230,168,0.06), transparent 45%),
     linear-gradient(180deg,#0c1120 0%,#05060a 100%);}
-  .hub-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;}
+  .hub-content{position:relative;z-index:2;display:flex;flex:none;flex-direction:column;align-items:center;}
   .hub-cards{display:flex;gap:14px;margin:8px 0 24px;flex-wrap:wrap;justify-content:center;}
   .hub-card{width:150px;padding:16px 12px;border:1px solid var(--line);border-radius:6px;
     background:rgba(20,26,43,0.6);cursor:pointer;transition:all .15s ease;}
@@ -492,7 +497,7 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
   #rotate-device{z-index:100;}
   #rotate-device .modal{text-align:center;}
   #rotate-device h3{margin:0;}
-  @media (orientation:portrait){
+  @media (orientation: portrait) and (width < 600px){
     html.touch #rotate-device{display:flex;}
     html.touch #frame{visibility:hidden;}
   }
@@ -505,6 +510,13 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
   html.touch .p5-slot .p5-token{width:100%;}
   html.touch .p5-slot .p5-glyph{width:30px;height:30px;}
   .order-slot .site-chip{max-width:100%;}
+  #p7-slots .site-chip{min-height:44px;}
+  @media (orientation:landscape) and (max-height:360px){
+    #p7-slots .order-slot{flex-basis:calc(50% - 5px);}
+    #p7-slots .site-row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:3px;width:100%;}
+    #p7-slots .site-chip{padding-inline:3px;min-width:0;font-family:var(--sans);line-height:1.2;}
+    #p7-slots .site-chip:last-child{grid-column:1/-1;}
+  }
   @container (max-width:480px){
     .order-slot{flex-basis:calc(50% - 5px);}
     #core-slots .order-slot{flex-basis:calc(33.333% - 7px);}
@@ -689,7 +701,7 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
       </div>
     </div></div>
 
-    <div class="modal-overlay" id="modal-4"><div class="modal">
+    <div class="modal-overlay" id="modal-4"><div class="modal" aria-busy="false">
       <button class="modal-close" onclick="closeModal(4)">✕</button>
       <h3>반응 다이얼</h3><div class="modal-sub">PUZZLE 4 · 활성화 에너지와 촉매작용</div>
       <div class="clue-box">기본 활성화에너지는 [80 kJ/mol]이다.<br>카탈레이스는 이를 45%로 낮춘다.<br>반응이 일어나도록 알맞은 촉매와 값을 입력하라.</div>
@@ -1536,7 +1548,7 @@ function closeDecorQuizModal(){
   closeModal('decor-quiz');
   if(pendingUnlockFlash){ flashDeviceUnlock(pendingUnlockFlash); pendingUnlockFlash = null; }
 }
-const portraitTouch = matchMedia('(orientation: portrait)');
+const phonePortrait = matchMedia('(orientation: portrait) and (width < 600px)');
 function toggleMobileControls(){
   document.getElementById('mobile-controls').classList.toggle('open');
 }
@@ -1579,6 +1591,13 @@ function scrollIntoModalView(el){
   if(el) requestAnimationFrame(()=>el.scrollIntoView({behavior:'smooth', block:'nearest'}));
 }
 function closeModal(id){
+  if(id===4 && p4Running){
+    cancelAnimationFrame(p4RafId);
+    p4RafId=null;
+    p4RunGen++;
+    p4Running=false;
+    renderP4CatalystUI();
+  }
   if(id===5) clearTimeout(p5ResetTimer);
   if(id===6) clearTimeout(p6RunTimer);
   document.getElementById('modal-'+id).classList.remove('active');
@@ -2115,17 +2134,20 @@ function renderP4(){
     b.onclick=()=>{ if(p4Running || p4Solved) return; p4Catalyst=c.id; renderP4CatalystUI(); drawP4Curve(); };
     grid.appendChild(b);
   });
-  document.getElementById('p4-run-btn').disabled=false;
   renderP4CatalystUI();
   drawP4Curve();
 }
 function renderP4CatalystUI(){
+  const locked = p4Running || p4Solved;
+  document.querySelector('#modal-4 .modal').setAttribute('aria-busy', p4Running);
   document.querySelectorAll('#p4-catalyst-grid .choice-btn').forEach((b,i)=>{
     b.classList.toggle('selected', P4_CATALYSTS[i].id===p4Catalyst);
+    b.disabled=locked;
   });
-  const locked = p4Catalyst!=='correct' || p4Solved;
-  document.getElementById('p4-ea-minus').disabled=locked;
-  document.getElementById('p4-ea-plus').disabled=locked;
+  document.getElementById('p4-ea-minus').disabled=locked || p4Catalyst!=='correct';
+  document.getElementById('p4-ea-plus').disabled=locked || p4Catalyst!=='correct';
+  document.getElementById('p4-run-btn').disabled=locked;
+  document.getElementById('phint-btn-4').disabled=p4Running || !puzzleWrong[4];
   document.getElementById('p4-ea-readout').textContent =
     p4Catalyst==='correct' ? p4Ea+' kJ/mol' : '—';
 }
@@ -2165,7 +2187,7 @@ function runP4(){
     return;
   }
   p4Running=true;
-  document.getElementById('p4-run-btn').disabled=true;
+  renderP4CatalystUI();
   document.getElementById('p4-observe').textContent='';
   document.getElementById('p4-feedback').textContent='';
   scrollIntoModalView(document.getElementById('p4-graph'));
@@ -2179,8 +2201,6 @@ function runP4(){
       document.getElementById('p4-observe').innerHTML='<span style="color:var(--green)">반응물이 활성화 에너지 장벽을 넘었다.</span>';
       document.getElementById('p4-feedback').innerHTML='<span style="color:var(--green)">✓ 촉매작용 정상화. 코드 B 첫째 자리 확보: 3</span>';
       setDigit(0,ACT_CODES[currentAct][0]); solvedSet.add(4); checkAllSolved(); saveState(); refreshHotspots();
-      document.getElementById('p4-run-btn').disabled=true;
-      renderP4CatalystUI();
     } else {
       markPuzzleWrong(4);
       const message = {
@@ -2189,8 +2209,8 @@ function runP4(){
         correct:'카탈레이스를 사용했을 때의 활성화 에너지를 다시 계산하십시오.'
       }[p4Catalyst];
       document.getElementById('p4-observe').innerHTML = '<span style="color:var(--red)">'+message+'</span>';
-      document.getElementById('p4-run-btn').disabled=false;
     }
+    renderP4CatalystUI();
   });
 }
 
@@ -3405,7 +3425,7 @@ const act2Hotspots = [
   {id:6, type:'device', w:9, h:8, naturalW:871, naturalH:960,
     label:'온도-pH 콘솔', img:'assets/sprites/devices/device6-thermo-ph-console.webp', imgX:56.2, imgY:93.3, imgH:17.6,
     markerX:56.2, markerY:84.2},
-  {id:'hint', type:'hint', x:31.5, y:90.4, w:6, h:10, solidW:3, solidH:4, label:'', hideMarker:true},
+  {id:'hint', type:'hint', x:31.5, y:90.4, w:6, h:10, solidW:3, solidH:4, label:'', subtleMarker:true},
   {id:'gate', type:'gate', w:20, h:14, naturalW:849, naturalH:1009,
     label:'탈출문', img:'assets/sprites/devices/act2-exit-door.webp', imgX:91.4, imgY:74.9, imgH:40.0, widthScale:0.9, skewDeg:-2.5,
     markerX:89.8, markerY:64.9,
@@ -3688,7 +3708,6 @@ function buildHotspots(){
     // optionally solid like any other hotspot. Marker/interaction only if it
     // carries noteTitle (lore note) or quiz:true (quiz modal).
     if(h.type === 'decor' && !h.noteTitle && !h.quiz) return;
-    if(h.hideMarker) return;
     const el = document.createElement('div');
     el.className = 'hotspot';
     el.dataset.id = h.id;
@@ -3696,6 +3715,7 @@ function buildHotspots(){
     el.style.top = h.y + '%';
     const marker = document.createElement('div');
     marker.className = 'marker ' + h.type;
+    if(h.subtleMarker) marker.classList.add('hint-subtle');
     el.appendChild(marker);
     viewport.appendChild(el);
   });
@@ -3872,7 +3892,7 @@ function initRoomOnce(){
     if(!document.getElementById('screen-room').classList.contains('active') ||
        e.target.closest('button, a, input, textarea')) return;
     keysDown[e.key.toLowerCase()] = true;
-    if(!modalOpen && !(document.documentElement.classList.contains('touch') && portraitTouch.matches) &&
+    if(!modalOpen && !(document.documentElement.classList.contains('touch') && phonePortrait.matches) &&
        (e.key==='e' || e.key==='E' || e.key===' ')){ e.preventDefault(); tryInteract(); }
     if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault();
   });
@@ -3907,7 +3927,7 @@ function initRoomOnce(){
     base.addEventListener('pointerup', e=>{ if(e.pointerId===joyPointerId) reset(); });
     base.addEventListener('pointercancel', e=>{ if(e.pointerId===joyPointerId) reset(); });
     base.addEventListener('lostpointercapture', reset);
-    portraitTouch.addEventListener('change', reset);
+    phonePortrait.addEventListener('change', reset);
   })();
   document.getElementById('btn-interact').addEventListener('click', ()=>{ if(!modalOpen) tryInteract(); });
   document.getElementById('btn-mobile-toggle').addEventListener('click', toggleMobileControls);
@@ -3953,7 +3973,7 @@ function initRoomOnce(){
   function loop(ts){
     if(lastTs===null) lastTs=ts;
     const dt=Math.min(0.05,(ts-lastTs)/1000); lastTs=ts;
-    const rotate = document.documentElement.classList.contains('touch') && portraitTouch.matches;
+    const rotate = document.documentElement.classList.contains('touch') && phonePortrait.matches;
     if(!modalOpen && !rotate && document.getElementById('screen-room').classList.contains('active')) update(dt);
     requestAnimationFrame(loop);
   }
