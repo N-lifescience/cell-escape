@@ -2,7 +2,7 @@
  "id": "cell-escape-homeostasis-fixed",
  "title": "세포 이스케이프 : 항상성 붕괴 · 고친 판 흐름 (2026-12-10)",
  "goal": "고등학생이 1~3막 퍼즐 아홉 개를 풀어 코드 A·B·C를 모으고, 최종 통합 퍼즐을 거쳐 항상성 회복 엔딩까지 간다.",
- "source": "고친 판 /Volumes/T7/Projects/cell-escape/dist(커밋 전)를 http://127.0.0.1:5392/ 로 띄워 Playwright로 PC 1280×800·휴대폰 가로 844×390 터치 끝까지 플레이, 세로 320·390·768은 회전 안내 확인(2026-12-10). 처음 흐름: cell-escape.flow.json",
+ "source": "고친 판 /Volumes/T7/3. 앱 개발/1. 세포와 물질대사/cell-escape/dist(커밋 전)를 http://127.0.0.1:5392/ 로 띄워 Playwright로 PC 1280×800·휴대폰 가로 844×390 터치 끝까지 플레이, 세로 320·390·768은 회전 안내 확인(2026-12-10). 처음 흐름: cell-escape.flow.json",
  "device": "desktop",
  "start": "title-new",
  "entries": [
