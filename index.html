@@ -649,7 +649,7 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
         <h3>구성물질 분석기</h3><div class="modal-sub">PUZZLE 1 · 생물체의 구성물질</div>
       </div>
       <div class="modal-body">
-        <div class="clue-box">단서 카드를 클릭한 뒤 알맞은 물질을 선택하라. 네 쌍을 모두 맞혀야 한다.</div>
+        <div class="clue-box">단서 카드를 누른 뒤 알맞은 물질을 선택하라. 네 쌍을 모두 맞혀야 한다.</div>
         <div class="match-clues" id="p1-clues"></div>
         <div class="match-answers" id="p1-answers"></div>
         <div class="feedback" id="p1-feedback"></div>
@@ -668,7 +668,7 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
         <h3>소기관 경로 지도</h3><div class="modal-sub">PUZZLE 2 · 세포 소기관의 구조와 기능</div>
       </div>
       <div class="modal-body">
-        <div class="clue-box" id="p2-clue">분비 단백질이 합성되어 세포 밖으로 나가기까지의 경로를 순서대로 클릭하라. (분해 경로가 섞여 있다)</div>
+        <div class="clue-box" id="p2-clue">분비 단백질이 합성되어 세포 밖으로 나가기까지의 경로를 순서대로 누르라. (분해 경로가 섞여 있다)</div>
         <div id="p2-body">
         <div class="p2-progress" id="p2-progress">경로를 선택하라 →</div>
         <div class="p2-diagram-wrap" id="p2-diagram-wrap"></div>
@@ -1014,7 +1014,7 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
         <div class="stage-trail" id="p9-trail">1단 · 엽록체 좌표 교정</div>
 
         <div class="stage-block" id="p9-stage-1">
-          <div class="clue-box">라벨을 클릭한 뒤 아래 단면도에서 구획을 클릭해 배치하라<br>(바깥=스트로마, 사각 테두리=타이라코이드 막, 그 안쪽=내부).<br>재배치 가능. 라벨 4개 다 배치해야 확정 가능.</div>
+          <div class="clue-box">라벨을 누른 뒤 아래 단면도에서 구획을 눌러 배치하라<br>(바깥=스트로마, 사각 테두리=타이라코이드 막, 그 안쪽=내부).<br>재배치 가능. 라벨 4개 다 배치해야 확정 가능.</div>
           <div class="card-tray" id="p9-tray-1"></div>
           <svg class="p6-graph" viewBox="0 0 300 180" style="height:180px;" aria-hidden="false">
             <rect id="p9-zone-stroma" class="p9-zone" x="4" y="4" width="292" height="172" rx="10" onclick="onP9ZoneClick('stroma')"/>
@@ -1527,7 +1527,7 @@ const PUZZLE_HINTS = {
   9: {
     1: ["엽록체는 이중막 안에 스트로마라는 액상 공간이 있고, 그 안에 타이라코이드라는 편평한 막 주머니가 쌓여 있다. 명반응은 막에서, 탄소 고정 반응은 액상 공간에서 일어난다.",
         "광계와 전자전달계는 타이라코이드 '막' 위에 박혀 있다. 물이 분해되며 나온 O₂와 H⁺는 막이 아니라 막으로 둘러싸인 '내부' 공간에 쌓인다.",
-        "라벨 4개를 순서대로: 명반응의 전자전달계→막, 산소가 나오는 곳→내부, H⁺ 농도가 가장 높은 곳→내부(같은 공간), 탄소 고정 반응(캘빈 회로)→스트로마. 라벨을 클릭한 뒤 해당 구획을 클릭해 배치하라."],
+        "라벨 4개를 순서대로: 명반응의 전자전달계→막, 산소가 나오는 곳→내부, H⁺ 농도가 가장 높은 곳→내부(같은 공간), 탄소 고정 반응(캘빈 회로)→스트로마. 라벨을 누른 뒤 해당 구획을 눌러 배치하라."],
     2: ["캘빈 회로는 CO₂를 받아들이는 물질(RuBP)이 CO₂와 결합해 새로운 물질(3PG)이 되고, 이게 환원되어 PGAL이 된 뒤, 다시 RuBP로 재생되며 순환한다.",
         "그래프에서 CO₂ 공급이 끊기면(공급 조건 변경 시점 이후) RuBP는 더 이상 소비되지 않아 쌓이며 늘어나고, 3PG는 계속 환원돼 줄어든다 — 두 곡선 중 어느 게 오르고 어느 게 내리는지로 X와 Z를 구분하라.",
         "카드 슬롯: 탄소 고정 직후=3PG(C₃), 환원 산물=PGAL(C₃), 재생 산물(CO₂ 수용체)=RuBP(C₅). 그래프에서 CO₂가 끊기는 구간(㉡)을 지목하고, 이유는 'CO₂가 없어 RuBP가 소비되지 않기 때문'이다."],
@@ -1783,7 +1783,7 @@ function renderPuzzle2(){
   const unlocked = solvedSet.has(1);
   document.getElementById('p2-body').style.display = unlocked ? '' : 'none';
   document.getElementById('p2-clue').textContent = unlocked
-    ? '분비 단백질이 합성되어 세포 밖으로 나가기까지의 경로를 순서대로 클릭하라. (분해 경로가 섞여 있다)'
+    ? '분비 단백질이 합성되어 세포 밖으로 나가기까지의 경로를 순서대로 누르라. (분해 경로가 섞여 있다)'
     : '분석 불가 — 구성물질 분석기(퍼즐 1)를 먼저 완료하라.';
   if(unlocked) resetSeq();
 }
@@ -1849,7 +1849,7 @@ function spawnP2Particles(){
 let p3Solved=false, p3Running=false, p3RunGen=0, p3Channel='simple', p3Answers={};
 const P3_TRANSPORT_ITEMS = [
   {id:'o2', label:'산소가 인지질 이중층을 그대로 통과해 확산한다.', atp:false},
-  {id:'glucose', label:'포도당이 운반체 단백질을 통해 촉진 확산으로 이동합니다.', atp:false},
+  {id:'glucose', label:'포도당이 운반체 단백질을 통해 촉진 확산으로 이동한다.', atp:false},
   {id:'napump', label:'나트륨-칼륨 펌프가 이온을 농도 기울기 반대 방향으로 이동시킨다.', atp:true},
   {id:'water', label:'물이 삼투에 의해 세포막을 통과한다.', atp:false}
 ];
